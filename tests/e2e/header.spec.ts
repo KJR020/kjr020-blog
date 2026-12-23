@@ -144,3 +144,72 @@ test.describe("デスクトップビューポートでの表示", () => {
     await expect(page).toHaveURL(/\/posts/);
   });
 });
+
+for (const { width, reason } of [
+  { width: 768, reason: "⌘Kを表示しない幅" },
+  { width: 1280, reason: "⌘Kを表示する幅" },
+]) {
+  test(`検索ボタンの中身を、左右の余白が釣り合う位置に置く: ${reason}`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "デスクトップのナビゲーションだけの表示");
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+
+    const gaps = await page.locator(".site-search").evaluate((button) => {
+      const outer = button.getBoundingClientRect();
+      const icon = button.querySelector("svg")?.getBoundingClientRect();
+      const shortcut = button.querySelector("kbd")?.getBoundingClientRect();
+      const label = document.createRange();
+      const labelNode = [...button.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      if (!icon || !labelNode) throw new Error("検索ボタンのアイコンかラベルがありません");
+      label.selectNodeContents(labelNode);
+
+      return {
+        left: icon.left - outer.left,
+        right: outer.right - label.getBoundingClientRect().right,
+        shortcutRight: shortcut?.width ? outer.right - shortcut.right : undefined,
+        shortcutTop: shortcut?.width ? shortcut.top - outer.top : undefined,
+      };
+    });
+
+    if (gaps.shortcutRight === undefined || gaps.shortcutTop === undefined) {
+      expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+    } else {
+      expect(Math.abs(gaps.shortcutRight - gaps.shortcutTop)).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+test("テーマ切り替えのアイコンの右端を、内容の右端に揃える", async ({ page }) => {
+  await page.goto("/");
+
+  const icon = page.getByRole("button", { name: "テーマを切り替える" }).locator("svg").first();
+  await expect(icon).toBeAttached();
+  const difference = await icon.evaluate((element) => {
+    const footer = document.querySelector(".site-footer__legal");
+    if (!footer) throw new Error("Footerがありません");
+    return element.getBoundingClientRect().right - footer.getBoundingClientRect().right;
+  });
+
+  expect(Math.abs(difference)).toBeLessThanOrEqual(1);
+});
+
+test("狭い画面でも、検索欄のEscをダイアログの余白の内側に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/?search=open");
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const gaps = await dialog.evaluate((element) => {
+    const outer = element.getBoundingClientRect();
+    const icon = element.querySelector("svg")?.getBoundingClientRect();
+    const shortcut = element.querySelector("kbd")?.getBoundingClientRect();
+    if (!icon || !shortcut) throw new Error("検索欄のアイコンかEscがありません");
+    return { left: icon.left - outer.left, right: outer.right - shortcut.right };
+  });
+
+  expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+});
