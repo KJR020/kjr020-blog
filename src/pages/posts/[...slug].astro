@@ -165,6 +165,14 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     const article = document.querySelector(".article-reading-content");
     if (article) enhanceArticleCodeBlocks(article);
     enhanceFootnotes();
+
+    // 操作できる図は、図のある記事でだけ読み込む
+    const duplexFigures = document.querySelectorAll<HTMLElement>("[data-duplex-figure]");
+    if (duplexFigures.length > 0) {
+      void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>
+        mountDuplexFigures(duplexFigures),
+      );
+    }
   }
 
   // DOMContentLoadedで確実に実行

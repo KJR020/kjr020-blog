@@ -97,6 +97,7 @@ Astro Content CollectionsはMarkdownのfrontmatterを型検証する。Remarkと
 | 全文検索・コマンドパレット | ブラウザ | 配信済みPagefindインデックス |
 | モバイルメニュー・テーマ切替・目次 | ブラウザ | なし |
 | コメント | ブラウザ | Giscus / GitHub Discussions |
+| 記事内の操作できる図 | ブラウザ | なし |
 | Cosenseカード | ブラウザ＋Cosense API Proxy | Cosense API |
 
 Cosense連携では、ブラウザが同一オリジンの`/api/pages/:project`を呼び出す。Cosense API Proxyはプロジェクト名を検証する。検証後、Cloudflare Workersの`SCRAPBOX_SID`を使ってCosense APIへ接続する。
