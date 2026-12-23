@@ -56,6 +56,22 @@ test("Figureを本文の左端へ揃え、枠とキャプションを画像の�
   expect(captionBox?.width).toBeCloseTo(figureBox?.width ?? 0, 0);
 });
 
+test("本文、見出しの罫線、脚注の罫線の右端を揃える", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "狭い画面では画面の幅がそのまま上限になる");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(articlePath);
+
+  const rights = await page.locator(".article-reading-content").evaluate((content) =>
+    [":scope > p", ":scope > h2", ":scope > [data-footnotes]"].map((selector) => {
+      const element = content.querySelector(selector);
+      if (!element) throw new Error(`${selector}がありません`);
+      return Math.round(element.getBoundingClientRect().right);
+    }),
+  );
+
+  expect(new Set(rights).size).toBe(1);
+});
+
 test("日本時間0時に公開した記事を当日の日付で表示する", async ({ page }) => {
   // fixture記事のdateは2026-01-15T00:00:00+09:00。UTCのビルド環境では前日になりやすい境界値。
   await page.goto(articlePath);
