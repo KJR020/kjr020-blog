@@ -65,21 +65,26 @@ export function useScrollSpy(
       }
     }
 
-    // 最後の見出しは監視範囲（ビューポート上部）へ届く前にページ末尾に達することがあるため、末尾では直接アクティブにする
-    const updateActiveAtPageEnd = () => {
+    // 最後の見出しは監視範囲（ビューポート上部）へ届く前にページ末尾に達することがあるため、末尾と先頭では直接アクティブにする
+    const updateActiveAtPageEdge = () => {
       const viewportBottom = Math.ceil(window.scrollY + window.innerHeight);
       const pageBottom = document.documentElement.scrollHeight;
       const lastHeadingId = headingIds[headingIds.length - 1];
       if (viewportBottom >= pageBottom - 1 && lastHeadingId) {
         setActiveId(lastHeadingId);
+        return;
+      }
+      // 末尾から先頭へ一度に戻ると、見出しが監視範囲を通らず、末尾の見出しが残る
+      if (window.scrollY <= 0 && headingIds[0]) {
+        setActiveId(headingIds[0]);
       }
     };
 
-    window.addEventListener("scroll", updateActiveAtPageEnd, { passive: true });
+    window.addEventListener("scroll", updateActiveAtPageEdge, { passive: true });
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", updateActiveAtPageEnd);
+      window.removeEventListener("scroll", updateActiveAtPageEdge);
     };
   }, [headingIds, options?.rootMargin, options?.threshold]);
 

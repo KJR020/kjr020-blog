@@ -3,6 +3,7 @@
  * 記事一覧の1行。カードではなく罫線で区切った索引として並べる。
  * タイトルのリンクを行全体へ広げ、タグは前面に置いて別のリンクとして扱う。
  */
+import PostTitle from "@/components/PostTitle.astro";
 import TagList from "@/components/TagList.astro";
 import { formatPostDate, formatPostMonthDay } from "@/lib/postDate";
 
@@ -32,7 +33,7 @@ const visibleDate =
   <div class="post-row__body">
     <Heading class="post-row__title type-heading">
       <a href={href} class="post-row__link">
-        <span class="post-row__title-text">{post.data.title}</span>
+        <span class="post-row__title-text"><PostTitle title={post.data.title} /></span>
       </a>
     </Heading>
     <TagList tags={post.data.tags ?? []} />

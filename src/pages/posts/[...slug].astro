@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import ImageLightbox from "@/components/article/ImageLightbox.astro";
 import { Comments } from "@/components/Comments";
+import PostTitle from "@/components/PostTitle.astro";
 import { ReadAloud } from "@/components/read-aloud";
 import TagList from "@/components/TagList.astro";
 import type { HeadingItem } from "@/components/toc";
@@ -78,7 +79,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           <h1
             class="post-title type-heading"
           >
-            {post.data.title}
+            <PostTitle title={post.data.title} />
           </h1>
           {post.data.description && <p class="post-lead">{post.data.description}</p>}
           <TagList tags={post.data.tags ?? []} size="md" />
@@ -166,7 +167,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
                   </svg>
                   {item.label}
                 </span>
-                <span class="post-pager__title type-heading">{item.post.data.title}</span>
+                <span class="post-pager__title type-heading"><PostTitle title={item.post.data.title} /></span>
               </a>
             ))}
           </nav>
@@ -350,6 +351,11 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     margin-top: 0;
   }
 
+  /* 最後の行に1〜2字だけが残るのを避ける */
+  .prose :is(p, li) {
+    text-wrap: pretty;
+  }
+
   .prose p {
     margin-top: var(--spacing-phi-lg);
     margin-bottom: var(--spacing-phi-lg);
@@ -430,6 +436,15 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     border-left: 2px solid var(--foreground);
     color: var(--foreground-soft);
     font-style: normal;
+  }
+
+  /* 縦線の長さを文章に揃える */
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
   }
 
   .prose hr {

@@ -1,6 +1,7 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 import PostListItem from "@/components/PostListItem.astro";
+import PostTitle from "@/components/PostTitle.astro";
 import { ScrapboxCardList } from "@/components/scrapbox";
 import type { ScrapboxPageData } from "@/components/scrapbox/types";
 import TagList from "@/components/TagList.astro";
@@ -85,7 +86,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
                 href={`/posts/${featuredPost.id}`}
                 class="feature__link"
               >
-                <span class="feature__title-text">{featuredPost.data.title}</span>
+                <span class="feature__title-text"><PostTitle title={featuredPost.data.title} /></span>
               </a>
             </h3>
             {featuredPost.excerpt && <p class="feature__excerpt">{featuredPost.excerpt}</p>}

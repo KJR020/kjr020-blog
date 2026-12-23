@@ -13,6 +13,7 @@ import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
 import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
+import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
 const calloutIcons = {
@@ -36,6 +37,8 @@ export function createRemarkPlugins({ linkCardFetchMode }) {
           calloutIcons[callout.type] || calloutIcons.note,
       },
     ],
+    // 補足の囲みは1行目の改行で題名と本文を分けるため、その後に実行する
+    remarkJoinJapaneseLines,
   ];
 
   if (linkCardFetchMode === "live") {
