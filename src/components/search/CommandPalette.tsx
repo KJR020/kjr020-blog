@@ -241,7 +241,9 @@ function CommandPaletteInner() {
             </div>
           )}
           {!pagefindError && isLoading && (
-            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">検索中...</div>
+            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
+              検索中...
+            </div>
           )}
           {!pagefindError && !isLoading && query.trim() && results.length === 0 && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
