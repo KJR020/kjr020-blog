@@ -94,6 +94,8 @@ const isActive = (href: string) => {
     inline-size: 100%;
     border-block-end: 1px solid transparent;
     font-family: var(--font-ui);
+    /* ページごとのbodyの行間を引き継ぐと、文字の高さがページ間でずれる */
+    line-height: 1.5;
     view-transition-name: site-header;
   }
 

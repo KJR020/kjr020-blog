@@ -2,8 +2,8 @@
   --book-width: 67.5rem;
   --book-shell-width: 90rem;
   --book-sidebar-width: 15rem;
-  --book-gutter: clamp(1rem, 3vw, 2rem);
-  --book-header-height: var(--phi-2);
+  --book-gutter: var(--shell-pad);
+  --book-header-height: var(--header-height);
 }
 
 * {
@@ -302,10 +302,6 @@ body[data-layout="specimen-book"] :where(a, button, input, summary):focus-visibl
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
-}
-
-.scope-note strong {
-  color: var(--link);
 }
 
 .spec {
@@ -1432,11 +1428,11 @@ ol.rule-list {
 
   .design-system-sidebar {
     position: sticky;
-    inset-block-start: calc(var(--book-header-height) + var(--phi-neg2));
+    inset-block-start: var(--book-header-height);
     z-index: 15;
     block-size: auto;
     overflow: visible;
-    padding-block-start: var(--phi-neg1);
+    padding-block: var(--phi-neg1);
     border-inline-end: 0;
     background: var(--background);
   }

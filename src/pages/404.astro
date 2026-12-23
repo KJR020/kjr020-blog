@@ -52,13 +52,16 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
     font-size: clamp(8rem, 4rem + 16vw, 17.94rem);
     letter-spacing: -0.04em;
     line-height: 0.8;
+    /* 末尾の字間の負の値で、絵の中心が枠の中心より右へずれる分を戻す */
+    margin-inline-end: 0.035em;
   }
 
   /* 足先を数字のベースラインへ揃える */
   .not-found__kuri {
     display: block;
     margin-block-end: -0.07em;
-    margin-inline: 0.02em;
+    /* 数字の「4」は右より左の空きが広い。その差の0.03emを引き、くりの左右のすき間を揃える */
+    margin-inline: 0.02em -0.01em;
   }
 
   .not-found__title {

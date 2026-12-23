@@ -29,7 +29,7 @@
 }
 
 .prose [data-footnotes] > h2::before {
-  color: var(--link);
+  color: var(--muted-foreground);
   font-size: var(--font-size-title3);
   font-weight: 700;
   line-height: 1;
