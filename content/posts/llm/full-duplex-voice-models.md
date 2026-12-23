@@ -146,11 +146,11 @@ Moshiのテキストは「Inner Monologue」と呼ばれます。自分がこれ
 
 17本を80ミリ秒ごとに処理するために、Moshiは2つのTransformerを使います。次の図はその分担を示しています。
 
-![Temporal Transformerがフレームごとに1回動き、Depth Transformerが1フレームの中でテキストと音声のトークンを順に生成する図](/images/posts/full-duplex-voice-models/transformers.svg)
+![Temporal Transformerがフレームごとに1回動いてテキストのトークンを予測し、Depth Transformerがそれを受けて1フレームの中の音声のトークンを順に生成する図](/images/posts/full-duplex-voice-models/transformers.svg)
 *時間方向は大きなモデル、1フレームの中は小さなモデルが担当する*
 
-- **Temporal Transformer**は時間方向を担当する。70億パラメータの言語モデル「Helium」が本体で、17本の埋め込みの和を1フレームに1回受け取る
-- **Depth Transformer**は1フレームの中を担当する。6層の小さなモデルで、テキスト、音声の順にトークンを生成する
+- **Temporal Transformer**は時間方向を担当する。70億パラメータの言語モデル「Helium」が本体で、17本の埋め込みの和を1フレームに1回受け取り、その出力からテキストのトークンを予測する
+- **Depth Transformer**は1フレームの中を担当する。6層の小さなモデルで、Temporal Transformerの出力とテキストのトークンを受け取り、音声のトークンを1個ずつ順に生成する
 
 大きいモデルを動かす回数は1秒に12.5回で済みます。理論上の遅延は160ミリ秒です。内訳は、フレームの長さの80ミリ秒と、音の細部を遅らせる80ミリ秒です。論文では、実際の遅延は約200ミリ秒と報告されています。
 

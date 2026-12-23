@@ -42,7 +42,8 @@ export function StreamsFigure() {
   const talk = (talking: boolean) => {
     isUserTalkingRef.current = talking;
     setIsUserTalking(talking);
-    if (talking) setIsRunning(true);
+    // フォーカスを残して画面の外へスクロールしたときは、押しても動かさない
+    if (talking && isInViewport(panelRef.current)) setIsRunning(true);
   };
 
   const handleTalkKey = (event: KeyboardEvent, talking: boolean) => {
@@ -134,4 +135,10 @@ function StreamColumn({ frame, isCurrent }: { frame: DuplexFrame; isCurrent: boo
       </div>
     </div>
   );
+}
+
+function isInViewport(element: HTMLElement | null): boolean {
+  if (!element) return false;
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
 }

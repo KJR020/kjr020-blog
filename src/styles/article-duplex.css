@@ -154,6 +154,12 @@
   transition: transform var(--duration-base) var(--ease-move);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .duplex-pipeline p.duplex-pipeline-marker {
+    transition: none;
+  }
+}
+
 .duplex-pipeline-marker span {
   display: block;
   margin-inline: -1rem;
