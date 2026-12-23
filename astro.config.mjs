@@ -11,6 +11,7 @@ import remarkLinkCard from "remark-link-card";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
+import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
 
 /** @type {Record<string, string>} */
@@ -81,6 +82,8 @@ export default defineConfig({
     sitemap({ filter: (page) => !isDesignSystemPage(page) }),
     pagefind(),
     injectedRoutes(),
+    // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
+    readAloudAudio({ enabled: linkCardFetchMode === "live" }),
   ],
   vite: {
     plugins: [tailwindcss()],

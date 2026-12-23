@@ -2,6 +2,7 @@
 title: "Full Duplex音声対話モデルのアーキテクチャまとめ"
 date: "2026-12-24T00:00:00+09:00"
 draft: false
+readAloud: true
 tags: [LLM, 音声対話, Full Duplex, アーキテクチャ]
 description: "Speech-to-Speechの音声AIのうち、話しながら同時に聞けるFull Duplex（全二重）のモデルについて、Moshiなどの論文とGemini・GPT-Liveの公式ドキュメントをもとにアーキテクチャをまとめました。"
 ---
