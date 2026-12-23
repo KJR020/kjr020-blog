@@ -102,6 +102,29 @@
   line-height: var(--lh-body);
 }
 
+.article-reading-content .article-video {
+  margin-block: var(--phi-1);
+}
+
+.article-video iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--secondary);
+}
+
+.article-reading-content .article-video figcaption {
+  margin: 0;
+  padding-block: var(--phi-neg1);
+  border-block-end: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+  line-height: var(--lh-body);
+}
+
 .article-image-dialog {
   inline-size: min(92vw, 80rem);
   max-inline-size: none;

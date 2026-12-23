@@ -1,5 +1,5 @@
 ---
-title: "Full Duplex音声対話モデルのアーキテクチャを調べた"
+title: "Full Duplex音声対話モデルのアーキテクチャまとめ"
 date: "2026-12-24T00:00:00+09:00"
 draft: false
 tags: [LLM, 音声対話, Full Duplex, アーキテクチャ]
@@ -27,22 +27,22 @@ Full Duplexのモデルは、AIプロバイダーなどが開発する非公開�
 
 | モデル | 提供元 | 使えるAPI |
 | --- | --- | --- |
-| Gemini Live Duplex 1 | Google | Gemini API |
-| GPT-Live | OpenAI | OpenAI API、AzureのVoice Live API（プレビュー版）[^azure] |
+| [Gemini Live Duplex 1](https://aistudio.google.com/docs/live-api/duplex) | Google | Gemini API |
+| [GPT-Live](https://openai.com/index/introducing-gpt-live-1-in-the-api/) | OpenAI | OpenAI API、[AzureのVoice Live API](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-voice-live-gpt-live)（プレビュー版） |
 
-日本では、Shizuku AIが2026年11月に発表した「Shizuku-Duplex」が話題になりました。日本語で会話できるFull Duplexのモデルです。技術ブログとデモが公開されていますが、APIや重みの公開は案内されていません[^shizuku]。
+日本では、Shizuku AIが2026年11月に発表した「Shizuku-Duplex」が話題になりました。日本語で会話できるFull Duplexのモデルです。[技術ブログ](https://shizuku.ai/blog/1/)とデモが公開されていますが、APIや重みの公開は案内されていません[^shizuku]。
 
 ### 論文・OSSのモデル
 
-2022年にMetaなどが発表したdGSLMが先駆けです[^dgslm]。2024年の後半からは、LLMを使ったモデルが続けて発表されました。
+2022年にMetaなどが発表した[dGSLM](https://arxiv.org/abs/2203.16502)が先駆けです[^dgslm]。2024年の後半からは、LLMを使ったモデルが続けて発表されました。
 
 | 発表 | モデル | 公開されているもの |
 | --- | --- | --- |
-| 2024年9月 | Moshi | 論文、コード、重み |
-| 2024年9月 | SyncLLM | 論文 |
-| 2024年10月 | OmniFlatten | 論文 |
-| 2024年11月 | Freeze-Omni | 論文、コード、重み |
-| 2025年5月 | SALM-Duplex | 論文、コード |
+| 2024年9月 | [Moshi](https://arxiv.org/abs/2410.00037) | 論文、コード、重み |
+| 2024年9月 | [SyncLLM](https://arxiv.org/abs/2409.15594) | 論文 |
+| 2024年10月 | [OmniFlatten](https://arxiv.org/abs/2410.17799) | 論文 |
+| 2024年11月 | [Freeze-Omni](https://arxiv.org/abs/2411.00774) | 論文、コード、重み |
+| 2025年5月 | [SALM-Duplex](https://arxiv.org/abs/2505.15670) | 論文、コード |
 
 ## 半二重と全二重
 
@@ -65,7 +65,7 @@ Full Duplexのモデルは、AIプロバイダーなどが開発する非公開�
 
 半二重のボットはエンドポインティングで発話の終わりを見つけてから話し始めます。全二重では自分が話している間も相手の声が届くので、それが割り込みなのか相づちなのかを判断し、話し続けるか譲るかを決める必要があります。
 
-取り上げたモデルはこの判断をどこで下すかによって分類できます。2026年のサーベイ論文は、判断の位置で設計をL0からL3に分けています[^survey]。次の図でL0からL3を選ぶと、判断の位置が変わります。
+取り上げたモデルはこの判断をどこで下すかによって分類できます。2026年の[サーベイ論文](https://arxiv.org/abs/2606.19453)は、判断の位置で設計をL0からL3に分けています[^survey]。次の図でL0からL3を選ぶと、判断の位置が変わります。
 
 <div data-duplex-figure="decision">
 
@@ -107,7 +107,9 @@ Mimiは24kHzの波形を80ミリ秒ごとのフレームに区切ります。1�
 
 ## Moshi：17本のストリームを並べる
 
-MoshiはKyutaiが公開したFull Duplexのモデルです。これを追加学習した派生モデルに、声と人物像を指定できるNVIDIAの「PersonaPlex」があります[^personaplex]。
+MoshiはKyutaiが公開したFull Duplexのモデルです。これを追加学習した派生モデルに、声と人物像を指定できるNVIDIAの「[PersonaPlex](https://github.com/NVIDIA/personaplex)」があります[^personaplex]。Moshiのコードと重みは次のリポジトリにあります。
+
+<https://github.com/kyutai-labs/moshi>
 
 Moshiはユーザーの音声とMoshi自身の音声を混ぜず、別々のストリームとして扱います。
 
@@ -177,7 +179,7 @@ SALM-Duplexはユーザー側とエージェント側の埋め込みを、時刻
 
 ここまでは、トークンで判断するL2のモデルでした。L1の例として、Freeze-Omniを取り上げます。
 
-Freeze-Omniは名前のとおりLLMを凍結し、重みを変えずに使います。最終層の後ろに小さな分類層を付け、音声のチャンクごとに次の3つから選びます[^freeze]。
+[Freeze-Omni](https://github.com/VITA-MLLM/Freeze-Omni)は名前のとおりLLMを凍結し、重みを変えずに使います。最終層の後ろに小さな分類層を付け、音声のチャンクごとに次の3つから選びます[^freeze]。
 
 - 聞き続ける
 - 割り込んで応答する
@@ -193,7 +195,7 @@ Freeze-Omniは名前のとおりLLMを凍結し、重みを変えずに使いま
 
 ### Gemini Live Duplex 1
 
-GoogleのLiveモデルには、ターン制のGemini Liveと、Full DuplexのGemini Live Duplex 1があります。
+GoogleのLiveモデルには、ターン制のGemini Liveと、Full Duplexの[Gemini Live Duplex 1](https://aistudio.google.com/docs/live-api/duplex)があります。
 
 | | Gemini Live | Gemini Live Duplex 1 |
 | --- | --- | --- |
@@ -207,11 +209,24 @@ Gemini Live Duplex 1は、音声と毎秒1枚の映像を、自分の発話と�
 
 OpenAIのGPT-Liveは、聞きながら同時に話せるモデルです。OpenAIは、ターンを基本にしたモデルではなく、入ってくる音声と出ていく音声を1つのモデルがまとめて扱うと説明しています。話し始めるタイミングはモデルが決め、開発者は`speech_eagerness`で積極さを調整できます[^gpt-live]。
 
-GPT-Liveは会話を担当し、推論やツールの呼び出しは裏のモデルに任せます。この仕組みは委任（delegation）と呼ばれます。GPT-Live-1.2では映像の入力にも対応しました。
+GPT-Liveは会話を担当し、推論やツールの呼び出しは裏のモデルに任せます。この仕組みは[委任（delegation）](https://developers.openai.com/api/docs/guides/live-delegation)と呼ばれます。[GPT-Live-1.2](https://developers.openai.com/api/docs/models/gpt-live-1.2)では映像の入力にも対応しました。詳しくはOpenAIの発表を参照してください。
+
+<https://openai.com/index/introducing-gpt-live-1-in-the-api/>
 
 ### Shizuku-Duplex
 
-Shizuku AIは、技術ブログで仕組みの一部を公開しています。モデルは80ミリ秒ごとに、ユーザーの音声と、直前に自分が出したテキストと音声のトークンを受け取り、次の音声とテキスト、アクションを出力します。話し始めるタイミングも話し終えるタイミングも、モデル自身が決めます[^shizuku]。
+次の動画は、Shizuku AIが公開しているデモです。
+
+<figure class="article-video">
+<iframe src="https://www.youtube-nocookie.com/embed/qlQWHgy8weI" title="Shizuku-Duplex: Japanese Full-Duplex Model for Natural Conversation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<figcaption>出典：<a href="https://www.youtube.com/watch?v=qlQWHgy8weI">Shizuku-Duplex: Japanese Full-Duplex Model for Natural Conversation</a>（AIしずく | Shizuku）</figcaption>
+</figure>
+
+Shizuku AIは、[技術ブログ](https://shizuku.ai/blog/1/)で仕組みの一部を公開しています。
+
+<https://shizuku.ai/blog/1/>
+
+モデルは80ミリ秒ごとに、ユーザーの音声と、直前に自分が出したテキストと音声のトークンを受け取り、次の音声とテキスト、アクションを出力します。話し始めるタイミングも話し終えるタイミングも、モデル自身が決めます[^shizuku]。
 
 音声より少し先にテキストを書く「Inner Monologue」は、Moshiにもある仕組みです。Web検索などは裏のモデルに任せ、その間も会話を続けます。
 
@@ -242,10 +257,7 @@ Gemini Live Duplex 1とGPT-Liveについては、次の点が公式ドキュメ�
 | GPT-Live | モデルが決める。仕組みは非公開 | 非公開 |
 | Shizuku-Duplex | モデルが80ミリ秒ごとに決める | 相手の音声と自分のトークンを80ミリ秒ごとに入力 |
 
-新しいモデルの論文を読むときも、この2つの観点を最初に探すと、全体の構造をつかみやすくなります。
-
 [^dgslm]: [arXiv:2203.16502](https://arxiv.org/abs/2203.16502)。[Moshiの論文](https://arxiv.org/abs/2410.00037)の2節は、それまで唯一のFull Duplexの対話システムとして挙げています（2026年12月確認）
-[^azure]: [Voice Live APIでのGPT-Liveの使い方](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-voice-live-gpt-live)（2026年12月確認）
 [^shizuku]: [Shizuku-Duplexの技術ブログ](https://shizuku.ai/blog/1/)（2026年12月確認）
 [^turn-taking]: 用語は[ターンテイキングのサーベイ（IWSDS 2025）](https://aclanthology.org/2025.iwsds-1.27/)と[WavChat（arXiv:2411.13577）](https://arxiv.org/abs/2411.13577)を参考にしました（2026年12月確認）
 [^survey]: L0〜L3の分類と、同時発話への対応の整理は、このサーベイの第4節に基づきます。サーベイは、この判断を「duplex decision」と呼んでいます。[arXiv:2606.19453](https://arxiv.org/abs/2606.19453)（2026年12月確認）
