@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import ImageLightbox from "@/components/article/ImageLightbox.astro";
 import { Comments } from "@/components/Comments";
+import { ReadAloud } from "@/components/read-aloud";
 import TagList from "@/components/TagList.astro";
 import type { HeadingItem } from "@/components/toc";
 import { hasTableOfContents, TableOfContents } from "@/components/toc";
@@ -98,6 +99,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
       >
         {/* 記事本文 */}
         <div class="post-reading-main min-w-0">
+          {post.data.readAloud && (
+            <div data-pagefind-ignore data-read-aloud>
+              <ReadAloud client:load />
+            </div>
+          )}
+
           <div class="prose prose-neutral dark:prose-invert max-w-none article-reading-content">
             <Content />
           </div>

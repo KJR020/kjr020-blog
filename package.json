@@ -71,10 +71,12 @@
     "@tailwindcss/vite": "^4.3.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
+    "@types/jsdom": "^27.0.0",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.2.3",
     "@vitest/coverage-v8": "^4.0.17",
+    "chibi-runtime": "0.4.0",
     "esbuild": "0.27.3",
     "jsdom": "^27.4.0",
     "miniflare": "4.20260329.0",
@@ -84,6 +86,7 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.17",
+    "wasm-media-encoders": "0.7.0",
     "wrangler": "^4.79.0"
   }
 }

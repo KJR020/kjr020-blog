@@ -1,0 +1,51 @@
+.read-aloud-start {
+  margin-block-end: var(--phi-1);
+}
+
+.read-aloud-start button {
+  min-block-size: 2.75rem;
+}
+
+.read-aloud-player {
+  position: fixed;
+  inset-block-end: max(var(--phi-0), env(safe-area-inset-bottom));
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--phi-0));
+  margin-inline: auto;
+  padding: var(--phi-neg3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-overlay);
+}
+
+.read-aloud-player button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+.read-aloud-player p {
+  min-inline-size: 5rem;
+  margin: 0;
+  padding-inline: var(--phi-neg2);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.read-aloud-player .read-aloud-rate {
+  padding-inline: var(--phi-neg2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 読み上げている段落。文字の位置を動かさないよう、余白ではなく影で広げる */
+.article-reading-content .read-aloud-active {
+  border-radius: 2px;
+  background: var(--brand-wash);
+  box-shadow: 0 0 0 var(--phi-neg3) var(--brand-wash);
+}
