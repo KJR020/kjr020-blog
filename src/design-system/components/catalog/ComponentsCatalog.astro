@@ -53,7 +53,7 @@ const scrapboxPages = [
     id: "specimen-reading-note",
     title: "読書メモの標本",
     imageUrl: null,
-    description: "タイトル、説明、更新日の順に並べます。",
+    description: "更新日、タイトル、説明の順に並べます。",
     updatedAt: "2026-07-08T00:00:00.000Z",
     url: "https://example.com/cosense/specimen-reading-note",
   },
@@ -408,12 +408,25 @@ const scrapboxPages = [
 
   <div class="spec-item" id="scrapbox-card-list">
     <h3>6-4. Scrapbox Card List</h3>
-    <p class="src">Cosenseのメモを、タイトル・説明・更新日の一覧として縦に並べます。</p>
+    <p class="src">Cosenseのメモを、更新日・タイトル・説明を罫線で区切った索引の行として並べます。</p>
     <ul class="src rule-list">
       <li>
         <strong>リンク</strong>
         <ul>
-          <li>各項目は外部リンクで開く</li>
+          <li>行全体をタイトルのリンクにし、Cosenseのページを新しいタブで開く</li>
+        </ul>
+      </li>
+      <li>
+        <strong>説明</strong>
+        <ul>
+          <li>Cosenseの記法、タグ、URLを取り除き、2行で省略する</li>
+          <li>冒頭でタイトルを繰り返す場合は、その部分を取り除く</li>
+        </ul>
+      </li>
+      <li>
+        <strong>広い幅</strong>
+        <ul>
+          <li>記事一覧の行と同じく、更新日を左の列に置く</li>
         </ul>
       </li>
       <li>
