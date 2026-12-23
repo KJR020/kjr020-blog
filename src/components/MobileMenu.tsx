@@ -100,13 +100,13 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
       {isOpen && (
         <div
           aria-hidden="true"
-          className="mobile-menu-backdrop fixed inset-x-0 bottom-0 top-[var(--header-height)] z-40 bg-foreground/20 backdrop-blur-[2px]"
+          className="mobile-menu-backdrop fixed inset-x-0 bottom-0 top-[var(--header-height)] z-40"
         />
       )}
       {isOpen && (
         <nav
           aria-label="サイト"
-          className="mobile-menu-panel fixed inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-y border-border bg-background px-[var(--shell-pad)] pb-6"
+          className="mobile-menu-panel fixed inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-y border-border bg-popover px-[var(--shell-pad)] pb-6"
         >
           <ul className="flex flex-col">
             {navItems.map((item, index) => {

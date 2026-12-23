@@ -225,7 +225,7 @@ function CommandPaletteInner() {
             // Noto Sans JPは字面が行の中央より下がるため、その分だけ上へ寄せてアイコンと揃える
             className="min-w-0 flex-1 bg-transparent pt-[calc(1rem-0.07em)] pb-[calc(1rem+0.07em)] text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="ml-2 shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] text-muted-foreground">
+          <kbd className="ml-2 shrink-0 rounded-full bg-foreground/6 px-2 py-0.5 text-[0.6875rem] text-muted-foreground">
             Esc
           </kbd>
         </div>
@@ -262,7 +262,7 @@ function CommandPaletteInner() {
                 className={cn(
                   "relative cursor-pointer rounded-[calc(var(--radius-2xl)-0.5rem)] px-3 py-3 text-sm transition-colors",
                   index === activeIndex
-                    ? "bg-secondary text-foreground before:absolute before:inset-y-3 before:left-1 before:w-0.5 before:rounded-full before:bg-brand"
+                    ? "bg-foreground/6 text-foreground before:absolute before:inset-y-3 before:left-1 before:w-0.5 before:rounded-full before:bg-brand"
                     : "text-foreground",
                 )}
                 onClick={() => {

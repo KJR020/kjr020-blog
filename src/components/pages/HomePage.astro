@@ -151,7 +151,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
     flex-wrap: wrap;
     column-gap: 0.22em;
     margin: 0;
-    margin-inline-start: -0.04em;
+    margin-inline-start: calc(-1 * var(--cap-side-bearing));
     font-size: var(--text-wordmark);
     line-height: 1;
   }
@@ -258,6 +258,11 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
 
   .home-section-head {
     align-items: flex-end;
+  }
+
+  /* 矢印の絵の右端を、下の罫線の右端へ揃える */
+  .home-section-head .arrow-link svg {
+    margin-inline-end: calc(-1rem * 5 / 24);
   }
 
   .home-aside__more {
