@@ -34,15 +34,14 @@ const isActive = (href: string) => {
         {navItems.map((item) =>
           item.action === "search" ? (
             <button type="button" data-command-palette-trigger class="site-search">
-              <svg
+              <svg class="icon"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
@@ -62,15 +61,14 @@ const isActive = (href: string) => {
             >
               {item.label}
               {item.external && (
-                <svg
+                <svg class="icon icon--sm"
                   aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
-                  width="11"
-                  height="11"
+                  width="12"
+                  height="12"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 >
@@ -175,6 +173,8 @@ const isActive = (href: string) => {
     display: flex;
     align-items: center;
     gap: var(--phi-neg2);
+    /* 右端は押せる範囲ではなくアイコンの絵で揃える。ボタン(2.5rem)とアイコン(1.25rem)の差の半分だけ外へ出す */
+    margin-inline-end: calc((2.5rem - 1.25rem) / -2);
   }
 
   .site-nav {
@@ -233,7 +233,7 @@ const isActive = (href: string) => {
     align-items: center;
     gap: 0.5rem;
     margin-inline: 0.382rem;
-    padding-inline: 0.75rem 0.382rem;
+    padding-inline: 0.75rem;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--card);
@@ -267,6 +267,11 @@ const isActive = (href: string) => {
   @media (min-width: 60rem) {
     .site-search__kbd {
       display: inline-flex;
+    }
+
+    /* ⌘Kの上下の隙間（輪郭線の1pxを含む）と、右の隙間を揃える */
+    .site-search {
+      padding-inline-end: calc((2.25rem - 1.5rem) / 2 - 1px);
     }
   }
 </style>

@@ -190,14 +190,14 @@ function ThemeToggleAnimatedInner() {
         <div className="relative w-5 h-5 overflow-hidden">
           {/* 太陽アイコン（小） */}
           <SunIcon
-            className={`absolute inset-0 w-full h-full text-foreground transition-all duration-300 ease-out ${
+            className={`icon icon--lg absolute inset-0 text-foreground transition-all duration-300 ease-out ${
               isDark ? "translate-y-full opacity-0" : "translate-y-0 opacity-100"
             }`}
           />
 
           {/* 月アイコン（小） */}
           <MoonIcon
-            className={`absolute inset-0 w-full h-full text-foreground transition-all duration-300 ease-out ${
+            className={`icon icon--lg absolute inset-0 text-foreground transition-all duration-300 ease-out ${
               isDark ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
             }`}
           />

@@ -144,15 +144,14 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
                       {item.external && (
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
+                          width="20"
+                          height="20"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.75"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="self-center text-muted-foreground"
+                          className="icon icon--lg self-center text-muted-foreground"
                           aria-hidden="true"
                         >
                           <path d="M7 17 17 7" />

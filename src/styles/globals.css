@@ -391,6 +391,29 @@
   transform: translate(2px, -2px);
 }
 
+/*
+ * 線画のアイコン。viewBoxが24×24のSVGに使う。
+ * stroke-widthはviewBoxの単位で、画面上の太さ × 24 ÷ 表示サイズとして求める。
+ */
+.icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  stroke-width: 2.25; /* 画面上で1.5px */
+}
+
+.icon--sm {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  stroke-width: 2.5; /* 画面上で1.25px */
+}
+
+.icon--lg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.8; /* 画面上で1.5px */
+}
+
 /* ========================================
    Code surface (Shiki dual themes, defaultColor: false)
    ======================================== */

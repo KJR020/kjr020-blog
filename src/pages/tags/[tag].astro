@@ -32,15 +32,14 @@ const sortedPosts = sortPostsByNewest(posts);
 <BaseLayout title={`${tag} - ${SITE_NAME}`} description={`${tag}タグの記事一覧`}>
   <PageHero eyebrow="Tag" title={`#${tag}`} display={false} mascot>
     <a href="/posts" class="arrow-link tag-back">
-      <svg
+      <svg class="icon"
         aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
       >
