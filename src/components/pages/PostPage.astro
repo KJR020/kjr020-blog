@@ -250,7 +250,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   .post-article-header {
-    padding-block-end: var(--phi-2);
+    padding-block-end: var(--phi-1);
     margin-block-end: var(--phi-2);
     border-block-end: 1px solid var(--foreground);
   }
@@ -260,12 +260,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     container-type: inline-size;
     /* 題名の長い文節に合わせて列が広がり、説明文まで画面の外へ出るのを防ぐ */
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--phi-1);
+    gap: var(--phi-0);
   }
 
   @media (min-width: 64rem) {
     .post-header-content {
-      grid-column: 1 / span 12;
+      grid-column: 1 / -1;
     }
   }
 
@@ -283,7 +283,8 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   .post-title {
-    margin: 0;
+    /* 日付との間だけを--phi-neg1に詰める */
+    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0;
     /* 3行に収まる大きさまで縮める。--title-widthは、3行に分けたときの最も長い行の幅(em) */
     font-size: clamp(
       var(--text-article-title-min),
@@ -302,6 +303,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     color: var(--foreground-soft);
     font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
     line-height: 1.9;
+  }
+
+  @media (min-width: 64rem) {
+    .post-lead {
+      /* 本文と同じ幅。43icは本文の文字(17px)で、12列の幅は16列の幅から計算する */
+      max-inline-size: min(43 * 1.0625rem, (75% - var(--grid-gutter) / 4) * 8 / 9);
+    }
   }
 
   .post-mobile-toc {
