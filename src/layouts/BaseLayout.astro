@@ -14,6 +14,8 @@ interface Props {
   articlePublishedTime?: Date | string;
   articleModifiedTime?: Date | string;
   articleTags?: string[];
+  /** フッターに、眠っているくりを立たせる */
+  footerMascot?: boolean;
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   articlePublishedTime,
   articleModifiedTime,
   articleTags,
+  footerMascot = true,
 } = Astro.props;
 ---
 
@@ -54,7 +57,7 @@ const {
     <main id="main" class="relative flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer mascot={footerMascot} />
     <CommandPalette client:load />
   </body>
 </html>

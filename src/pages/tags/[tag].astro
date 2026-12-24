@@ -68,8 +68,14 @@ const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
   }
 
   .tag-posts {
-    grid-column: 1 / span 12;
     min-inline-size: 0;
+  }
+
+  /* 記事一覧と同じ列に置き、右端を見出しの罫線に揃える */
+  @media (min-width: 64rem) {
+    .tag-posts {
+      grid-column: 5 / span 12;
+    }
   }
 
   /* 見出しの下端の罫線がすぐ上にあるため、先頭の行の罫線を重ねない */

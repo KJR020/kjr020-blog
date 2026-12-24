@@ -1,6 +1,12 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 
+interface Props {
+  /** 上端の罫線に、眠っているくりを立たせる */
+  mascot?: boolean;
+}
+
+const { mascot = true } = Astro.props;
 const currentYear = new Date().getFullYear();
 
 const links = [
@@ -56,10 +62,11 @@ const links = [
     </div>
     {/*
       上端の罫線を地面に見立て、くりを立たせる。
-      HTMLが大きく、Footerの高さには影響しないため、高さを決める文字より後に置く
+      HTMLが大きく、Footerの高さには影響しないため、高さを決める文字より後に置く。
+      Footerの終わりの印を兼ねるため、くりを立たせないページでも空の要素を残す
     */}
     <div class="site-footer__kuri">
-      <Kuri size="3.25rem" mood="asleep" entrance="none" />
+      {mascot && <Kuri size="3.25rem" mood="asleep" entrance="none" />}
     </div>
   </div>
 </footer>
@@ -72,7 +79,7 @@ const links = [
 
   /*
    * 短いページでは、Footerの下端を画面の下端に揃える。HTMLが途中まで届いた時点で見せると、
-   * 残りの文字が届いたときに上端が動くため、最後に置いたくりが届くまで隠す
+   * 残りの文字が届いたときに上端が動くため、最後の要素が届くまで隠す
    */
   .site-footer:not(:has(.site-footer__kuri)) {
     visibility: hidden;

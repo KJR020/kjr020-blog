@@ -145,6 +145,12 @@ test("Footerは、最後の要素が届くまで表示しない", async ({ page 
   await expect(footer).toBeHidden();
 });
 
+test("くりを立たせない404でも、読み込みが終わればFooterを表示する", async ({ page }) => {
+  await page.goto("/__test/404");
+
+  await expect(page.locator(".site-footer")).toBeVisible();
+});
+
 test("リンクカードは、画像のHTMLが届く前から画像の列の幅を空けておく", async ({ page }) => {
   await page.goto("/design-system/patterns");
   const card = page.locator(".link-card-specimens .rlc-container").first();
