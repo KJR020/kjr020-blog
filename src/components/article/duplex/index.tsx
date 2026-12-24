@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
 import { withStrictMode } from "@/components/withStrictMode";
+import { mountFigure } from "../mountFigure";
 import { DecisionFigure } from "./DecisionFigure";
 import { LayoutsFigure } from "./LayoutsFigure";
 import { StreamsFigure } from "./StreamsFigure";
@@ -13,20 +12,9 @@ const FIGURES: Record<string, ComponentType> = {
   layouts: withStrictMode(LayoutsFigure),
 };
 
-/**
- * 記事内の`data-duplex-figure`の図を、操作できる図へ置き換える。
- *
- * Markdownには静止画を書いておき、JavaScriptが動かない環境とRSSではそのまま表示する。
- */
+/** Full Duplexの記事の、`data-duplex-figure`の図を操作できるようにする。 */
 export function mountDuplexFigures(containers: Iterable<HTMLElement>): void {
   for (const container of containers) {
-    const Figure = FIGURES[container.dataset.duplexFigure ?? ""];
-    const staticImage = container.querySelector("[data-article-image-trigger]");
-    if (!Figure || !staticImage) continue;
-
-    // 描き終えてから差し替える。先に差し替えると、描くまで図の高さがなくなり、後ろの内容が上下に動く
-    const host = document.createElement("div");
-    flushSync(() => createRoot(host).render(<Figure />));
-    staticImage.replaceWith(host);
+    mountFigure(container, FIGURES[container.dataset.duplexFigure ?? ""]);
   }
 }

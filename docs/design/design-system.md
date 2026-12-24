@@ -459,6 +459,15 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 - YouTubeは`youtube-nocookie.com`から読み込み、自動再生しない。`loading="lazy"`を付け、画面に近づくまで読み込まない
 - `figcaption`に出典のリンクを置く。動画を表示できない環境でも、元の動画を開けるようにする
 
+### 音声の埋め込み
+
+聴き比べなど、音声そのものが説明の対象になる場合に、`figure.article-audio`で埋め込む。1つの`figure`に音声を1つ置く。
+
+- ブラウザ標準の操作部を、本文と同じ幅で表示する
+- `figcaption`を操作部の上に置き、再生する前に何の音声か分かるようにする。同じ文言を`audio`の`aria-label`にも付ける
+- 自動再生しない。`preload="none"`を付け、画面に近づくまで読み込まない
+- ページ内で同時に鳴る音声は1つにする。再生を始めると、ほかの埋め込み音声、操作できる図の音声、記事の読み上げは止まる
+
 ### 操作できる図
 
 文章と静止画だけでは伝わりにくい仕組みに限り、図を操作できるようにする。
@@ -473,6 +482,7 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 - 本文の前に`記事を読み上げる`ボタンを置く。押すまで音声を読み込まない
 - 読み上げ中は、画面の下に操作部を固定する。操作はアイコンで示し、名前をツールチップとAccessible nameで伝える
 - 読んでいる段落に背景色を付ける。直前の段落が画面内にあるときだけ、次の段落までスクロールする
+- ページ内のほかの音声が始まったら一時停止し、読んでいた段落から再開できるようにする
 - 図、表、コード、脚注は読まない
 
 ### 縦方向の間隔
@@ -555,7 +565,7 @@ Wideで目次が画面の高さに収まらないときは、目次の中だけ�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 
