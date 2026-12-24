@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -13,12 +13,13 @@ function fontFace(file: string, unicodeRange: string, weight = 400): string {
   return `@font-face{font-family:"Test";src:url("/_astro/fonts/${file}") format("woff2");font-display:swap;unicode-range:${unicodeRange};font-weight:${weight};}`;
 }
 
-/** 書体の宣言を埋め込んだページをビルドし、キャッシュの期限が付いたパスを返す */
+/** 書体の宣言を持つCSSを出力するビルドを行い、キャッシュの期限が付いたパスを返す */
 async function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
   const outputDir = await mkdtemp(path.join(tmpdir(), "asset-cache-headers-"));
   try {
-    const html = `<html><head><style>${fontFaces.join("")}</style></head></html>`;
-    await writeFile(path.join(outputDir, "index.html"), html);
+    await mkdir(path.join(outputDir, "_astro"));
+    await writeFile(path.join(outputDir, "_astro", "globals.css"), "body{margin:0}");
+    await writeFile(path.join(outputDir, "_astro", "fonts.css"), fontFaces.join(""));
 
     const buildDone = assetCacheHeaders().hooks["astro:build:done"];
     await buildDone?.({ dir: pathToFileURL(`${outputDir}/`) } as Parameters<typeof buildDone>[0]);
