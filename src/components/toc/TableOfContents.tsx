@@ -36,10 +36,13 @@ function TableOfContentsInner({
       {/* デスクトップ表示: スティッキーサイドバー */}
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
-          <h2 className="mb-4 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
+          {/* 左の空きは、現在位置に添えるアバターを置く場所。アバターがなければ列の左端へ揃える */}
+          <h2 className={cn("mb-4 text-xs font-bold text-muted-foreground", avatarSrc && "pl-12")}>
+            目次
+          </h2>
 
           <nav
-            className="max-h-[calc(100vh-11rem)] overflow-y-auto pl-8"
+            className={cn("max-h-[calc(100vh-11rem)] overflow-y-auto", avatarSrc && "pl-8")}
             aria-label="目次"
             data-toc-scroll-container="true"
           >

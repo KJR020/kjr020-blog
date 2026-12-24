@@ -92,7 +92,8 @@ export function TOCList({
               aria-current={isActive ? "location" : undefined}
               className={cn(
                 "block rounded-sm py-1.5 pl-4 text-balance transition-colors duration-200 [word-break:auto-phrase]",
-                "hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring",
+                // 目次は内側でスクロールするため、輪郭を外側に描くと左右が切れる
+                "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 isH3 && "pl-7",
                 isActive ? "text-foreground font-medium" : "text-muted-foreground",
               )}
