@@ -146,4 +146,33 @@ describe("TOCList", () => {
 
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 20 });
   });
+
+  it("画面の高さが縮んだとき、キーボードで選んでいる項目があれば、現在位置よりその項目を優先する", () => {
+    const { container, rerender } = render(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="" />
+      </div>,
+    );
+    const scrollContainer = container.firstElementChild as HTMLElement;
+    const [firstLink, secondLink] = container.querySelectorAll("a");
+    if (!firstLink.parentElement || !secondLink.parentElement) throw new Error("items not found");
+
+    const scrollBy = vi.fn();
+    Object.defineProperty(scrollContainer, "scrollBy", { configurable: true, value: scrollBy });
+    const containerRect = vi.spyOn(scrollContainer, "getBoundingClientRect");
+    containerRect.mockReturnValue(createRect(0, 100));
+    vi.spyOn(firstLink.parentElement, "getBoundingClientRect").mockReturnValue(createRect(0, 20));
+    vi.spyOn(secondLink.parentElement, "getBoundingClientRect").mockReturnValue(createRect(32, 52));
+    rerender(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="first" />
+      </div>,
+    );
+
+    secondLink.focus();
+    containerRect.mockReturnValue(createRect(0, 80));
+    window.dispatchEvent(new Event("resize"));
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 20 });
+  });
 });

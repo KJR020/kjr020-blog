@@ -17,11 +17,11 @@ export function TOCList({
 
   // アクティブ項目か画面の高さが変わったら、TOCサイドバー内で見える位置にスクロール
   useEffect(() => {
-    const item = activeRef.current;
-    const scrollContainer = item?.closest<HTMLElement>("[data-toc-scroll-container]");
-    if (!activeId || !item || !scrollContainer) return;
+    const currentItem = activeRef.current;
+    const scrollContainer = currentItem?.closest<HTMLElement>("[data-toc-scroll-container]");
+    if (!activeId || !currentItem || !scrollContainer) return;
 
-    const keepItemVisible = () => {
+    const keepVisible = (item: HTMLElement) => {
       const itemRect = item.getBoundingClientRect();
       const containerRect = scrollContainer.getBoundingClientRect();
       // 上下のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ内側に収める
@@ -40,9 +40,15 @@ export function TOCList({
       }
     };
 
-    keepItemVisible();
-    window.addEventListener("resize", keepItemVisible);
-    return () => window.removeEventListener("resize", keepItemVisible);
+    // キーボードで選んでいる項目があれば優先する。現在位置に合わせると、選んだ項目が画面外へ流れる
+    const handleResize = () => {
+      const focusedItem = scrollContainer.querySelector(":focus-visible")?.closest("li");
+      keepVisible(focusedItem ?? currentItem);
+    };
+
+    keepVisible(currentItem);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [activeId]);
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
