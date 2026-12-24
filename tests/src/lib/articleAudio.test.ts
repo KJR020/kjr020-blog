@@ -7,8 +7,16 @@ vi.mock("@/lib/audioPlayback", async (importOriginal) => ({
   loadAudioUrl: (path: string) => loadAudioUrl(path),
 }));
 
-/** 監視を始めた要素と、近づいたことを知らせる関数 */
-let approach: Map<Element, () => void>;
+const revokeObjectURL = vi.fn();
+
+let observers: { element: Element; notifyApproach: () => void }[];
+
+/** 画面に近づいたことを、その要素を監視しているすべてのobserverへ知らせる */
+const approach = (element: Element) => {
+  for (const observer of observers) {
+    if (observer.element === element) observer.notifyApproach();
+  }
+};
 
 class TestIntersectionObserver {
   private readonly notify: (entries: { isIntersecting: boolean }[]) => void;
@@ -19,7 +27,10 @@ class TestIntersectionObserver {
 
   observe(element: Element) {
     this.notify([{ isIntersecting: false }]);
-    approach.set(element, () => this.notify([{ isIntersecting: true }]));
+    observers.push({
+      element,
+      notifyApproach: () => this.notify([{ isIntersecting: true }]),
+    });
   }
 
   disconnect() {}
@@ -34,9 +45,11 @@ function renderAudio(...names: string[]): HTMLAudioElement[] {
 
 describe(enhanceArticleAudio, () => {
   beforeEach(() => {
-    approach = new Map();
+    observers = [];
     loadAudioUrl.mockReset().mockResolvedValue("blob:loaded");
+    revokeObjectURL.mockReset();
     vi.stubGlobal("IntersectionObserver", TestIntersectionObserver);
+    vi.stubGlobal("URL", Object.assign(URL, { revokeObjectURL }));
   });
 
   afterEach(() => {
@@ -49,7 +62,7 @@ describe(enhanceArticleAudio, () => {
     enhanceArticleAudio(document);
     expect(loadAudioUrl).not.toHaveBeenCalled();
 
-    approach.get(audio)?.();
+    approach(audio);
 
     await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
     expect(loadAudioUrl).toHaveBeenCalledExactlyOnceWith("http://localhost:3000/voice.flac");
@@ -62,28 +75,38 @@ describe(enhanceArticleAudio, () => {
     vi.spyOn(audio, "preload", "set").mockImplementation(() => loadedUrls.push(audio.src));
     enhanceArticleAudio(document);
 
-    approach.get(audio)?.();
+    approach(audio);
 
     await vi.waitFor(() => expect(loadedUrls).toEqual(["blob:loaded"]));
   });
 
-  it("読み込みを待つ間に再生が始まった場合は、差し替えない", async () => {
-    let finishLoading: (url: string) => void = () => {};
-    loadAudioUrl.mockReturnValue(
-      new Promise((resolve) => {
-        finishLoading = resolve;
-      }),
-    );
+  it.each([
+    { state: "再生中", paused: false, currentTime: 0 },
+    { state: "途中で一時停止中", paused: true, currentTime: 1.5 },
+  ])("読み込みを終えたときに$stateの音声は、差し替えずに、読み込んだ音声を解放する", async ({
+    paused,
+    currentTime,
+  }) => {
     const [audio] = renderAudio("voice");
+    vi.spyOn(audio, "paused", "get").mockReturnValue(paused);
+    vi.spyOn(audio, "currentTime", "get").mockReturnValue(currentTime);
     enhanceArticleAudio(document);
-    approach.get(audio)?.();
 
-    vi.spyOn(audio, "paused", "get").mockReturnValue(false);
-    finishLoading("blob:loaded");
-    await Promise.resolve();
-    await Promise.resolve();
+    approach(audio);
 
+    await vi.waitFor(() => expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:loaded"));
     expect(audio.src).toBe("http://localhost:3000/voice.flac");
+  });
+
+  it("読み込みを終えたときに再生に失敗している音声は、差し替える", async () => {
+    const [audio] = renderAudio("voice");
+    vi.spyOn(audio, "paused", "get").mockReturnValue(false);
+    Object.defineProperty(audio, "error", { value: { code: 4 } });
+    enhanceArticleAudio(document);
+
+    approach(audio);
+
+    await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
   });
 
   it("読み込めない場合は、元の音声のまま残す", async () => {
@@ -91,7 +114,7 @@ describe(enhanceArticleAudio, () => {
     const [audio] = renderAudio("voice");
     enhanceArticleAudio(document);
 
-    approach.get(audio)?.();
+    approach(audio);
     await vi.waitFor(() => expect(loadAudioUrl).toHaveBeenCalled());
 
     expect(audio.src).toBe("http://localhost:3000/voice.flac");
@@ -115,7 +138,7 @@ describe(enhanceArticleAudio, () => {
     enhanceArticleAudio(document);
     enhanceArticleAudio(document);
 
-    approach.get(audio)?.();
+    approach(audio);
 
     await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
     expect(loadAudioUrl).toHaveBeenCalledOnce();

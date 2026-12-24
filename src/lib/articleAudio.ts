@@ -31,8 +31,12 @@ export function enhanceArticleAudio(article: ParentNode): void {
 async function load(audio: HTMLAudioElement): Promise<void> {
   try {
     const url = await loadAudioUrl(audio.src);
-    // 読み込みを待つ間に再生が始まっていたら、途中で切らない
-    if (!audio.paused && !audio.error) return;
+    // 読み込みを待つ間に再生していたら、途切れたり、止めた位置が消えたりしないよう、差し替えない
+    const isInUse = !audio.paused || audio.currentTime > 0;
+    if (isInUse && !audio.error) {
+      URL.revokeObjectURL(url);
+      return;
+    }
     audio.src = url;
     // srcより先に変えると、ブラウザが差し替える前の音声を読み込み始める
     audio.preload = "metadata";

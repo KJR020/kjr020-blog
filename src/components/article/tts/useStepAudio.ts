@@ -31,24 +31,29 @@ export function useStepAudio(path: string) {
     const audio = audioRef.current;
     if (status !== "playing" || !audio) return;
 
-    let isCurrent = true;
+    let isPathCurrent = true;
+    // 止めてから画面が更新されるまでの間に、読み込みが終わることもある
+    const isCurrent = () => isPathCurrent && audio === audioRef.current;
     const switchTo = async () => {
       try {
         const url = await loadOnce(urlsRef.current, path);
-        if (!isCurrent) return;
+        if (!isCurrent()) return;
         const position = isStepAudio(audio) ? audio.currentTime : 0;
         audio.src = url;
         audio.currentTime = position;
         await audio.play();
       } catch {
-        if (isCurrent) setStatus("error");
+        if (!isCurrent()) return;
+        // 前に選んだ回の音が、鳴ったままにならないようにする
+        stop();
+        setStatus("error");
       }
     };
     void switchTo();
     return () => {
-      isCurrent = false;
+      isPathCurrent = false;
     };
-  }, [path, status]);
+  }, [path, status, stop]);
 
   useEffect(() => stop, [stop]);
 

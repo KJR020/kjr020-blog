@@ -13,6 +13,17 @@ let audio: HTMLAudioElement;
 
 const activeText = () => document.querySelector(".read-aloud-active")?.textContent;
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+/** 記事を読み上げ始め、最初の段落が鳴るまで待つ */
+const startReading = async () => {
+  press("記事を読み上げる");
+  await screen.findByRole("button", { name: "一時停止" });
+};
+/** 次の再生を、結果を決めるまで待たせる */
+const holdNextPlay = () => {
+  const playing = Promise.withResolvers<void>();
+  vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(playing.promise);
+  return playing;
+};
 
 describe("ReadAloud", () => {
   beforeEach(() => {
@@ -104,11 +115,11 @@ describe("ReadAloud", () => {
 
   it("一時停止と再開、速さの変更ができる", async () => {
     render(<ReadAloud />);
-    press("記事を読み上げる");
-    await screen.findByRole("button", { name: "一時停止" });
+    await startReading();
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
 
     press("一時停止");
-    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(pause).toHaveBeenCalledOnce();
     press("再生");
     await screen.findByRole("button", { name: "一時停止" });
 
@@ -116,35 +127,99 @@ describe("ReadAloud", () => {
     expect(audio.playbackRate).toBe(1.25);
   });
 
-  it("ページ内の別の音声が始まると一時停止し、同じ段落から再開できる", async () => {
-    render(<ReadAloud />);
-    press("記事を読み上げる");
-    await screen.findByRole("button", { name: "一時停止" });
+  describe("ページ内の別の音声が始まった場合", () => {
+    it("読んでいる途中なら一時停止し、止めた位置から再開できる", async () => {
+      render(<ReadAloud />);
+      await startReading();
+      const pause = vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
+      const changeSource = vi.spyOn(audio, "src", "set");
 
-    act(() => takeOverPlayback(() => {}));
-    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
-    expect(activeText()).toBe("見出し");
+      act(() => takeOverPlayback(() => {}));
+      expect(pause).toHaveBeenCalledOnce();
 
-    press("再生");
-    await screen.findByRole("button", { name: "一時停止" });
-    expect(activeText()).toBe("見出し");
-  });
+      press("再生");
+      await screen.findByRole("button", { name: "一時停止" });
+      expect(activeText()).toBe("見出し");
+      expect(changeSource).not.toHaveBeenCalled();
+    });
 
-  it("読み込み中にページ内の別の音声が始まると、読み上げを終える", () => {
-    loadSpeech.mockReturnValue(new Promise(() => {}));
-    render(<ReadAloud />);
-    press("記事を読み上げる");
+    it("段落の音声を読み込む間なら一時停止し、その段落から再開できる", async () => {
+      const loading = Promise.withResolvers<string>();
+      loadSpeech.mockResolvedValueOnce("blob:見出し").mockReturnValueOnce(loading.promise);
+      render(<ReadAloud />);
+      await startReading();
+      press("次の段落");
 
-    act(() => takeOverPlayback(() => {}));
+      act(() => takeOverPlayback(() => {}));
+      await act(async () => loading.resolve("blob:段落1。"));
+      expect(decodeURI(audio.src)).toBe("blob:見出し");
 
-    expect(screen.getByRole("button", { name: "記事を読み上げる" })).toBeEnabled();
-    expect(activeText()).toBeUndefined();
+      press("再生");
+      await screen.findByRole("button", { name: "一時停止" });
+      expect(activeText()).toBe("段落1。");
+      expect(decodeURI(audio.src)).toBe("blob:段落1。");
+    });
+
+    it("段落が鳴り始める前なら一時停止し、その段落から再開できる", async () => {
+      render(<ReadAloud />);
+      await startReading();
+      const playing = holdNextPlay();
+      await act(async () => press("次の段落"));
+
+      await act(async () => {
+        takeOverPlayback(() => {});
+        // ブラウザは、鳴り始める前に止めた再生を失敗として扱う
+        playing.reject(new DOMException("", "AbortError"));
+      });
+
+      press("再生");
+      await screen.findByRole("button", { name: "一時停止" });
+      expect(activeText()).toBe("段落1。");
+    });
+
+    it("再開した直後なら、一時停止のままにする", async () => {
+      render(<ReadAloud />);
+      await startReading();
+      press("一時停止");
+      const playing = holdNextPlay();
+      press("再生");
+
+      await act(async () => {
+        takeOverPlayback(() => {});
+        // ブラウザは、読み込み済みの音声の再生を、直後に止めても成功として扱う
+        playing.resolve();
+      });
+
+      expect(screen.getByRole("button", { name: "再生" })).toBeEnabled();
+    });
+
+    it("読み上げできない状態なら、そのことを示し続ける", async () => {
+      loadSpeech.mockRejectedValue(new Error("offline"));
+      render(<ReadAloud />);
+      press("記事を読み上げる");
+      await screen.findByText("読み上げできません");
+
+      act(() => takeOverPlayback(() => {}));
+
+      expect(screen.getByText("読み上げできません")).toBeVisible();
+    });
   });
 
   it("音声を用意できないときは、読み上げできないことを示す", async () => {
     loadSpeech.mockRejectedValue(new Error("offline"));
     render(<ReadAloud />);
     press("記事を読み上げる");
+
+    expect(await screen.findByText("読み上げできません")).toBeVisible();
+  });
+
+  it("再開できないときは、読み上げできないことを示す", async () => {
+    render(<ReadAloud />);
+    await startReading();
+    press("一時停止");
+    holdNextPlay().reject(new DOMException("", "NotSupportedError"));
+
+    press("再生");
 
     expect(await screen.findByText("読み上げできません")).toBeVisible();
   });

@@ -46,18 +46,16 @@ export function useReadAloud(articleSelector: string) {
 
   useEffect(() => stop, [stop]);
 
-  /** ほかの音声が始まったときに、読み上げを止める */
-  const interrupt = useCallback(() => {
+  /** 一時停止する。ほかの音声が始まったときにも呼ばれる */
+  const pause = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
-    // 段落の音声を読み込んでいる間は、再開する位置がないため終える
-    if (session.playingIndex === null) {
-      stop();
-      return;
-    }
+    // 読み込みや、鳴り始めるのを待っている指示を取り消す
+    requestRef.current++;
     session.audio.pause();
-    setStatus("paused");
-  }, [stop]);
+    // 読み上げできないことは、ほかの音声が始まっても示し続ける
+    setStatus((current) => (current === "error" ? current : "paused"));
+  }, []);
 
   const playAt = useCallback(
     async (index: number) => {
@@ -68,7 +66,7 @@ export function useReadAloud(articleSelector: string) {
         return;
       }
 
-      takeOverPlayback(interrupt);
+      takeOverPlayback(pause);
       const request = ++requestRef.current;
       session.audio.pause();
       session.playingIndex = null;
@@ -80,10 +78,10 @@ export function useReadAloud(articleSelector: string) {
         const url = await loadSpeechAt(session, index);
         if (request !== requestRef.current) return;
         session.audio.src = url;
-        session.playingIndex = index;
         session.audio.playbackRate = rateRef.current;
         await session.audio.play();
         if (request !== requestRef.current) return;
+        session.playingIndex = index;
         setStatus("playing");
         // 段落の切れ目で待たせないよう、次の段落を先に読み込む。失敗は再生するときに扱う
         if (index + 1 < session.blocks.length) loadSpeechAt(session, index + 1).catch(() => {});
@@ -91,7 +89,7 @@ export function useReadAloud(articleSelector: string) {
         if (request === requestRef.current) setStatus("error");
       }
     },
-    [interrupt, stop],
+    [pause, stop],
   );
 
   const start = useCallback(() => {
@@ -119,17 +117,29 @@ export function useReadAloud(articleSelector: string) {
     void playAt(0);
   }, [articleSelector, playAt, stop]);
 
-  const toggle = useCallback(() => {
-    const audio = sessionRef.current?.audio;
-    if (!audio) return;
-    if (status === "playing") {
-      audio.pause();
-      setStatus("paused");
-    } else if (status === "paused") {
-      takeOverPlayback(interrupt);
-      void audio.play().then(() => setStatus("playing"));
+  /** 止めた位置から再開する。段落が鳴り始める前に止めたときは、その段落の先頭から始める */
+  const resume = useCallback(async () => {
+    const session = sessionRef.current;
+    if (!session) return;
+    if (session.playingIndex === null) {
+      await playAt(position);
+      return;
     }
-  }, [interrupt, status]);
+
+    takeOverPlayback(pause);
+    const request = ++requestRef.current;
+    try {
+      await session.audio.play();
+      if (request === requestRef.current) setStatus("playing");
+    } catch {
+      if (request === requestRef.current) setStatus("error");
+    }
+  }, [pause, playAt, position]);
+
+  const toggle = useCallback(() => {
+    if (status === "playing") pause();
+    else if (status === "paused") void resume();
+  }, [pause, resume, status]);
 
   const changeRate = useCallback((nextRate: number) => {
     rateRef.current = nextRate;

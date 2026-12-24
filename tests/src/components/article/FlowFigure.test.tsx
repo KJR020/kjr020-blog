@@ -114,11 +114,44 @@ describe("FlowFigure", () => {
   it("ページ内の別の音声が始まると、音を止める", async () => {
     render(<FlowFigure />);
     await listen();
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
 
     act(() => takeOverPlayback(() => {}));
 
-    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(pause).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "この時点の音を聴く" })).toBeVisible();
+  });
+
+  it("止めるのと同時に読み込みが終わっても、音を鳴らさない", async () => {
+    const loading = Promise.withResolvers<string>();
+    loadAudioUrl.mockReturnValue(loading.promise);
+    render(<FlowFigure />);
+    press("この時点の音を聴く");
+
+    await act(async () => {
+      takeOverPlayback(() => {});
+      loading.resolve("blob:/flow/00.mp3");
+    });
+
+    expect(audio.src).not.toMatch(/^blob:/);
+    expect(screen.getByRole("button", { name: "この時点の音を聴く" })).toBeVisible();
+  });
+
+  it("鳴り始める前に止めても、再生できないとは示さない", async () => {
+    const playing = Promise.withResolvers<void>();
+    vi.mocked(HTMLMediaElement.prototype.play)
+      .mockResolvedValueOnce()
+      .mockReturnValueOnce(playing.promise);
+    render(<FlowFigure />);
+    await listen();
+
+    await act(async () => {
+      takeOverPlayback(() => {});
+      // ブラウザは、鳴り始める前に止めた再生を失敗として扱う
+      playing.reject(new DOMException("", "AbortError"));
+    });
+
+    expect(screen.queryByText(/音声を再生できません/)).not.toBeInTheDocument();
   });
 
   it("音声を読み込めない場合は再生できないことを示し、もう一度試せる", async () => {
@@ -130,5 +163,18 @@ describe("FlowFigure", () => {
     await listen();
     expect(screen.queryByText(/音声を再生できません/)).not.toBeInTheDocument();
     expect(audio.src).toMatch(/\/flow\/00\.mp3$/);
+  });
+
+  it("聴いている途中で選んだ回の音を読み込めない場合は、鳴っていた音も止める", async () => {
+    render(<FlowFigure />);
+    await listen();
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
+    loadAudioUrl.mockRejectedValueOnce(new Error("offline"));
+
+    fireEvent.change(slider(), { target: { value: "40" } });
+    await act(async () => {});
+
+    expect(pause).toHaveBeenCalledOnce();
+    expect(screen.getByText(/音声を再生できません/)).toBeVisible();
   });
 });
