@@ -2,17 +2,17 @@
 import PageHero from "@/components/PageHero.astro";
 import ChapterIndex from "../components/ChapterIndex.astro";
 import DesignSystemLayout from "../components/DesignSystemLayout.astro";
+import SourceRow from "../components/SourceRow.astro";
 import { legacySectionRoutes } from "../navigation";
-import { toRepositoryFileUrl } from "../repository";
 ---
 
 <DesignSystemLayout
   title="KJR020's Blog Design System"
-  description="KJR020's Blogの色、文字、部品、配置、UI文言を確認するカタログ"
+  description="デザイン仕様書で定めた、KJR020's Blogの見た目と操作の基準を、実際の画面で確かめるためのカタログ"
 >
   <PageHero
     title="Design System"
-    description="このブログの色、文字、余白、部品、文言を確認するカタログです。標本は、公開中のページと同じ実装から描画します。"
+    description="デザイン仕様書で定めた、KJR020's Blogの見た目と操作の基準を、実際の画面で確かめるためのカタログです。"
     cover
     mascot
   />
@@ -20,18 +20,22 @@ import { toRepositoryFileUrl } from "../repository";
   <ChapterIndex />
 
   <div class="shell">
-    <dl class="catalog-notes">
-      <div class="grid-16">
-        <dt>適用範囲</dt>
-        <dd>記事、一覧、検索、ナビゲーション、状態表示を含む、ブログのすべての公開ページとUI部品に適用します。</dd>
+    <div class="catalog-notes">
+      <div class="spec-intro">
+        <p class="src">各項目は、説明と標本で構成します。</p>
+        <ul class="src rule-list">
+          <li>
+            <strong>説明</strong>
+            <ul><li>用途、使い分け、その理由を示す</li></ul>
+          </li>
+          <li>
+            <strong>標本</strong>
+            <ul><li>ブログと同じトークンとコンポーネントから描画する</li></ul>
+          </li>
+        </ul>
       </div>
-      <div class="grid-16">
-        <dt>判断基準</dt>
-        <dd>
-          要件と期待する結果は<a href={toRepositoryFileUrl("docs/design/design-system.md")} target="_blank" rel="noopener noreferrer">デザイン仕様書</a>で定めます。カタログは仕様の正本を持ちません。
-        </dd>
-      </div>
-    </dl>
+      <SourceRow label="仕様" files={["docs/design/design-system.md"]} />
+    </div>
   </div>
 
   <script is:inline define:vars={{ legacySectionRoutes }}>
@@ -46,36 +50,12 @@ import { toRepositoryFileUrl } from "../repository";
 </DesignSystemLayout>
 
 <style>
+  /* 索引と同じ16列に乗せる */
   .catalog-notes {
-    margin: 0;
+    --spec-columns: 16;
+
+    container: book / inline-size;
+    padding-block-start: var(--phi-1);
     border-block-start: 1px solid var(--foreground);
-    font-size: var(--font-size-small);
-    line-height: 1.8;
-  }
-
-  .catalog-notes > div {
-    padding-block: var(--phi-0);
-  }
-
-  .catalog-notes > div + div {
-    border-block-start: 1px solid var(--border);
-  }
-
-  .catalog-notes dt {
-    grid-column: 1 / span 4;
-    font-weight: var(--font-weight-label);
-  }
-
-  .catalog-notes dd {
-    grid-column: 5 / span 12;
-    margin: 0;
-    color: var(--foreground-soft);
-  }
-
-  .catalog-notes a {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
   }
 </style>

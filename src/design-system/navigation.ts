@@ -32,7 +32,7 @@ export const designSystemPages = [
     id: "overview",
     label: "概要",
     href: "/design-system",
-    description: "カタログの対象と、5つの章",
+    description: "このカタログの位置付けと、5つの章",
   },
   {
     id: "foundations",
@@ -75,7 +75,7 @@ const pageSections: Record<DesignSystemPageId, readonly SectionGroup[]> = {
       label: "トークン",
       items: [
         { id: "color", label: "色の役割" },
-        { id: "callout-colors", label: "記事コールアウト色" },
+        { id: "callout-colors", label: "記事のCallout色" },
         { id: "typography", label: "文字階層" },
         { id: "spacing", label: "黄金比スペーシング" },
         { id: "radius", label: "角丸・影" },

@@ -151,6 +151,17 @@ pre {
   margin-block-start: 0.35rem;
 }
 
+/* 理由、例、採用値は、1段下げて色を弱め、ルールの文だけを追えるようにする */
+.rule-list ul ul {
+  padding-inline-start: 1em;
+  color: var(--muted-foreground);
+}
+
+.rule-list ul ul li,
+.rule-list ul ul li + li {
+  margin-block-start: 0.1rem;
+}
+
 /* 順序に意味がある一覧は、番号を文字の左に置く */
 ol.rule-list {
   counter-reset: rule;
@@ -177,7 +188,7 @@ ol.rule-list > li:not(:has(> strong))::before {
 }
 
 @container book (width >= 40rem) {
-  :is(.spec, .spec-item, .article-reading-section) > .rule-list,
+  :is(.spec-intro, .spec, .spec-item, .article-reading-section) > .rule-list,
   .rule-list > li:has(> strong) {
     display: grid;
     grid-template-columns: subgrid;
@@ -193,6 +204,34 @@ ol.rule-list > li:not(:has(> strong))::before {
 
   .rule-list > li > ul {
     grid-column: 4 / -1;
+  }
+}
+
+/* 章の構成。文を見出しと同じ1〜4列、項目を説明と同じ5列目から置く */
+.spec-intro:has(+ .spec) {
+  margin-block-end: var(--phi-3);
+}
+
+@container book (width >= 40rem) {
+  .spec-intro {
+    display: grid;
+    grid-template-columns: repeat(var(--spec-columns, 12), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .spec-intro > p {
+    grid-column: 1 / span 4;
+  }
+
+  .spec-intro > .rule-list {
+    grid-column: 5 / -1;
+    margin-block-start: 0;
+  }
+
+  /* 文と横に並ぶため、最初の項目の上には罫線を引かない */
+  .spec-intro > .rule-list > li:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
   }
 }
 
@@ -860,8 +899,18 @@ table.map:has(th:nth-child(5)) {
 }
 
 .selection-demo [aria-current="page"] {
+  position: relative;
   color: var(--link);
-  font-weight: 600;
+}
+
+.selection-demo [aria-current="page"]::after {
+  position: absolute;
+  inset-block-end: var(--phi-neg2);
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+  content: "";
 }
 
 .selection-demo [aria-current="location"] {
@@ -1301,7 +1350,7 @@ table.map:has(th:nth-child(5)) {
 
 .code-image-grid img {
   display: block;
-  inline-size: 100%;
+  max-inline-size: 100%;
   block-size: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);

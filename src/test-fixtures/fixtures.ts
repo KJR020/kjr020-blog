@@ -44,6 +44,14 @@ export const fixturePosts: PostSummary[] = [
   },
 ];
 
+/** 狭い画面で、題名の文節が1行に入らないタグ */
+export const fixtureTags = [
+  // 画面の幅にも収まらない
+  "ソフトウェアエンジニアリング",
+  // 画面の幅には収まるが、くりの手前には収まらない
+  "アーキテクチャ",
+];
+
 export const fixtureScrapboxPages: ScrapboxPageData[] = [
   {
     id: "fixture-astro-notes",

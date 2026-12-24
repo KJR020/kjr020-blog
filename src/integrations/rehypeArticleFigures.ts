@@ -1,12 +1,4 @@
-type HastProperties = Record<string, unknown>;
-
-type HastNode = {
-  type: string;
-  tagName?: string;
-  value?: string;
-  properties?: HastProperties;
-  children?: HastNode[];
-};
+import type { HastNode } from "./hast.ts";
 
 function isWhitespace(node: HastNode): boolean {
   return node.type === "text" && (node.value?.trim() ?? "") === "";

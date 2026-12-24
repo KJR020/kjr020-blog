@@ -57,10 +57,10 @@ function problemsOf(
   });
 }
 
-/** Astroが`client:only`のCommentsを出力するときの`<astro-island>`を模す。 */
+/** Astroが`client:load`のCommentsを出力するときの`<astro-island>`を模す。 */
 function commentsIsland(props: Record<string, unknown>) {
   const serialized = JSON.stringify(props).replaceAll('"', "&quot;");
-  return `<astro-island uid="a1" component-url="/_astro/Comments.abc.js" component-export="Comments" props="${serialized}" ssr client="only"></astro-island>`;
+  return `<astro-island uid="a1" component-url="/_astro/Comments.abc.js" component-export="Comments" props="${serialized}" ssr client="load"></astro-island>`;
 }
 
 const giscusProps = {

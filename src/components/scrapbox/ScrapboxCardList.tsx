@@ -1,6 +1,7 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { withStrictMode } from "@/components/withStrictMode";
 import { cn } from "@/lib/utils";
@@ -65,10 +66,17 @@ function ScrapboxCardListInner({ project, limit, className, pages }: ScrapboxCar
   }
 
   // ローディング
+  // 一覧に替わったときに後ろの内容が動かないよう、表示する件数分の場所を空けておく。
+  // 1件の高さは、公開中のメモ100件を5件ずつ並べて測った高さの中央値から決めた
   if (isLoading) {
     return (
-      <div className={cn("flex py-phi-sm", className)} data-testid="loading-spinner">
-        <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" />
+      <div className={cn("@container", className)} data-testid="loading-spinner">
+        <div
+          className="min-h-[calc(var(--note-count)*7.84rem)] py-phi-sm @min-[36rem]:min-h-[calc(var(--note-count)*6.14rem)] noscript:min-h-0"
+          style={{ "--note-count": limit ?? 0 } as CSSProperties}
+        >
+          <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
       </div>
     );
   }

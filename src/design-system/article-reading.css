@@ -15,8 +15,8 @@
   font-weight: var(--font-weight-label);
 }
 
-.article-reading-section > .article-figure {
-  margin-block-end: 0;
+.article-reading-section .article-figure {
+  margin-block: 0;
 }
 
 /* ---------- Content model ---------- */
@@ -189,39 +189,20 @@
 }
 
 .lane-header {
-  display: grid;
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: subgrid;
-  gap: 0;
   min-block-size: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-}
-
-.lane-header-content,
-.lane-character-area {
-  display: grid;
-  align-content: start;
-  gap: 0.15rem;
-  padding: var(--phi-0);
 }
 
 .lane-header-content {
-  grid-column: 1 / span 9;
-  background: var(--foreground);
-  color: var(--background);
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
 }
 
-.lane-character-area,
 .lane-rail {
   grid-column: 10;
   margin-inline-start: var(--phi-neg2);
-}
-
-.lane-character-area {
-  border: 1px solid var(--border-strong);
 }
 
 .lane-reading {
@@ -240,23 +221,13 @@
   color: var(--foreground);
 }
 
-@media (max-width: 63.999rem) {
-  .lane-character-area {
-    display: none;
-  }
-}
-
 /* 29rem未満では、Reading laneの名前(Reading lane · 8 / 9)が1行に収まらない */
 @container book (width < 29rem) {
   .lane-map {
     grid-template-columns: 1fr;
   }
 
-  .lane-header {
-    grid-template-columns: 1fr;
-  }
-
-  .lane-header-content,
+  .lane-header,
   .lane-reading,
   .lane-wide,
   .lane-rail {

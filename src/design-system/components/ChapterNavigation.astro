@@ -54,10 +54,9 @@ const { current } = Astro.props;
     color: var(--foreground);
   }
 
-  /* 現在地は、Headerと同じく色と点で示す */
+  /* 現在地は、Headerと同じく色と点で示す。太さは変えない */
   .chapter-nav__link[aria-current="page"] {
     color: var(--link);
-    font-weight: 600;
   }
 
   .chapter-nav__link[aria-current="page"]::after {

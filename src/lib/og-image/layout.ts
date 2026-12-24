@@ -53,7 +53,7 @@ export function measureTitleLength(title: string): number {
 }
 
 /** 改行してよい位置で題名を区切る */
-function splitIntoPhrases(title: string): string[] {
+export function splitIntoPhrases(title: string): string[] {
   const quotes = [...title.matchAll(QUOTE_PATTERN)].map((match) => ({
     start: match.index,
     end: match.index + match[0].length,

@@ -185,7 +185,12 @@ const isActive = (href: string) => {
   }
 
   .site-controls {
-    display: flex;
+    display: grid;
+    /*
+     * テーマ切り替えのHTMLは、移動先とメニューより後に届く。届く前に描かれてもほかの項目が動かないよう、
+     * 右端にボタンの幅(2.5rem)を空けておく
+     */
+    grid-template-columns: auto 2.5rem;
     block-size: 2.25rem;
     align-items: center;
     align-self: center;
@@ -204,6 +209,11 @@ const isActive = (href: string) => {
   @media (min-width: 48rem) {
     .site-nav {
       display: flex;
+    }
+
+    /* メニューのボタンを出さないため、テーマ切り替えの幅だけを空ける */
+    .site-controls {
+      grid-template-columns: 2.5rem;
     }
 
     /* 移動先が横に並ぶ幅では、ブログ名の文字の下端を移動先に揃える */
@@ -232,10 +242,9 @@ const isActive = (href: string) => {
     color: var(--foreground);
   }
 
-  /* 現在地はリンク色・太さと、下の点で示す */
+  /* 現在地はリンク色と、下の点で示す。太くすると文字の幅が変わり、ページを移ったときに隣の項目が動く */
   .site-nav__link[aria-current="page"] {
     color: var(--link);
-    font-weight: 600;
   }
 
   .site-nav__link[aria-current="page"]::after {

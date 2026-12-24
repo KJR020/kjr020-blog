@@ -5,8 +5,34 @@ import GuidelinesCatalog from "../components/catalog/GuidelinesCatalog.astro";
 
 <ChapterLayout
   chapter="content"
-  lead="ナビゲーション、操作、状態で使う文言の書き方です。現在地、起きたこと、次の操作を具体的に伝えます。"
+  lead="UI文言は、読者が現在地、起きたこと、次の操作を判断できるようにするために書きます。"
   description="KJR020's Blogのナビゲーション、操作、状態を分かりやすく伝えるUIライティング仕様"
 >
+  <div class="spec-intro">
+    <p class="src">UIライティングは、次の5つで構成します。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>声の性格</strong>
+        <ul><li>UI全体の語り口</li></ul>
+      </li>
+      <li>
+        <strong>文言設計の6原則</strong>
+        <ul><li>文言を決めるときの判断基準</li></ul>
+      </li>
+      <li>
+        <strong>コンポーネント別の文法</strong>
+        <ul><li>部品ごとの文の形</li></ul>
+      </li>
+      <li>
+        <strong>表記</strong>
+        <ul><li>文体、日本語と英語、句読点、数字の書き方</li></ul>
+      </li>
+      <li>
+        <strong>状態メッセージ</strong>
+        <ul><li>状態ごとの見出しと本文</li></ul>
+      </li>
+    </ul>
+  </div>
+
   <GuidelinesCatalog sections={["writing"]} />
 </ChapterLayout>

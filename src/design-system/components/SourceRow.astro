@@ -83,7 +83,7 @@ const { label = "実装", files, packages = [] } = Astro.props;
   @container book (width >= 40rem) {
     .source-row {
       display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--spec-columns, 12), minmax(0, 1fr));
       column-gap: var(--grid-gutter);
     }
 
