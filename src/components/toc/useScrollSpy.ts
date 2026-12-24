@@ -1,92 +1,59 @@
 import { useEffect, useState } from "react";
-import type { UseScrollSpyOptions, UseScrollSpyReturn } from "./types";
+import type { UseScrollSpyReturn } from "./types";
+
+/** 見出しがこの位置より上へ来たら、その節を読んでいるとみなす（画面の高さに対する割合） */
+const READING_LINE_RATIO = 0.2;
+
+/** 目次から移動した見出しはHeaderの下で止まる。低い画面でも、その位置を読み取り線より上に含める */
+const MIN_READING_LINE = 120;
 
 /**
- * Intersection Observerを使用してアクティブな見出しを検出するフック
- * @param headingIds 監視する見出し要素のID配列
- * @param options オプション設定
+ * スクロール位置から、いま読んでいる節の見出しを求めるフック
+ *
+ * 見出しが画面へ入った通知では判定しない。一度に遠くへ移動すると見出しが画面を通らず、
+ * 通知が届かないまま前の節が残るため、スクロールのたびに位置から求め直す。
+ * @param headingIds 対象の見出し要素のID配列（記事内の順）
  * @returns 現在アクティブな見出しのID
  */
-export function useScrollSpy(
-  headingIds: string[],
-  options?: UseScrollSpyOptions,
-): UseScrollSpyReturn {
+export function useScrollSpy(headingIds: string[]): UseScrollSpyReturn {
   const [activeId, setActiveId] = useState<string | null>(headingIds[0] ?? null);
+  // 呼び出し側は描画のたびに新しい配列を渡すため、内容が同じならリスナーを張り直さない
+  const headingKey = headingIds.join("\n");
 
   useEffect(() => {
-    if (headingIds.length === 0) {
+    if (headingKey === "") {
       return;
     }
 
-    // ビューポート内の見出しを追跡
-    const visibleHeadings = new Map<string, Element>();
+    const ids = headingKey.split("\n");
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id;
-          if (entry.isIntersecting) {
-            visibleHeadings.set(id, entry.target);
-          } else {
-            visibleHeadings.delete(id);
-          }
-        }
-
-        // ビューポート内の見出しから最上部のものを選択
-        if (visibleHeadings.size > 0) {
-          let topMostId: string | null = null;
-          let topMostTop = Number.POSITIVE_INFINITY;
-
-          for (const [id, element] of visibleHeadings) {
-            const rect = element.getBoundingClientRect();
-            if (rect.top < topMostTop) {
-              topMostTop = rect.top;
-              topMostId = id;
-            }
-          }
-
-          if (topMostId) {
-            setActiveId(topMostId);
-          }
-        }
-      },
-      {
-        // デフォルト: 上部80px、下部80%をマージン（ヘッダー高さ考慮）
-        rootMargin: options?.rootMargin ?? "-80px 0px -80% 0px",
-        threshold: options?.threshold ?? 0,
-      },
-    );
-
-    // 各見出し要素を監視
-    for (const id of headingIds) {
-      const element = document.getElementById(id);
-      if (element) {
-        observer.observe(element);
-      }
-    }
-
-    // 最後の見出しは監視範囲（ビューポート上部）へ届く前にページ末尾に達することがあるため、末尾と先頭では直接アクティブにする
-    const updateActiveAtPageEdge = () => {
+    const updateActiveHeading = () => {
       const viewportBottom = Math.ceil(window.scrollY + window.innerHeight);
-      const pageBottom = document.documentElement.scrollHeight;
-      const lastHeadingId = headingIds[headingIds.length - 1];
-      if (viewportBottom >= pageBottom - 1 && lastHeadingId) {
-        setActiveId(lastHeadingId);
+      const isAtPageEnd =
+        window.scrollY > 0 && viewportBottom >= document.documentElement.scrollHeight - 1;
+      // 最後の節が短いと、見出しが読み取り線へ届く前にページの末尾へ達する
+      if (isAtPageEnd) {
+        setActiveId(ids[ids.length - 1]);
         return;
       }
-      // 末尾から先頭へ一度に戻ると、見出しが監視範囲を通らず、末尾の見出しが残る
-      if (window.scrollY <= 0 && headingIds[0]) {
-        setActiveId(headingIds[0]);
-      }
+
+      const readingLine = Math.max(MIN_READING_LINE, window.innerHeight * READING_LINE_RATIO);
+      const passedId = ids.findLast((id) => {
+        const heading = document.getElementById(id);
+        return heading !== null && heading.getBoundingClientRect().top <= readingLine;
+      });
+      setActiveId(passedId ?? ids[0]);
     };
 
-    window.addEventListener("scroll", updateActiveAtPageEdge, { passive: true });
+    updateActiveHeading();
+    window.addEventListener("scroll", updateActiveHeading, { passive: true });
+    window.addEventListener("resize", updateActiveHeading);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", updateActiveAtPageEdge);
+      window.removeEventListener("scroll", updateActiveHeading);
+      window.removeEventListener("resize", updateActiveHeading);
     };
-  }, [headingIds, options?.rootMargin, options?.threshold]);
+  }, [headingKey]);
 
   return { activeId };
 }

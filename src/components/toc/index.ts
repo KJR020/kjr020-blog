@@ -7,7 +7,6 @@ export type {
   MobileTOCProps,
   TableOfContentsProps,
   TOCListProps,
-  UseScrollSpyOptions,
   UseScrollSpyReturn,
 } from "./types";
 export { useScrollSpy } from "./useScrollSpy";
