@@ -577,10 +577,17 @@ test("記事の題名に、Markdownのコードを示す記号を表示しない
   await expect(page).toHaveTitle(/^[^`]+$/);
 });
 
-for (const width of [768, 1440]) {
-  test(`幅${width}pxの画面で、記事の終わりを本文と同じ幅に収める`, async ({ page }) => {
+for (const { language, path, width } of [
+  { language: "日本語", path: articlePath, width: 768 },
+  { language: "日本語", path: articlePath, width: 1440 },
+  { language: "英語", path: `/en${articlePath}`, width: 768 },
+  { language: "英語", path: `/en${articlePath}`, width: 1440 },
+]) {
+  test(`幅${width}pxの画面で、${language}の記事の終わりを本文と同じ幅に収める`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto(articlePath);
+    await page.goto(path);
 
     const box = (selector: string) =>
       page
