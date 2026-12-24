@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Comments } from "@/components/Comments";
 
 const giscusSettings = {
@@ -20,6 +20,21 @@ async function findGiscusUrl(container: HTMLElement): Promise<URL> {
 }
 
 describe("Comments", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("ページのパスに一致するスレッドだけを、Giscusに探させる", async () => {
+    window.history.replaceState(null, "", "/posts/llm/harness-engineering/");
+
+    const { container } = render(<Comments {...giscusSettings} locale="ja" />);
+    const { searchParams } = await findGiscusUrl(container);
+
+    expect(searchParams.get("term")).toBe("posts/llm/harness-engineering/");
+    // 0にすると、パスを含むだけの別の記事のスレッドも見つける
+    expect(searchParams.get("strict")).toBe("1");
+  });
+
   it.each([
     { locale: "ja", heading: "コメント", widgetPath: "/ja/widget" },
     { locale: "en", heading: "Comments", widgetPath: "/en/widget" },

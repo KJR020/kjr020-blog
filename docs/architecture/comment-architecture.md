@@ -28,6 +28,9 @@ flowchart LR
 ## 記事との対応、言語、テーマ
 
 - 記事URLの`pathname`を使ってDiscussionを対応づける
+- `strict="1"`を指定し、`pathname`のハッシュ値が一致するDiscussionだけを表示する
+  - `strict="0"`では、タイトルのあいまい検索で最初に見つかったDiscussionを使う。パスの一部が同じ別の記事のDiscussionを表示するおそれがあるため
+  - ハッシュ値は、GiscusがDiscussionを作るときに本文へ書き込む
 - コメント欄の見出しとGiscusの画面を、ページの言語に合わせる
 - サイトのライトモード・ダークモードにコメント欄のテーマを合わせる
   - `MutationObserver`で`html`要素の`class`属性を監視し、`dark`クラスの有無からテーマを切り替える
@@ -38,8 +41,9 @@ Giscusへ渡す設定値は[コメントコンポーネント](../../src/compone
 
 - コメントの投稿にはGitHubアカウントが必要
 - コメントの閲覧・投稿はGiscusとGitHub Discussionsの稼働状況に依存する
-- 記事のパスを変更する場合、既存のDiscussionとの対応を確認する必要がある
-  - 対応づけに`pathname`を使用するため
+- 記事のパスを変更する場合、既存のDiscussionの本文に、変更後の`pathname`のハッシュ値を書き足す必要がある
+  - ハッシュ値が一致しないと、既存のDiscussionを表示しないため
+  - 末尾のスラッシュの有無でもハッシュ値は変わる
 - 不適切なコメントは運営者がGitHub Discussions上で管理する
 
 ## 関連ファイル
@@ -51,3 +55,4 @@ Giscusへ渡す設定値は[コメントコンポーネント](../../src/compone
 ## 参考資料
 
 - [Giscus公式](https://giscus.app/ja) - コメントの仕組みと設定方法
+- [Giscus: Advanced usage](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md) - `strict`とハッシュ値

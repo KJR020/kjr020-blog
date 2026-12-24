@@ -55,7 +55,8 @@ function CommentsInner({ repo, repoId, category, categoryId, locale }: CommentsP
         category={category}
         categoryId={categoryId}
         mapping="pathname"
-        strict="0"
+        // 0にすると、パスの一部が同じだけの別の記事のスレッドを表示することがある
+        strict="1"
         reactionsEnabled="1"
         emitMetadata="1"
         inputPosition="top"
