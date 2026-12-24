@@ -1,28 +1,13 @@
 ---
-import { getCollection } from "astro:content";
 import TagPage from "@/components/pages/TagPage.astro";
-import { isPublishedPost, sortPostsByNewest } from "@/lib/posts";
+import { getPublishedPosts } from "@/lib/getPublishedPosts";
+import { createTagStaticPaths } from "@/lib/postRoutes";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("posts", isPublishedPost);
-
-  const tags = new Set<string>();
-  for (const post of posts) {
-    post.data.tags?.forEach((tag) => {
-      tags.add(tag);
-    });
-  }
-
-  return Array.from(tags).map((tag) => ({
-    params: { tag },
-    props: {
-      tag,
-      posts: posts.filter((post) => post.data.tags?.includes(tag)),
-    },
-  }));
+  return createTagStaticPaths(await getPublishedPosts("ja"));
 }
 
 const { tag, posts } = Astro.props;
 ---
 
-<TagPage tag={tag} posts={sortPostsByNewest(posts)} />
+<TagPage tag={tag} posts={posts} />

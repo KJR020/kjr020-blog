@@ -1,171 +1,53 @@
 ---
-import PageHero from "@/components/PageHero.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { formatPostDate } from "@/lib/postDate";
-
-const lastUpdated = "2026-12-24";
-
-const relatedLinks = [
-  {
-    href: "https://marketingplatform.google.com/about/analytics/terms/jp/",
-    label: "Google アナリティクス利用規約",
-  },
-  {
-    href: "https://policies.google.com/technologies/partner-sites?hl=ja",
-    label: "Google のサービスを使用するサイトやアプリから収集した情報の Google による使用",
-  },
-  {
-    href: "https://policies.google.com/privacy?hl=ja",
-    label: "Google プライバシーポリシー",
-  },
-];
+import PrivacyPage from "@/components/pages/PrivacyPage.astro";
 ---
 
-<BaseLayout title="Privacy Policy - KJR020 Blog">
-  <PageHero title="Privacy Policy" description="当サイトにおける個人情報の取り扱いについて">
-    <p class="policy-updated type-meta">
-      最終更新日: <time datetime={lastUpdated}>{formatPostDate(new Date(lastUpdated), "ja")}</time>
-    </p>
-  </PageHero>
-
-  <div class="shell grid-16">
-    <div class="policy">
-      <section class="policy-section" aria-labelledby="policy-analytics">
-        <h2 id="policy-analytics" class="type-heading">アクセス解析ツールについて</h2>
-        <ul>
-          <li>
-            当サイトでは、Googleによるアクセス解析ツール「Google アナリティクス」を使用しています
-          </li>
-          <li>Google アナリティクスはデータの収集のためにCookieを使用しています</li>
-          <li>このデータは匿名で収集しており、個人を特定するものではありません</li>
-          <li>
-            Cookieを無効にすることで収集を拒否できます。お使いのブラウザの設定をご確認ください
-          </li>
-        </ul>
-        <h3 class="policy-related-title type-meta">関連リンク</h3>
-        <ul class="policy-links">
-          {relatedLinks.map((link) => (
-            <li>
-              <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
-                <svg class="icon icon--sm"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M7 17 17 7" />
-                  <path d="M8 7h9v9" />
-                </svg>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="policy-section" aria-labelledby="policy-video">
-        <h2 id="policy-video" class="type-heading">動画の埋め込みについて</h2>
-        <ul>
-          <li>一部の記事に、YouTubeの動画をプライバシー強化モードで埋め込んでいます</li>
-          <li>動画を表示または再生すると、お使いのブラウザがGoogleのサーバーに接続します</li>
-        </ul>
-      </section>
-
-      <section class="policy-section" aria-labelledby="policy-disclaimer">
-        <h2 id="policy-disclaimer" class="type-heading">免責事項</h2>
-        <ul>
-          <li>当サイトに掲載されている情報の正確性について、保証するものではありません</li>
-          <li>当サイトの利用によって生じたいかなる損害についても責任は負いかねます</li>
-        </ul>
-      </section>
-    </div>
-  </div>
-</BaseLayout>
-
-<style>
-  .policy-updated {
-    margin: var(--phi-0) 0 0;
-  }
-
-  .policy {
-    grid-column: 1 / span 10;
-    counter-reset: policy;
-    max-inline-size: 48rem;
-    padding-block-start: var(--phi-2);
-  }
-
-  .policy-section {
-    counter-increment: policy;
-    display: grid;
-    gap: var(--phi-0);
-    padding-block: var(--phi-2);
-  }
-
-  .policy-section + .policy-section {
-    border-block-start: 1px solid var(--border);
-  }
-
-  .policy-section h2 {
-    margin: 0;
-    font-size: var(--font-size-title2);
-    font-weight: var(--font-weight-section);
-    line-height: var(--lh-tight);
-  }
-
-  .policy-section h2::before {
-    display: block;
-    margin-block-end: var(--phi-neg2);
-    color: var(--muted-foreground);
-    font-size: var(--font-size-small);
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    content: counter(policy, decimal-leading-zero);
-  }
-
-  .policy-section ul {
-    display: grid;
-    gap: var(--phi-neg2);
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    color: var(--foreground-soft);
-    line-height: 1.9;
-    list-style: disc;
-  }
-
-  .policy-section li::marker {
-    color: var(--muted-foreground);
-  }
-
-  .policy-related-title {
-    margin: var(--phi-0) 0 0;
-    font-weight: 400;
-  }
-
-  .policy-section .policy-links {
-    padding: 0;
-    list-style: none;
-  }
-
-  .policy-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    color: var(--link);
-    font-size: var(--font-size-small);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
-    text-underline-offset: 0.25em;
-  }
-
-  .policy-links a:hover {
-    color: var(--link-hover);
-    text-decoration-color: currentColor;
-  }
-</style>
+<PrivacyPage
+  description="当サイトにおける個人情報の取り扱いについて"
+  lastUpdated={{ label: "最終更新日", date: "2026-12-24" }}
+  sections={[
+    {
+      id: "policy-analytics",
+      title: "アクセス解析ツールについて",
+      items: [
+        "当サイトでは、Googleによるアクセス解析ツール「Google アナリティクス」を使用しています",
+        "Google アナリティクスはデータの収集のためにCookieを使用しています",
+        "このデータは匿名で収集しており、個人を特定するものではありません",
+        "Cookieを無効にすることで収集を拒否できます。お使いのブラウザの設定をご確認ください",
+      ],
+      related: {
+        title: "関連リンク",
+        links: [
+          {
+            href: "https://marketingplatform.google.com/about/analytics/terms/jp/",
+            label: "Google アナリティクス利用規約",
+          },
+          {
+            href: "https://policies.google.com/technologies/partner-sites?hl=ja",
+            label: "Google のサービスを使用するサイトやアプリから収集した情報の Google による使用",
+          },
+          {
+            href: "https://policies.google.com/privacy?hl=ja",
+            label: "Google プライバシーポリシー",
+          },
+        ],
+      },
+    },
+    {
+      id: "policy-video",
+      title: "動画の埋め込みについて",
+      items: [
+        "一部の記事に、YouTubeの動画をプライバシー強化モードで埋め込んでいます",
+        "動画を表示または再生すると、お使いのブラウザがGoogleのサーバーに接続します",
+      ],
+    },
+    {
+      id: "policy-disclaimer",
+      title: "免責事項",
+      items: [
+        "当サイトに掲載されている情報の正確性について、保証するものではありません",
+        "当サイトの利用によって生じたいかなる損害についても責任は負いかねます",
+      ],
+    },
+  ]}
+/>

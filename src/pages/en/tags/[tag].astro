@@ -1,0 +1,13 @@
+---
+import TagPage from "@/components/pages/TagPage.astro";
+import { getPublishedPosts } from "@/lib/getPublishedPosts";
+import { createTagStaticPaths } from "@/lib/postRoutes";
+
+export async function getStaticPaths() {
+  return createTagStaticPaths(await getPublishedPosts("en"));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<TagPage tag={tag} posts={posts} />

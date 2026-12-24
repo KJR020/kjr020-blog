@@ -128,6 +128,8 @@ jobs:
           check "robots.txt" /robots.txt 200
           # not_found_handling = "404-page" が効いている
           check "存在しないページ" /does-not-exist 404
+          check "英語版のトップページ" /en/ 200
+          check "英語版の存在しないページ" /en/does-not-exist 404
           # html_handling = "auto-trailing-slash" が効いている
           check "末尾スラッシュ補完" /posts 307 GET location /posts/
           # Worker の /api/* ルーティングが動いている。SCRAPBOX_SID を設定するまで
@@ -151,6 +153,19 @@ jobs:
               ;;
             *)
               echo "::error::run_worker_first: navigation リクエストが Worker に到達していません (content-type=${api_navigate_type})"
+              failed=1
+              ;;
+          esac
+
+          # /en/ の下では、上の階層の 404.html より先に en/404.html が返る。
+          # どちらの404ページも status は同じなので、本文の言語で見分ける。
+          english_not_found=$(curl --connect-timeout 10 --max-time 30 -sS "${DEPLOYMENT_URL}/en/does-not-exist" || true)
+          case "${english_not_found}" in
+            *'<html lang="en"'*)
+              echo "ok: 英語版の404ページ"
+              ;;
+            *)
+              echo "::error::英語版の404ページ: /en/ の下で英語の404ページが返っていません"
               failed=1
               ;;
           esac

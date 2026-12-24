@@ -8,6 +8,12 @@ const texts = [
     widths: [320, 360, 375, 390, 414],
   },
   {
+    name: "画面に収まらない識別子を含む英語の記事の題名",
+    path: "/en/posts/__test/article",
+    selector: "h1",
+    widths: [320, 360, 375, 390, 414],
+  },
+  {
     name: "画面に収まらない識別子を題名に含む記事の説明文",
     path: "/posts/__test/article",
     selector: ".post-lead",

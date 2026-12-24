@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import ThemeInit from "@/components/theme/ThemeInit.astro";
 import { type Locale, localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
+import { createAlternateLinks } from "@/lib/alternateLinks";
 import { buildPageStructuredData, serializeJsonLd } from "@/lib/structuredData";
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   articlePublishedTime?: Date | string;
   articleModifiedTime?: Date | string;
   articleTags?: string[];
+  /** 同じ内容のページがもう一方の言語にもある場合の、そのページのパス */
+  counterpartPath?: string;
 }
 
 const OPEN_GRAPH_LOCALES: Record<Locale, string> = { ja: "ja_JP", en: "en_US" };
@@ -34,6 +37,7 @@ const {
   articlePublishedTime,
   articleModifiedTime,
   articleTags = [],
+  counterpartPath,
 } = Astro.props;
 const siteURL = Astro.site ?? new URL("/", Astro.url);
 const canonicalURL = new URL(Astro.url.pathname, siteURL);
@@ -67,6 +71,9 @@ const structuredData = buildPageStructuredData({
 });
 const serializedStructuredData = serializeJsonLd(structuredData);
 const rssFeedURL = new URL(localizePath("/rss.xml", locale), siteURL);
+const alternateLinks = counterpartPath
+  ? createAlternateLinks(canonicalURL, new URL(counterpartPath, siteURL))
+  : [];
 ---
 
 <meta charset="UTF-8" />
@@ -85,6 +92,9 @@ const rssFeedURL = new URL(localizePath("/rss.xml", locale), siteURL);
 <link rel="icon" type="image/png" href="/images/kuri_photo.png" />
 <link rel="apple-touch-icon" href="/images/kuri_photo.png" />
 <link rel="canonical" href={canonicalURL} />
+{alternateLinks.map(({ hreflang, href }) => (
+  <link rel="alternate" hreflang={hreflang} href={href} />
+))}
 <link
   rel="alternate"
   type="application/rss+xml"

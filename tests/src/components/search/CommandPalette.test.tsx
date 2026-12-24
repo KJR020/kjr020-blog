@@ -19,7 +19,7 @@ beforeEach(() => {
 describe("CommandPalette", () => {
   it("検索入力フィールドが存在する", () => {
     render(<CommandPalette locale="ja" />);
-    expect(screen.getByPlaceholderText("記事を検索...")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("キーワードを入力")).toBeInTheDocument();
   });
 
   it("初期状態で検索ヒントが表示される", () => {
@@ -31,7 +31,7 @@ describe("CommandPalette", () => {
     render(<CommandPalette locale="en" />);
     expect(screen.getByRole("combobox", { name: "Search posts", hidden: true })).toHaveAttribute(
       "placeholder",
-      "Search posts…",
+      "Type a keyword",
     );
     expect(screen.getByText("Type a keyword to search")).toBeInTheDocument();
   });

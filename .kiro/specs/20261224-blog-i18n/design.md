@@ -115,7 +115,7 @@ frontmatterは原文と同じ項目を使い、次の点だけ扱いを変える
 
 - 対になる原文がない、または原文が下書きである
 - `date`が原文と違う
-- 英語の記事IDに半角の英数字と記号以外が含まれる
+- 英語の記事IDに、半角の英数字と`-`、`_`、`.`、`/`以外の文字が含まれる
 
 ### 読み込み方
 
@@ -133,7 +133,7 @@ const postsEn = defineCollection({
     base: "./content/posts",
     // 標準のID生成では、harness-engineering.en.mdが「harness-engineeringen」になる
     generateId: ({ entry, data }) =>
-      (data.slug as string | undefined) ?? entry.replace(/\.en\.md$/, "").toLowerCase(),
+      typeof data.slug === "string" ? data.slug : entry.replace(/\.en\.md$/, "").toLowerCase(),
   }),
   schema: postSchema
     .omit({ readAloud: true })
@@ -147,18 +147,19 @@ const postsEn = defineCollection({
 
 ### 言語の決め方
 
-言語はURLのパスの最初の階層が`en`かどうかだけで決める。`src/i18n/locale.ts`に3つの関数を置く。
+言語はURLのパスの最初の階層が`en`かどうかだけで決める。`src/i18n/locale.ts`に次の関数を置く。
 
 - `localeOf(pathname)`はURLのパスから言語を返す
 - `localizePath(path, locale)`は日本語版のパスを指定した言語のパスに変える。サイト内のリンクはこの関数を通す
 - `documentLocale()`はブラウザで表示しているページの`<html lang>`から言語を返す
+- `manuscriptLocaleOf(filePath)`は原稿のファイル名から言語を返す
 
 | 使う場所 | 言語の受け取り方 |
 | --- | --- |
 | Astroのページと部品 | `localeOf(Astro.url.pathname)` |
 | Reactの部品 | 必須のprops`locale` |
 | 記事を加工するスクリプト(`articleCode.ts`、`footnotes.ts`) | `documentLocale()` |
-| Markdownの変換(画像の拡大ラベル、脚注の見出し) | 原稿のファイル名が`.en.md`で終わるか |
+| Markdownの変換(画像の拡大ラベル、脚注の見出し) | `manuscriptLocaleOf(filePath)`。原稿のファイル名が`.en.md`で終わるかで決める |
 
 ### 辞書
 
@@ -233,14 +234,16 @@ CloudflareはURLに近い階層から順に`404.html`を探す。一方、Astro�
 `pnpm build`の後処理([publicBuildOutput.ts](../../../src/lib/publicBuildOutput.ts))に次の検査を加える。
 
 - `en/`の下のHTMLは`lang="en"`、それ以外は`lang="ja"`である
-- `hreflang`のリンクが両方のページにあり、リンク先のページが出力されている
-- `en/404.html`と`en/rss.xml`があり、sitemapに英語の404ページがない
+- `hreflang`のリンクが自分自身を含み、両方のページに同じリンクが並び、リンク先のページが出力されている
+- `en/404.html`と`en/rss.xml`がある
+- sitemapとRSSに、出力していないページのURLがない
+  - ビルドの最後に移動する英語の404ページのURLが、sitemapに残っていないこともこの検査で分かる
 
 テストには種別ごとに次を加える。
 
 - Unit: 言語の判定、パスの変換、日付の書式、原文と英語の原稿の対応づけ
 - E2EとVRT: 英語版のホーム、記事一覧、404のfixtureページ(`/en/__test/*`)と、英語のfixture記事
-- デプロイ後の疎通確認: `/en/`が200、`/en/`の下の存在しないURLが404を返す
+- デプロイ後の疎通確認: `/en/`が200、`/en/`の下の存在しないURLが404を返し、404のページが英語である
 
 ## 進め方
 
@@ -252,24 +255,24 @@ CloudflareはURLに近い階層から順に`404.html`を探す。一方、Astro�
    - Giscusを`strict="1"`にする
 2. 英語版を公開する
    - `/en/`のページ一式、`hreflang`、英文の組版、検査を加える
-   - 最初の記事を1本公開する。候補は約3,500文字で画像のない`database/deadlock-dependency-graph`とする
+   - 最初の記事として`database/deadlock-dependency-graph`を公開する。図、コード、脚注があり、英語版の表示を一通り確かめられる
 3. 切り替えのリンクを出す
    - 記事が1本だけの間は英語版のホームに1件しか並ばない。記事が何本か揃うまで待ってもよい
 
 段階1では、日本語版のVRTの画像を更新せずにテストが通ることを条件にする。
 
-検索の日本語の文言のうち、次の3つは[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)に合わない。段階1では変えず、英語版を公開する前に日本語の直し方を決め、英語も合わせる。
+検索の日本語の文言のうち3つは、[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)に合っていなかった。段階2で文言をガイドラインに合わせ、英語も同じ考え方で揃える(2026-12-24に決定)。
 
-| 場所 | 今の文言 | ガイドラインの例 |
-| --- | --- | --- |
-| 入力欄 | `記事を検索...` | `キーワードを入力` |
-| 検索中 | `検索中...` | `検索しています…` |
-| 読み込みの失敗 | `検索インデックスを読み込めませんでした` | `検索できません` |
+| 場所 | 段階1までの文言 | 段階2からの文言 | 英語 |
+| --- | --- | --- | --- |
+| 入力欄 | `記事を検索...` | `キーワードを入力` | `Type a keyword` |
+| 検索中 | `検索中...` | `検索しています…` | `Searching…` |
+| 読み込みの失敗 | `検索インデックスを読み込めませんでした` | `検索できません` | `Search isn't available` |
 
 仕様文書は対応する実装と同じPull Requestで直す。
 
 - 段階1: [コメント機能](../../../docs/architecture/comment-architecture.md)、[アーキテクチャ概要](../../../docs/architecture/overview.md)
-- 段階2: [デザイン仕様](../../../docs/design/design-system.md)の本文幅とOGP、[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)への英語の書き方の追加、英語版を`/en/`に置く判断のADR
+- 段階2: [デザイン仕様](../../../docs/design/design-system.md)の本文幅とOGP、[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)への英語の書き方の追加、原稿の書き方をまとめた[英語版](../../../docs/architecture/english-version.md)、`/en/`に置く判断の[ADR 0008](../../../docs/architecture/adr/0008-publish-english-version-under-en.md)
 - 段階3: [デザイン仕様](../../../docs/design/design-system.md)のHeader
 
 ## 採用しなかった案
