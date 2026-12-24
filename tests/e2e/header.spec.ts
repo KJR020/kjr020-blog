@@ -205,7 +205,7 @@ test("テーマ切り替えのアイコンの右端を、内容の右端に揃�
   expect(Math.abs(difference)).toBeLessThanOrEqual(1);
 });
 
-test("狭い画面でも、検索欄のEscをダイアログの余白の内側に収める", async ({ page }) => {
+test("狭い画面でも、検索を閉じる印をダイアログの余白の内側に収める", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/?search=open");
 
@@ -214,9 +214,15 @@ test("狭い画面でも、検索欄のEscをダイアログの余白の内側�
   const gaps = await dialog.evaluate((element) => {
     const outer = element.getBoundingClientRect();
     const icon = element.querySelector("svg")?.getBoundingClientRect();
-    const shortcut = element.querySelector("kbd")?.getBoundingClientRect();
-    if (!icon || !shortcut) throw new Error("検索欄のアイコンかEscがありません");
-    return { left: icon.left - outer.left, right: outer.right - shortcut.right };
+    // 指で操作する端末ではEscの代わりに閉じるアイコンを表示する
+    const close = [...element.querySelectorAll("button kbd, button svg path")]
+      .map((mark) => mark.getBoundingClientRect())
+      .filter((box) => box.width > 0);
+    if (!icon || close.length === 0) throw new Error("検索欄のアイコンか閉じる印がありません");
+    return {
+      left: icon.left - outer.left,
+      right: outer.right - Math.max(...close.map((box) => box.right)),
+    };
   });
 
   expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
@@ -245,4 +251,30 @@ test("Headerの面の後ろにある本文を、ぼかしの対象にする", as
 
   expect(backdropFilter).toContain("blur");
   expect(namedAncestors).toEqual([]);
+});
+
+test("検索は、Escキーのない端末でもボタンで閉じられる", async ({ page }) => {
+  await page.goto("/?search=open");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole("button", { name: "検索を閉じる" }).click();
+
+  await expect(dialog).toBeHidden();
+});
+
+test("モバイルメニューの現在地を、色だけでなく点でも示す", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/posts");
+  await expect(page.locator("header astro-island:not([ssr])").first()).toBeAttached();
+  await page.getByRole("button", { name: "メニューを開く" }).click();
+
+  const menu = page.getByRole("navigation", { name: "サイト" });
+  const dotSize = (name: string) =>
+    menu
+      .getByRole("link", { name, exact: true })
+      .evaluate((link) => Number.parseFloat(getComputedStyle(link, "::after").width) || 0);
+
+  expect(await dotSize("Posts")).toBeGreaterThan(0);
+  expect(await dotSize("Home")).toBe(0);
 });

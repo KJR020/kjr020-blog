@@ -30,7 +30,7 @@ function isCurrent(href: string, currentPath?: string) {
 }
 
 const itemClassName =
-  "group flex w-full items-baseline gap-4 border-b border-border py-4 text-left text-foreground transition-colors hover:text-link focus-visible:text-link";
+  "mobile-menu-link group flex w-full items-baseline gap-2 border-b border-border py-4 text-left text-foreground transition-colors hover:text-link focus-visible:text-link";
 
 function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);

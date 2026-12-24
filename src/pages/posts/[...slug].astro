@@ -400,7 +400,9 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   /* インラインコード */
   .prose :not(pre) > code {
-    padding: 0.15em 0.4em;
+    /* 枠が前後の和文に触れて見えないよう、外側にも間を空ける */
+    margin-inline: 0.2em;
+    padding: 0.15em 0.35em;
     border: 1px solid var(--border);
     border-radius: 0.3rem;
     background-color: var(--secondary);
@@ -548,7 +550,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     display: grid;
     /* 著者の領域の罫線を上端に使い、線が続けて2本並ばないようにする */
     margin-block-start: calc(var(--phi-2) * -1);
-    border-block-end: 1px solid var(--border-strong);
+    border-block-end: 1px solid var(--border);
   }
 
   .post-pager__link + .post-pager__link {
