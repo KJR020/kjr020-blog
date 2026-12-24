@@ -664,9 +664,7 @@ for (const width of [768, 834]) {
   });
 }
 
-test("広い画面の拡大表示では、枠を画像の幅に合わせ、閉じるボタンを画像に重ねない", async ({
-  page,
-}) => {
+test("広い画面の拡大表示では、枠を画像の幅に合わせる", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(articlePath);
   await page.getByRole("link", { name: "画像を拡大: テスト画像" }).click();
@@ -674,15 +672,36 @@ test("広い画面の拡大表示では、枠を画像の幅に合わせ、閉�
   const dialog = page.getByRole("dialog", { name: "画像を拡大表示" });
   const image = dialog.locator("img");
   await expect(image).toHaveJSProperty("naturalWidth", 500);
-  const [frameBox, imageBox, captionBox, closeBox] = await Promise.all([
+  const [frameBox, imageBox, captionBox] = await Promise.all([
     dialog.boundingBox(),
     image.boundingBox(),
     dialog.locator("p").boundingBox(),
-    dialog.getByRole("button", { name: "拡大表示を閉じる" }).boundingBox(),
   ]);
-  if (!frameBox || !imageBox || !captionBox || !closeBox) throw new Error("拡大表示がありません");
+  if (!frameBox || !imageBox || !captionBox) throw new Error("拡大表示がありません");
 
   expect(frameBox.width - imageBox.width).toBeLessThan(40);
   expect(captionBox.x).toBeCloseTo(imageBox.x, 0);
-  expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(imageBox.y);
 });
+
+for (const viewport of [
+  { width: 320, height: 480 },
+  { width: 1440, height: 500 },
+]) {
+  test(`幅${viewport.width}px・高さ${viewport.height}pxの拡大表示で、閉じるボタンを枠の外の、画面に入る位置に置く`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(articlePath);
+    await page.getByRole("link", { name: "画像を拡大: テスト画像" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "画像を拡大表示" });
+    await expect(dialog.locator("img")).toHaveJSProperty("naturalWidth", 500);
+    const close = dialog.getByRole("button", { name: "拡大表示を閉じる" });
+    await expect(close).toBeInViewport({ ratio: 1 });
+    const [frameBox, closeBox] = await Promise.all([dialog.boundingBox(), close.boundingBox()]);
+    if (!frameBox || !closeBox) throw new Error("拡大表示がありません");
+
+    expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(frameBox.y + 1);
+    expect(frameBox.y + frameBox.height).toBeLessThanOrEqual(viewport.height);
+  });
+}

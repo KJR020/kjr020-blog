@@ -253,7 +253,8 @@
   inline-size: fit-content;
   min-inline-size: min(92vw, 24rem);
   max-inline-size: min(92vw, 80rem);
-  max-block-size: 92dvh;
+  /* 枠の外に置く閉じるボタンの場所を、画面の上に残す */
+  max-block-size: calc(100dvh - 6rem);
   margin: auto;
   padding: 0;
   overflow: visible;
@@ -274,11 +275,9 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-block-size: 92dvh;
+  max-block-size: calc(100dvh - 6rem);
   gap: var(--phi-neg1);
   padding: var(--phi-0);
-  /* 閉じるボタンを画像に重ねない */
-  padding-block-start: calc(2.75rem + var(--phi-neg1) * 2);
 }
 
 .article-image-dialog-scroll {
@@ -293,7 +292,7 @@
 .article-image-dialog-panel img {
   display: block;
   max-inline-size: 100%;
-  max-block-size: calc(92dvh - 8rem);
+  max-block-size: calc(100dvh - 11rem);
   inline-size: auto;
   block-size: auto;
   justify-self: center;
@@ -311,29 +310,28 @@
 
 .article-image-dialog-close {
   position: absolute;
-  inset-block-start: var(--phi-neg1);
-  inset-inline-end: var(--phi-neg1);
-  z-index: 1;
+  inset-block-end: 100%;
+  /* 押せる範囲の余白を外へ出し、×の右端を枠の右端に揃える */
+  inset-inline-end: -0.75rem;
   display: grid;
   inline-size: 2.75rem;
   block-size: 2.75rem;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 50%;
-  background: var(--popover);
-  color: var(--foreground);
+  background: none;
+  /* 幕はテーマによらず黒なので、文字色も白で固定する */
+  color: hsl(0 0% 100%);
   cursor: pointer;
-  box-shadow: var(--shadow-overlay);
 }
 
 .article-image-dialog-close:hover {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: hsl(0 0% 100% / 0.16);
 }
 
 .article-image-dialog-close:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 @media (max-width: 47.999rem) {
@@ -344,13 +342,11 @@
   .article-image-dialog {
     inline-size: calc(100vw - 1rem);
     max-inline-size: none;
-    max-block-size: calc(100dvh - 1rem);
   }
 
   .article-image-dialog-panel {
     /* 位置の線とキャプションは、必要な高さだけを使う */
     grid-template-rows: minmax(0, 1fr);
-    max-block-size: calc(100dvh - 1rem);
   }
 
   /* 本文より大きく見せ、画面に入らない分は画像だけを動かして見る */
@@ -369,6 +365,11 @@
 
   .article-image-dialog-scroll:focus-visible {
     outline-offset: -2px;
+  }
+
+  /* 押せる範囲を画面の中に収める */
+  .article-image-dialog-close {
+    inset-inline-end: -0.5rem;
   }
 }
 
