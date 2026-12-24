@@ -339,6 +339,11 @@ body[data-layout="specimen-book"] :where(a, button, input, summary):focus-visibl
   margin-block-end: var(--phi-2);
 }
 
+/* 章の説明文と最初の項目の間も、項目どうしと同じだけ空ける */
+.spec > .src + .spec-item {
+  margin-block-start: var(--phi-2);
+}
+
 .spec-item > h3 {
   margin: 0 0 var(--phi-neg3);
   font-size: var(--font-size-title3);

@@ -299,7 +299,9 @@ function CommandPaletteInner() {
                 }}
                 onMouseEnter={() => setActiveIndex(index)}
               >
-                <div className="font-bold leading-snug">{result.title}</div>
+                <div className="font-bold leading-snug [word-break:auto-phrase]">
+                  {result.title}
+                </div>
                 <div
                   className="command-palette-excerpt mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: Pagefind excerpts contain <mark> tags for search highlighting
