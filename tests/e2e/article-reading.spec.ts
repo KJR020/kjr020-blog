@@ -592,3 +592,36 @@ for (const width of [768, 1440]) {
     }
   });
 }
+
+test("区切り線の直後に見出しが続くときは、罫線を1本だけ引く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const rules = await page.locator(".article-reading-content").evaluate((content) => {
+    const heading = content.querySelectorAll(":scope > h2")[1] as HTMLElement;
+    const separator = document.createElement("hr");
+    heading.before(separator);
+    return {
+      separator: getComputedStyle(separator).display,
+      heading: getComputedStyle(heading).borderTopWidth,
+    };
+  });
+
+  expect(rules).toEqual({ separator: "none", heading: "1px" });
+});
+
+test("見出しの段が下がっても、直後の本文を離さない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".article-reading-content").evaluate((content) =>
+    ["h2", "h3", "h4"].map((tag) => {
+      const heading = document.createElement(tag);
+      heading.textContent = "見出し";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = "本文";
+      content.append(heading, paragraph);
+      return paragraph.getBoundingClientRect().top - heading.getBoundingClientRect().bottom;
+    }),
+  );
+
+  expect(gaps).toEqual([...gaps].sort((a, b) => b - a));
+});
