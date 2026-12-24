@@ -24,12 +24,13 @@ export function TOCList({
     const keepItemVisible = () => {
       const itemRect = item.getBoundingClientRect();
       const containerRect = scrollContainer.getBoundingClientRect();
-      // 下端のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ手前を下端とみなす
-      const fadeHeight = Number.parseFloat(getComputedStyle(scrollContainer).scrollPaddingBottom);
-      const visibleBottom = containerRect.bottom - (fadeHeight || 0);
+      // 上下のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ内側に収める
+      const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(scrollContainer);
+      const visibleTop = containerRect.top + (Number.parseFloat(scrollPaddingTop) || 0);
+      const visibleBottom = containerRect.bottom - (Number.parseFloat(scrollPaddingBottom) || 0);
       const offset =
-        itemRect.top < containerRect.top
-          ? itemRect.top - containerRect.top
+        itemRect.top < visibleTop
+          ? itemRect.top - visibleTop
           : itemRect.bottom > visibleBottom
             ? itemRect.bottom - visibleBottom
             : 0;

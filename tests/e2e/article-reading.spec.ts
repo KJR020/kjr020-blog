@@ -441,3 +441,57 @@ test("広い画面では、題名は罫線の右端まで使い、説明は本�
   expect(await right(".post-title")).toBeCloseTo(await right(".post-article-header"), 0);
   expect(await right(".post-lead")).toBeCloseTo(await right(".article-reading-content > p"), 0);
 });
+
+for (const width of [320, 375]) {
+  test(`幅${width}pxの画面で、表の語を1文字ずつ改行しない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto(articlePath);
+
+    const lines = await page
+      .locator(".article-reading-content td:first-child")
+      .evaluateAll((cells) =>
+        cells.map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          const tops = [...range.getClientRects()].map((rect) => Math.round(rect.top));
+          return { text: cell.textContent ?? "", lines: new Set(tops).size };
+        }),
+      );
+
+    expect(lines.length).toBeGreaterThan(0);
+    for (const { text, lines: count } of lines) {
+      expect(count, text).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test("入れ子の箇条書きは、次の項目より親の項目の近くに置く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".article-reading-content li > ul").evaluateAll((lists) =>
+    lists.map((list) => {
+      const parent = list.parentElement as HTMLElement;
+      const text = document.createRange();
+      text.setStart(parent, 0);
+      text.setEndBefore(list);
+      const next = document.createRange();
+      next.selectNodeContents(parent.nextElementSibling as Element);
+      const bottom = (range: Range) =>
+        Math.max(...[...range.getClientRects()].map((rect) => rect.bottom));
+      const top = (range: Range) =>
+        Math.min(...[...range.getClientRects()].map((rect) => rect.top));
+      const children = document.createRange();
+      children.selectNodeContents(list);
+      return {
+        parentToChild: top(children) - bottom(text),
+        childToNext: top(next) - bottom(children),
+      };
+    }),
+  );
+
+  // 子の一覧の前が文字だけの項目と、段落の項目
+  expect(gaps).toHaveLength(2);
+  for (const { parentToChild, childToNext } of gaps) {
+    expect(parentToChild).toBeLessThan(childToNext);
+  }
+});

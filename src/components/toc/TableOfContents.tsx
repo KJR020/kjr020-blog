@@ -61,17 +61,18 @@ function TableOfContentsInner({
       {/* デスクトップ表示: スティッキーサイドバー */}
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
-          <h2 className="mb-4 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
+          <h2 className="mb-2 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
 
           {/*
            * ページのスクロールバーと2本並ばないよう、目次のバーは出さない。
-           * 代わりに下端を最大3remぼかして続きがあることを示し、残りが減るとぼかしも縮める
+           * 代わりに下端を最大3remぼかして続きがあることを示し、残りが減るとぼかしも縮める。
+           * 上端は余白と同じ幅だけぼかし、上へ送った項目が文字の途中で切れて見えないようにする
            */}
           <nav
             ref={navigationRef}
             className={cn(
-              "max-h-[calc(100vh-11rem)] scroll-pb-[3rem] overflow-y-auto pl-8 [scrollbar-width:none]",
-              "[mask-image:linear-gradient(to_bottom,#000_calc(100%-min(var(--rest-below,0px),3rem)),transparent)]",
+              "max-h-[calc(100vh-10.5rem)] scroll-pt-2 scroll-pb-[3rem] overflow-y-auto pt-2 pl-8 [scrollbar-width:none]",
+              "[mask-image:linear-gradient(transparent,#000_0.5rem,#000_calc(100%-min(var(--rest-below,0px),3rem)),transparent)]",
             )}
             aria-label="目次"
             data-toc-scroll-container="true"

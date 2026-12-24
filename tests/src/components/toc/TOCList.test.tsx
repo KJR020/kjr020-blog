@@ -94,6 +94,32 @@ describe("TOCList", () => {
     });
   });
 
+  it("現在位置の項目が目次の上端のぼかしに重なる場合、ぼかしの手前まで戻す", async () => {
+    const { container, rerender } = render(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingTop: 8 }}>
+        <TOCList headings={headings} activeId="" />
+      </div>,
+    );
+    const scrollContainer = container.firstElementChild as HTMLElement;
+    const firstItem = container.querySelector('a[href="#first"]')?.parentElement;
+    if (!firstItem) throw new Error("first item not found");
+
+    const scrollBy = vi.fn();
+    Object.defineProperty(scrollContainer, "scrollBy", { configurable: true, value: scrollBy });
+    vi.spyOn(scrollContainer, "getBoundingClientRect").mockReturnValue(createRect(0, 100));
+    vi.spyOn(firstItem, "getBoundingClientRect").mockReturnValue(createRect(3, 23));
+
+    rerender(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingTop: 8 }}>
+        <TOCList headings={headings} activeId="first" />
+      </div>,
+    );
+
+    await waitFor(() => {
+      expect(scrollBy).toHaveBeenCalledWith({ behavior: "smooth", top: -5 });
+    });
+  });
+
   it("画面の高さが縮んで現在位置の項目がぼかしに重なった場合、ぼかしの手前まで送る", () => {
     const { container, rerender } = render(
       <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>

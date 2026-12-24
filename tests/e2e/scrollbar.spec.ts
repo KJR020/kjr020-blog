@@ -66,8 +66,12 @@ test("目次が画面の高さに収まらない記事でも、目次にスク�
   expect(scrollbarWidth).toBe(0);
 });
 
-/** 目次の左の縦線の、下端での濃さ。ぼかしていない上端の線を1とする */
-async function measureLineStrengthAtBottom(page: Page, toc: Locator): Promise<number> {
+/** 目次の左の縦線の、端での濃さ。上端のぼかしのすぐ下の線を1とする */
+async function measureLineStrength(
+  page: Page,
+  toc: Locator,
+  edge: "top" | "bottom",
+): Promise<number> {
   const { x, top, bottom } = await toc.evaluate((element) => {
     const list = element.querySelector("ul");
     if (!list) throw new Error("目次に項目がありません");
@@ -78,7 +82,8 @@ async function measureLineStrengthAtBottom(page: Page, toc: Locator): Promise<nu
     const [row] = await readPixels(page, { x: Math.floor(x) - 4, y, width: 8, height: 1 });
     return Math.max(...row.map((color) => measureDifference(color, row[0])));
   };
-  return (await measureStrength(Math.floor(bottom) - 4)) / (await measureStrength(top + 4));
+  const edgeY = edge === "top" ? Math.ceil(top) + 2 : Math.floor(bottom) - 4;
+  return (await measureStrength(edgeY)) / (await measureStrength(Math.ceil(top) + 12));
 }
 
 test("目次の下端は、続きがあるあいだだけぼかす", async ({ page }) => {
@@ -89,10 +94,23 @@ test("目次の下端は、続きがあるあいだだけぼかす", async ({ pa
   await page.evaluate(() => window.scrollTo({ top: 800 }));
   await expect(toc.locator('[aria-current="location"]')).not.toHaveText("1番目の節");
 
-  await expect.poll(() => measureLineStrengthAtBottom(page, toc)).toBeLessThan(0.3);
+  await expect.poll(() => measureLineStrength(page, toc, "bottom")).toBeLessThan(0.3);
   await toc.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
 
-  await expect.poll(() => measureLineStrengthAtBottom(page, toc)).toBeGreaterThan(0.9);
+  await expect.poll(() => measureLineStrength(page, toc, "bottom")).toBeGreaterThan(0.9);
+});
+
+test("下へ送った目次は、上端をぼかす", async ({ page }) => {
+  await page.goto(longTocPath);
+  const toc = page.locator("[data-toc-scroll-container]");
+  const current = toc.locator('[aria-current="location"]');
+  await expect(current).toBeVisible();
+
+  await toc.evaluate((element) => element.scrollTo({ top: 200 }));
+  // 現在位置のアイコンが縦線に重なっているあいだは、線の濃さを測れない
+  await expect(current).not.toBeInViewport();
+
+  await expect.poll(() => measureLineStrength(page, toc, "top")).toBeLessThan(0.6);
 });
 
 test("本文を読み進めても、目次の現在位置は下端のぼかしに重ならない", async ({ page }) => {
