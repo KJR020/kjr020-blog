@@ -67,3 +67,37 @@ for (const { name, path, selector, widths } of texts) {
     }
   });
 }
+
+/** 題名の文字の大きさと行数 */
+function measureTitle(title: Locator) {
+  return title.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const fontSize = Number.parseFloat(getComputedStyle(element).fontSize);
+    const lineTops: number[] = [];
+    for (const { top } of range.getClientRects()) {
+      if (!lineTops.some((lineTop) => Math.abs(lineTop - top) < fontSize / 2)) lineTops.push(top);
+    }
+    return { fontSize, lineCount: lineTops.length };
+  });
+}
+
+test.describe("題名の大きさ", () => {
+  for (const tag of ["ソフトウェアエンジニアリング", "アーキテクチャ"]) {
+    for (const width of [320, 375, 414]) {
+      test(`幅${width}pxの画面で、タグ名「${tag}」は1行に収まる`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/__test/tags/${tag}`);
+
+        expect((await measureTitle(page.locator("h1"))).lineCount).toBe(1);
+      });
+    }
+  }
+
+  test("3行に収まらない記事の題名は、24pxまで縮む", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/posts/__test/article");
+
+    expect((await measureTitle(page.locator("h1"))).fontSize).toBeCloseTo(24, 0);
+  });
+});

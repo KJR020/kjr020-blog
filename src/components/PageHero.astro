@@ -1,5 +1,6 @@
 ---
 import Kuri from "@/components/Kuri.astro";
+import { estimateTitleWidth } from "@/lib/titleWidth";
 
 /**
  * 一覧ページとポリシーページの見出し領域。
@@ -12,18 +13,35 @@ interface Props {
   eyebrow?: string;
   /** 見出しを欧文の大見出し(.type-display)で組む。日本語を含む見出しではfalseにする */
   display?: boolean;
+  /** 見出しを1行に収める。入らないときは文字を縮める */
+  singleLine?: boolean;
   /** 下端の罫線の右端に、くりを立たせる */
   mascot?: boolean;
 }
 
-const { title, description, eyebrow, display = true, mascot = false } = Astro.props;
+const {
+  title,
+  description,
+  eyebrow,
+  display = true,
+  singleLine = false,
+  mascot = false,
+} = Astro.props;
 ---
 
 <header class="page-hero shell">
   <div class="page-hero__content">
     {eyebrow && <p class="page-hero__eyebrow type-meta">{eyebrow}</p>}
-    <h1 class:list={["page-hero__title", display ? "type-display" : "type-heading", title.startsWith("#") && "page-hero__title--hash"]}>
-      <span class="page-hero__title-mask"><span class="animate-rise-in title-wrap">{title}</span></span>
+    <h1
+      class:list={[
+        "page-hero__title",
+        display ? "type-display" : "type-heading",
+        title.startsWith("#") && "page-hero__title--hash",
+        singleLine && "page-hero__title--single-line",
+      ]}
+      style={singleLine ? `--title-width: ${estimateTitleWidth(title, 1)}` : undefined}
+    >
+      <span class="page-hero__title-mask"><span class="animate-rise-in">{title}</span></span>
     </h1>
     {description && <p class="page-hero__description">{description}</p>}
     <slot />
@@ -53,6 +71,7 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
   }
 
   .page-hero__content {
+    container-type: inline-size;
     min-inline-size: 0;
   }
 
@@ -86,26 +105,32 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
     line-height: var(--lh-tight);
   }
 
+  .page-hero__title--single-line {
+    /* 題名が使える幅。Wideより狭い画面では、くりが題名より下に立つため、くりの幅も使う */
+    --title-extra-space: var(--kuri-clearance, 0px);
+    margin-inline-end: calc(-1 * var(--title-extra-space));
+    /* --title-widthは題名の幅(em)。下限は、記事一覧の題名の上限にそろえる */
+    font-size: clamp(
+      var(--font-size-title3),
+      (100cqi + var(--title-extra-space)) / var(--title-width),
+      var(--text-page-title)
+    );
+    /* 最小の大きさでも入らないときだけ、途中で改行する */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 64rem) {
+    .page-hero__title--single-line {
+      --title-extra-space: 0px;
+    }
+  }
+
   .page-hero__title-mask {
-    /* 題名の右の空き。くりは題名より下に立つため、画面の端まで使える */
-    --title-overhang: calc(var(--kuri-clearance, 0px) + var(--shell-pad));
     display: block;
-    /*
-     * 題名の幅は変えずに、切り取る枠だけを空きの端まで広げる。横だけをoverflow: visibleにすると、
-     * Chromiumではoverflow-clip-marginが効かず、yやpの下端が切れる
-     */
-    margin-inline-end: calc(-1 * var(--title-overhang));
-    padding-inline-end: var(--title-overhang);
     overflow: clip;
     overflow-clip-margin: 0.12em;
     padding-block-end: 0.06em;
-  }
-
-  /* Wideでは、くりの頭が題名の高さに届くため、くりの手前までにする。0.5remは、空けた幅とくりの幅の差 */
-  @media (min-width: 64rem) {
-    .page-hero__title-mask {
-      --title-overhang: 0.5rem;
-    }
   }
 
   .page-hero__description {
