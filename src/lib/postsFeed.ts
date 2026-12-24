@@ -32,14 +32,19 @@ export function createPostsFeed({
     title: SITE_NAME,
     description: messages[locale].site.description,
     site: new URL(localizePath("/", locale), site),
-    trailingSlash: false,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.date,
-      link: localizePath(`/posts/${post.id}`, locale),
-      categories: post.data.tags,
-    })),
+    items: posts.map((post) => {
+      const path = localizePath(`/posts/${post.id}`, locale);
+
+      return {
+        title: post.data.title,
+        description: post.data.description,
+        pubDate: post.data.date,
+        link: `${path}/`,
+        categories: post.data.tags,
+        // guidが変わると、購読者の画面で配信済みの記事が未読に戻る。記事のURLとは別に、末尾に`/`のないまま保つ
+        customData: `<guid isPermaLink="false">${new URL(path, site)}</guid>`,
+      };
+    }),
     customData: [
       `<language>${FEED_LANGUAGES[locale]}</language>`,
       latestPublishedAt ? `<lastBuildDate>${latestPublishedAt}</lastBuildDate>` : "",
