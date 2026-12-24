@@ -13,6 +13,7 @@ import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { messages } from "./src/i18n/messages.ts";
 import { assetCacheHeaders } from "./src/integrations/assetCacheHeaders.ts";
 import { englishNotFoundPage, isEnglishNotFoundPage } from "./src/integrations/englishNotFoundPage.ts";
+import { fontFaceStylesheet } from "./src/integrations/fontFaceStylesheet.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
 import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
@@ -95,6 +96,8 @@ export default defineConfig({
     // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
     readAloudAudio({ enabled: linkCardFetchMode === "live" }),
     englishNotFoundPage(),
+    fontFaceStylesheet(),
+    // 期限を付ける書体を、fontFaceStylesheetが出力したCSSから選ぶため、その後に実行する
     assetCacheHeaders(),
   ],
   vite: {
