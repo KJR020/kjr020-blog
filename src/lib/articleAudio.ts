@@ -35,6 +35,8 @@ async function load(audio: HTMLAudioElement): Promise<void> {
     const isInUse = !audio.paused || audio.currentTime > 0;
     if (isInUse && !audio.error) {
       URL.revokeObjectURL(url);
+      // 元のファイルを直接再生できないことが、この後でわかる場合もある
+      audio.addEventListener("error", () => load(audio), { once: true });
       return;
     }
     audio.src = url;

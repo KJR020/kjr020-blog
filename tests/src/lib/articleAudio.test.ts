@@ -109,6 +109,19 @@ describe(enhanceArticleAudio, () => {
     await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
   });
 
+  it("読み込みを終えた後で再生に失敗した音声も、差し替える", async () => {
+    const [audio] = renderAudio("voice");
+    vi.spyOn(audio, "paused", "get").mockReturnValue(false);
+    enhanceArticleAudio(document);
+    approach(audio);
+    await vi.waitFor(() => expect(revokeObjectURL).toHaveBeenCalledOnce());
+
+    Object.defineProperty(audio, "error", { value: { code: 4 } });
+    audio.dispatchEvent(new Event("error"));
+
+    await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
+  });
+
   it("読み込めない場合は、元の音声のまま残す", async () => {
     loadAudioUrl.mockRejectedValue(new Error("offline"));
     const [audio] = renderAudio("voice");
