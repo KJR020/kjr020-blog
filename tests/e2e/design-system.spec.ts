@@ -544,7 +544,9 @@ test("デスクトップではセクションをサイドバーから移動で�
   ).toHaveAttribute("href", "/design-system/patterns#article-reading");
 });
 
-test("サイドバーの現在位置はHeader currentと同じ表現で示す", async ({ page }) => {
+test("サイドバーの現在位置は、Headerの現在地と同じ色にし、文字をsemiboldにする", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
 
@@ -557,7 +559,6 @@ test("サイドバーの現在位置はHeader currentと同じ表現で示す", 
         background: style.backgroundColor,
         borderLeftWidth: style.borderLeftWidth,
         color: style.color,
-        fontWeight: style.fontWeight,
       };
     });
 
@@ -577,7 +578,7 @@ test("サイドバーの現在位置はHeader currentと同じ表現で示す", 
     };
   });
 
-  expect(currentStyle).toEqual(headerCurrentStyle);
+  expect(currentStyle).toEqual({ ...headerCurrentStyle, fontWeight: "600" });
 });
 
 test("サイドバーの検索でセクションを絞り込める", async ({ page }) => {

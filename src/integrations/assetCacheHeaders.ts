@@ -1,0 +1,60 @@
+import { readFile, writeFile } from "node:fs/promises";
+import type { AstroIntegration } from "astro";
+
+/**
+ * 指定は404の応答にも付く。デプロイの切り替わりで起きた404がブラウザに残り続けないよう、
+ * ファイル名にハッシュが入っていても、期限を1時間にする。
+ */
+const CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
+
+/**
+ * どれかを含む書体に、期限を付ける。どのページにも出る英数字、空白、タグの`#`、Footerの`©`と、
+ * 記事の題名に出る記号。題名は字が大きく、記号の字幅が変わると折り返す位置まで変わる。
+ */
+const CACHED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz #©&_`";
+const CACHED_CODE_POINTS = Array.from(CACHED_CHARACTERS, (character) => character.charCodeAt(0));
+
+const FONT_FACE = /@font-face\s*\{[^}]*\}/g;
+
+function coversCachedCharacter(unicodeRange: string): boolean {
+  return unicodeRange.split(",").some((range) => {
+    const [start = "", end = start] = range.trim().replace(/^U\+/i, "").split("-");
+    const first = Number.parseInt(start, 16);
+    const last = Number.parseInt(end, 16);
+    return CACHED_CODE_POINTS.some((codePoint) => first <= codePoint && codePoint <= last);
+  });
+}
+
+/** Astroはどのページにも同じ`@font-face`を埋め込むため、1ページから全部の書体が分かる */
+function findCachedFontUrls(html: string): string[] {
+  const urls = (html.match(FONT_FACE) ?? []).flatMap((fontFace) => {
+    const url = /url\("([^"]+)"\)/.exec(fontFace)?.[1];
+    const unicodeRange = /unicode-range:([^;}]+)/.exec(fontFace)?.[1];
+    return url && unicodeRange && coversCachedCharacter(unicodeRange) ? [url] : [];
+  });
+  return [...new Set(urls)];
+}
+
+/**
+ * CSS、JavaScript、英数字を含むWebフォントを、ページを移るたびに再検証せずに使わせる。
+ * Cloudflare Workersの`_headers`として、ビルドの最後に書き出す。
+ *
+ * 再検証を待つ間は代わりの書体で描かれ、Webフォントが届いたときに文字の位置が動く。
+ * 漢字は代わりの書体と字幅が同じで動かないため、対象にしない。対象を増やすと、ブラウザが
+ * 前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れる。
+ */
+export function assetCacheHeaders(): AstroIntegration {
+  return {
+    name: "kjr020:asset-cache-headers",
+    hooks: {
+      "astro:build:done": async ({ dir }) => {
+        const fontUrls = findCachedFontUrls(await readFile(new URL("index.html", dir), "utf8"));
+        if (fontUrls.length === 0) throw new Error("英数字を含むWebフォントが見つかりません");
+
+        const paths = ["/_astro/*.css", "/_astro/*.js", ...fontUrls];
+        const rules = paths.map((path) => `${path}\n  Cache-Control: ${CACHE_CONTROL}\n`);
+        await writeFile(new URL("_headers", dir), rules.join(""));
+      },
+    },
+  };
+}

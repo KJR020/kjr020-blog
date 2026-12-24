@@ -44,6 +44,12 @@ const {
       articleModifiedTime={articleModifiedTime}
       articleTags={articleTags}
     />
+    {/*
+      Headerを読み終えるまで、最初の描画を待たせる。Headerの途中で描くと、
+      ページを移った直後に、右寄せの項目が残りの項目に押されて動く。
+      Footerの末尾までは待たせない。長い記事ほど描画が遅れるため
+    */}
+    <link rel="expect" href="#main" blocking="render" />
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">
     <a href="#main" class="skip-link">本文へ移動</a>

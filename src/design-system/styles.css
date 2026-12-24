@@ -1037,7 +1037,7 @@ ol.rule-list {
 
 .nav-demo a:hover,
 .nav-demo button:hover { background: var(--accent); color: var(--accent-foreground); }
-.nav-demo a.is-active { color: var(--link); font-weight: 600; }
+.nav-demo a.is-active { color: var(--link); }
 
 .command-demo {
   display: grid;
@@ -1266,7 +1266,7 @@ ol.rule-list {
 
 .code-image-grid img {
   display: block;
-  inline-size: 100%;
+  max-inline-size: 100%;
   block-size: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);

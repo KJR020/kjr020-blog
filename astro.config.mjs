@@ -10,9 +10,12 @@ import { rehypeMermaid } from "@beoe/rehype-mermaid";
 import remarkLinkCard from "remark-link-card";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
+import { assetCacheHeaders } from "./src/integrations/assetCacheHeaders.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
 import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
+import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
+import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
@@ -87,6 +90,7 @@ export default defineConfig({
     injectedRoutes(),
     // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
     readAloudAudio({ enabled: linkCardFetchMode === "live" }),
+    assetCacheHeaders(),
   ],
   vite: {
     plugins: [tailwindcss()],
@@ -94,7 +98,12 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: createRemarkPlugins({ linkCardFetchMode }),
-      rehypePlugins: [rehypeArticleFigures, [rehypeMermaid, { strategy: "inline", darkScheme: "class" }]],
+      rehypePlugins: [
+        [rehypeImageSizes, { publicDir: new URL("./public/", import.meta.url) }],
+        rehypeArticleFigures,
+        rehypeArticleCode,
+        [rehypeMermaid, { strategy: "inline", darkScheme: "class" }],
+      ],
       remarkRehype: {
         footnoteLabel: "脚注",
         footnoteLabelTagName: "h2",

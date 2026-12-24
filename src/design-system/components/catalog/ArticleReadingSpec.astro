@@ -288,12 +288,16 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       </li>
     </ul>
 
-    <div class="demo">
-      <pre class="astro-code article-code" data-language="typescript" tabindex="0"><code>{codeSample}</code></pre>
+    <div class="demo article-code-example">
+      <span class="article-code-language" aria-label="コードの言語">TypeScript</span>
+      <div class="code-block-wrapper">
+        <pre class="astro-code article-code" data-language="typescript" tabindex="0"><code>{codeSample}</code></pre>
+      </div>
+      <p class="copy-status" data-copy-status aria-live="polite"></p>
     </div>
   </section>
 
-  <SourceRow files={["src/pages/posts/[...slug].astro", "src/integrations/rehypeArticleFigures.ts", "src/components/article/ImageLightbox.astro", "src/lib/articleCode.ts", "src/styles/article-content.css"]} />
+  <SourceRow files={["src/pages/posts/[...slug].astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/lib/articleCode.ts", "src/styles/article-content.css"]} />
 
   <ImageLightbox />
 </div>

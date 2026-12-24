@@ -11,26 +11,6 @@ const copiedIcon = `
   </svg>
 `;
 
-const languageNames: Readonly<Record<string, string>> = {
-  astro: "Astro",
-  bash: "Bash",
-  css: "CSS",
-  html: "HTML",
-  javascript: "JavaScript",
-  js: "JavaScript",
-  json: "JSON",
-  shell: "Shell",
-  ts: "TypeScript",
-  tsx: "TSX",
-  typescript: "TypeScript",
-  yaml: "YAML",
-  yml: "YAML",
-};
-
-function formatLanguage(language: string): string {
-  return languageNames[language.toLowerCase()] ?? language;
-}
-
 function createCopyButton(): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
@@ -68,47 +48,23 @@ function bindCopyAction(button: HTMLButtonElement, pre: HTMLPreElement, status: 
   });
 }
 
-function enhanceCodeBlock(pre: HTMLPreElement): void {
-  if (pre.dataset.articleCodeEnhanced === "true") return;
+function addCopyButton(example: HTMLElement): void {
+  const frame = example.querySelector(".code-block-wrapper");
+  const pre = frame?.querySelector("pre");
+  const status = example.querySelector<HTMLElement>("[data-copy-status]");
+  if (!frame || !pre || !status || frame.querySelector(".copy-button")) return;
 
-  const language = pre.dataset.language;
-  if (!language) return;
-
-  pre.dataset.articleCodeEnhanced = "true";
-
-  const parent = pre.parentElement;
-  const reusableParent =
-    parent?.classList.contains("demo") && parent.childElementCount === 1 ? parent : null;
-  const container = reusableParent ?? document.createElement("div");
-  container.classList.add("article-code-example");
-
-  const languageLabel = document.createElement("span");
-  languageLabel.className = "article-code-language";
-  languageLabel.setAttribute("aria-label", "コードの言語");
-  languageLabel.textContent = formatLanguage(language);
-
-  const frame = document.createElement("div");
-  frame.className = "code-block-wrapper";
-
-  const copyButton = createCopyButton();
-  const status = document.createElement("p");
-  status.className = "copy-status";
-  status.dataset.copyStatus = "";
-  status.setAttribute("aria-live", "polite");
-
-  if (!reusableParent) pre.parentNode?.insertBefore(container, pre);
-  container.append(languageLabel, frame, status);
-  frame.append(pre, copyButton);
-  bindCopyAction(copyButton, pre, status);
+  const button = createCopyButton();
+  frame.append(button);
+  bindCopyAction(button, pre, status);
 }
 
 /**
- * 記事内のコードブロックへ、言語ラベルとコピーボタンを追加する。
+ * 記事内のコードブロックへ、コピーボタンを追加する。
  *
- * 処理済みのブロックには印を付けるため、同じ要素に対して繰り返し呼んでも二重には追加しない。
+ * 言語名と枠は`rehypeArticleCode`がビルド時に作る。ボタンは枠の上に重ねるため、追加しても後ろの内容は動かない。
+ * 追加済みのブロックには何もしないため、同じ要素に対して繰り返し呼べる。
  */
 export function enhanceArticleCodeBlocks(root: ParentNode = document): void {
-  root.querySelectorAll<HTMLPreElement>("pre[data-language]").forEach((pre) => {
-    enhanceCodeBlock(pre);
-  });
+  root.querySelectorAll<HTMLElement>(".article-code-example").forEach(addCopyButton);
 }
