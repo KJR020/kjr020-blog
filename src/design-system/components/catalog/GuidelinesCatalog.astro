@@ -1,4 +1,5 @@
 ---
+import FilePath from "../FilePath.astro";
 import SourceRow from "../SourceRow.astro";
 
 type GuidelineSection = "writing" | "responsive" | "governance";
@@ -381,11 +382,11 @@ const shows = (section: GuidelineSection) => sections.includes(section);
       <table class="map">
         <thead><tr><th>対象</th><th>正本</th><th>更新時の確認</th></tr></thead>
         <tbody>
-          <tr><td>原則・要件・標準仕様</td><td><code>docs/design/</code></td><td>実装と標本が要件を満たすこと</td></tr>
-          <tr><td>Color / Type / Spacing</td><td><code>src/styles/globals.css</code></td><td>ライト/ダークの標本</td></tr>
-          <tr><td>UI components</td><td><code>src/components/ui/</code></td><td>variant・size・状態</td></tr>
-          <tr><td>Blog patterns</td><td><code>src/components/</code></td><td>実データに近い標本</td></tr>
-          <tr><td>Grid / Writing</td><td><code>docs/design/</code></td><td>仕様と標本の一致</td></tr>
+          <tr><td>原則・要件・標準仕様</td><td><FilePath path="docs/design/" /></td><td>実装と標本が要件を満たすこと</td></tr>
+          <tr><td>Color / Type / Spacing</td><td><FilePath path="src/styles/globals.css" /></td><td>ライト/ダークの標本</td></tr>
+          <tr><td>UI components</td><td><FilePath path="src/components/ui/" /></td><td>variant・size・状態</td></tr>
+          <tr><td>Blog patterns</td><td><FilePath path="src/components/" /></td><td>実データに近い標本</td></tr>
+          <tr><td>Grid / Writing</td><td><FilePath path="docs/design/" /></td><td>仕様と標本の一致</td></tr>
         </tbody>
       </table>
     </div>

@@ -275,16 +275,24 @@ table.map td:first-child {
 
 /* 3列までの表は、列の始まりを1・5・9列目に揃える */
 table.map:not(:has(th:nth-child(4))) {
+  /* これより狭いと、「coordination」が途中で折れる */
+  --column-min: 7rem;
+
   table-layout: fixed;
 }
 
 /* 表の列の幅では、calc()の中の%が使えない。本文領域の幅から求める */
 table.map:not(:has(th:nth-child(4))) th:not(:last-child) {
-  inline-size: calc((100cqi + var(--grid-gutter)) / 3);
+  inline-size: max(var(--column-min), calc((100cqi + var(--grid-gutter)) / 3));
 }
 
-/* 狭い幅では、列を縮める代わりに表の中を横に動かす。各列に約8remを確保する */
+/*
+ * 狭い幅では、列を縮める代わりに表の中を横に動かす。
+ * 列の下限は、320pxでも3列目の端が見え、続きがあると分かる幅にする
+ */
 table.map:has(th:nth-child(3)) {
+  --column-min: 8.5rem;
+
   min-inline-size: 28rem;
 }
 
@@ -1142,7 +1150,7 @@ table.map:has(th:nth-child(5)) {
 /* 2つの姿を同じ地面に立たせ、名前を線の下に置く */
 .kuri-specimen {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: auto auto;
   gap: var(--phi-neg1) var(--grid-gutter);
 }
@@ -1176,6 +1184,12 @@ table.map:has(th:nth-child(5)) {
   font-size: var(--font-size-caption);
 }
 
+@container book (width >= 40rem) {
+  .kuri-specimen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .toc-specimen {
   display: grid;
   gap: var(--phi-1) var(--grid-gutter);
@@ -1194,6 +1208,13 @@ table.map:has(th:nth-child(5)) {
 
 .toc-specimen-summary span {
   color: var(--foreground-soft);
+}
+
+/* 1列に積むと、名前がどちらの説明に付くか分からなくなるため、組の間を空ける */
+@container book (width < 40rem) {
+  .toc-specimen-summary span + strong {
+    margin-block-start: var(--phi-neg1);
+  }
 }
 
 @container book (width >= 40rem) {

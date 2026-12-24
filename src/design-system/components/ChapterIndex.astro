@@ -259,6 +259,8 @@ const governanceSteps = [
     color: var(--muted-foreground);
     font-size: var(--font-size-caption);
     line-height: 1.2;
+    text-wrap: balance;
+    word-break: auto-phrase;
   }
 
   /* ---------- 基盤: 色の面の幅を、φの段で分ける ---------- */
@@ -360,6 +362,7 @@ const governanceSteps = [
   .plate-governance > li {
     position: relative;
     display: grid;
+    align-content: start;
     gap: var(--phi-neg2);
     padding-block-start: var(--phi-1);
   }

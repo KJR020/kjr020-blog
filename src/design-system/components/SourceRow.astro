@@ -1,5 +1,6 @@
 ---
 import { toRepositoryFileUrl } from "../repository";
+import FilePath from "./FilePath.astro";
 
 interface Props {
   label?: "実装" | "仕様";
@@ -17,7 +18,7 @@ const { label = "実装", files, packages = [] } = Astro.props;
   <p>
     {files.map((path) => (
       <a href={toRepositoryFileUrl(path)} target="_blank" rel="noopener noreferrer">
-        <code>{path}</code>
+        <FilePath path={path} />
         <svg class="icon icon--sm"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
@@ -57,13 +58,20 @@ const { label = "実装", files, packages = [] } = Astro.props;
   }
 
   .source-row a {
-    display: inline-flex;
-    max-inline-size: 100%;
-    align-items: center;
-    gap: 0.25rem;
     color: inherit;
     text-decoration: none;
     transition: color var(--duration-fast) var(--ease-out);
+    /* 矢印だけを次の行へ送らない。パスは「/」の後で折り返す */
+    white-space: nowrap;
+  }
+
+  .source-row a svg {
+    display: inline-block;
+    vertical-align: -0.1em;
+  }
+
+  .source-row wbr {
+    white-space: normal;
   }
 
   .source-row a:hover {
@@ -73,10 +81,6 @@ const { label = "実装", files, packages = [] } = Astro.props;
   .source-row a:hover code {
     text-decoration: underline;
     text-underline-offset: 0.25em;
-  }
-
-  .source-row code {
-    overflow-wrap: anywhere;
   }
 
   /* 見出しと同じ1〜4列に名前、説明と同じ5列目からパスを置く */
