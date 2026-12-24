@@ -16,6 +16,8 @@ interface Props {
   articlePublishedTime?: Date | string;
   articleModifiedTime?: Date | string;
   articleTags?: string[];
+  /** フッターに、眠っているくりを立たせる */
+  footerMascot?: boolean;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   articlePublishedTime,
   articleModifiedTime,
   articleTags,
+  footerMascot = true,
 } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 ---
@@ -44,6 +47,12 @@ const locale = localeOf(Astro.url.pathname);
       articleModifiedTime={articleModifiedTime}
       articleTags={articleTags}
     />
+    {/*
+      Headerを読み終えるまで、最初の描画を待たせる。Headerの途中で描くと、
+      ページを移った直後に、右寄せの項目が残りの項目に押されて動く。
+      Footerの末尾までは待たせない。長い記事ほど描画が遅れるため
+    */}
+    <link rel="expect" href="#main" blocking="render" />
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">
     <a href="#main" class="skip-link">{messages[locale].layout.skipLink}</a>
@@ -51,7 +60,7 @@ const locale = localeOf(Astro.url.pathname);
     <main id="main" class="relative flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer mascot={footerMascot} />
     <CommandPalette locale={locale} client:load />
   </body>
 </html>

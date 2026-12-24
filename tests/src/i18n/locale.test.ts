@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { documentLocale, localeOf, localizePath } from "@/i18n/locale";
+import { documentLocale, localeOf, localizePath, manuscriptLocaleOf } from "@/i18n/locale";
 
 describe(localeOf, () => {
   it.each([
@@ -25,6 +25,17 @@ describe(localizePath, () => {
     { path: "/rss.xml", locale: "en", expected: "/en/rss.xml" },
   ] as const)("$path を$localeのパスにすると、$expected になる", ({ path, locale, expected }) => {
     expect(localizePath(path, locale)).toBe(expected);
+  });
+});
+
+describe(manuscriptLocaleOf, () => {
+  it.each([
+    { path: "content/posts/aws/iam.md", expected: "ja" },
+    { path: "content/posts/aws/iam.en.md", expected: "en" },
+    { path: "content/posts/aws/when.md", expected: "ja" },
+    { path: undefined, expected: "ja" },
+  ])("$path の原稿は、$expectedになる", ({ path, expected }) => {
+    expect(manuscriptLocaleOf(path)).toBe(expected);
   });
 });
 

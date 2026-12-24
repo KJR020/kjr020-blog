@@ -11,6 +11,11 @@ export function localizePath(path: `/${string}`, locale: Locale): string {
   return locale === "ja" ? path : `/${locale}${path}`;
 }
 
+/** 記事の原稿のファイル名から、原稿の言語を返す。英語の原稿は`*.en.md`と名付ける。 */
+export function manuscriptLocaleOf(filePath: string | undefined): Locale {
+  return filePath?.endsWith(".en.md") ? "en" : "ja";
+}
+
 /** ブラウザで表示しているページの言語を返す。記事を加工するスクリプトから使う。 */
 export function documentLocale(): Locale {
   return document.documentElement.lang === "en" ? "en" : "ja";

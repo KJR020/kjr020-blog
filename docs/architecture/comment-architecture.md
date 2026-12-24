@@ -4,7 +4,7 @@
 
 ## 構成
 
-記事ページはReactコンポーネントの`Comments`をブラウザで描画する。`Comments`は`@giscus/react`を通じてコメント欄を表示する。GiscusはコメントをGitHub Discussionsに保存する。ブログ側にはコメント保存用のAPIやデータベースを持たない。
+記事ページはReactコンポーネントの`Comments`を描画する。見出しと表示領域はビルド時にHTMLへ出力し、コメント欄はブラウザで`@giscus/react`を通じて表示する。GiscusはコメントをGitHub Discussionsに保存する。ブログ側にはコメント保存用のAPIやデータベースを持たない。
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,10 @@ flowchart LR
 - GitHub Actionsのビルドでは、`pnpm build`の後処理でコメント欄に設定が埋め込まれていることを検査する
   - 設定が欠けてもビルドは成功し、本番でコメント欄が表示されないことに気づきにくいため
   - `REQUIRE_COMMENTS=true`で検査を有効にする。設定を持たないローカルビルドとE2Eのビルドでは検査しない
-- 記事ページの`client:only="react"`指定で、コメント欄をブラウザ側で描画する
+- 記事ページの`client:load`指定で、見出しと表示領域をビルド時に出力する
+- コメントが1件もないときのGiscusの高さを、表示領域にあらかじめ空けておく
+  - コメント欄を読み込んだときに、後ろのFooterを動かさないため
+- JavaScriptが動作しない環境では、見出しと表示領域を表示しない
 - Giscusの読み込みには遅延読み込みを指定する
 
 ## 記事との対応、言語、テーマ

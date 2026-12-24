@@ -85,9 +85,9 @@ sequenceDiagram
     CI->>CF: wrangler deployでAPIコードとdistをデプロイ
 ```
 
-Astro Content CollectionsはMarkdownのfrontmatterを型検証する。RemarkとRehypeのプラグインは、コールアウト、リンクカード、Mermaid、記事画像のfigure化を担当する。
+Astro Content CollectionsはMarkdownのfrontmatterを型検証する。RemarkとRehypeのプラグインは、コールアウト、リンクカード、Mermaid、記事画像のfigure化、画像の寸法の書き込み、コードブロックの枠と言語名の出力を担当する。
 
-通常のビルドでは、リンクカードの生成時に外部ページのメタデータを取得する。テストでは`LINK_CARD_FETCH_MODE=offline`を指定し、外部通信を切り離す。
+通常のビルドでは、リンクカードの生成時に外部ページのメタデータと画像の寸法を取得する。テストでは`LINK_CARD_FETCH_MODE=offline`を指定し、外部通信を切り離す。
 
 ## ブラウザ実行と外部サービス
 
@@ -123,7 +123,7 @@ Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換す
 
 ### Reactを操作のある箇所に限定する
 
-ページ全体をSPAにせず、検索、コメント、目次、テーマ切替などに`client:load`または`client:only`を指定する。記事本文と主要なナビゲーションはJavaScriptが実行される前から利用できる。
+ページ全体をSPAにせず、検索、コメント、目次、テーマ切替などに`client:load`を指定する。記事本文と主要なナビゲーションはJavaScriptが実行される前から利用できる。
 
 ### React IslandsをStrict Modeで描画する
 

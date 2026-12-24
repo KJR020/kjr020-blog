@@ -3,6 +3,12 @@ import Kuri from "@/components/Kuri.astro";
 import { localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
+interface Props {
+  /** 上端の罫線に、眠っているくりを立たせる */
+  mascot?: boolean;
+}
+
+const { mascot = true } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 const { footerNavigation, analyticsNotice } = messages[locale].layout;
 const currentYear = new Date().getFullYear();
@@ -18,10 +24,6 @@ const links = [
 
 <footer class="site-footer">
   <div class="shell site-footer__inner">
-    <!-- 上端の罫線を地面に見立て、くりを立たせる -->
-    <div class="site-footer__kuri">
-      <Kuri size="3.25rem" mood="asleep" entrance="none" />
-    </div>
     <div class="site-footer__row">
       <a href={localizePath("/", locale)} class="site-footer__wordmark">KJR020's Blog</a>
       <nav aria-label={footerNavigation}>
@@ -62,6 +64,14 @@ const links = [
         {analyticsNotice.beforeLink}<a href={localizePath("/privacy", locale)}>{analyticsNotice.link}</a>{analyticsNotice.afterLink}
       </p>
     </div>
+    {/*
+      上端の罫線を地面に見立て、くりを立たせる。
+      HTMLが大きく、Footerの高さには影響しないため、高さを決める文字より後に置く。
+      Footerの終わりの印を兼ねるため、くりを立たせないページでも空の要素を残す
+    */}
+    <div class="site-footer__kuri">
+      {mascot && <Kuri size="3.25rem" mood="asleep" entrance="none" />}
+    </div>
   </div>
 </footer>
 
@@ -69,6 +79,14 @@ const links = [
   .site-footer {
     margin-block-start: calc(var(--section-gap) + 4rem);
     border-block-start: 1px solid var(--foreground);
+  }
+
+  /*
+   * 短いページでは、Footerの下端を画面の下端に揃える。HTMLが途中まで届いた時点で見せると、
+   * 残りの文字が届いたときに上端が動くため、最後の要素が届くまで隠す
+   */
+  .site-footer:not(:has(.site-footer__kuri)) {
+    visibility: hidden;
   }
 
   .site-footer__inner {

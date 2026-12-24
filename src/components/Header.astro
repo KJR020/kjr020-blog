@@ -188,7 +188,12 @@ const isActive = (href: string) => {
   }
 
   .site-header__actions {
-    display: flex;
+    display: grid;
+    /*
+     * テーマ切り替えのHTMLは、Navigationより後に届く。届く前に描かれてもNavigationが動かないよう、
+     * 右端にボタンの幅(2.5rem)を空けておく
+     */
+    grid-template-columns: auto 2.5rem;
     align-items: center;
     gap: var(--phi-neg2);
     /* 右端は押せる範囲ではなくアイコンの絵で揃える。ボタン(2.5rem)とアイコン(1.25rem)の差の半分だけ外へ出す */
@@ -227,10 +232,9 @@ const isActive = (href: string) => {
     color: var(--foreground);
   }
 
-  /* 現在地はリンク色・太さと、下の点で示す */
+  /* 現在地はリンク色と、下の点で示す。太くすると文字の幅が変わり、ページを移ったときに隣の項目が動く */
   .site-nav__link[aria-current="page"] {
     color: var(--link);
-    font-weight: 600;
   }
 
   .site-nav__link[aria-current="page"]::after {
