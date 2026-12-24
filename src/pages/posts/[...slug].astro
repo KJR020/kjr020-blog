@@ -271,7 +271,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   @media (min-width: 64rem) {
     .post-header-content {
-      grid-column: 1 / span 12;
+      grid-column: 1 / -1;
     }
   }
 
@@ -309,6 +309,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     color: var(--foreground-soft);
     font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
     line-height: 1.9;
+  }
+
+  @media (min-width: 64rem) {
+    .post-lead {
+      /* 本文と同じ幅。43icは本文の文字(17px)で、12列の幅は16列の幅から計算する */
+      max-inline-size: min(43 * 1.0625rem, (75% - var(--grid-gutter) / 4) * 8 / 9);
+    }
   }
 
   .post-mobile-toc {

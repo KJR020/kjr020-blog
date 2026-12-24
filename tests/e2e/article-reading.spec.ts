@@ -416,3 +416,17 @@ test("記事ヘッダーの日付、説明、タグは、罫線より題名の�
   expect(gaps.leadToTags).toBeCloseTo(gaps.titleToLead, 0);
   expect(gaps.leadToTags).toBeLessThan(gaps.tagsToRule);
 });
+
+test("広い画面では、題名は罫線の右端まで使い、説明は本文と同じ幅に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(articlePath);
+
+  const right = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().right);
+
+  expect(await right(".post-title")).toBeCloseTo(await right(".post-article-header"), 0);
+  expect(await right(".post-lead")).toBeCloseTo(await right(".article-reading-content > p"), 0);
+});
