@@ -44,7 +44,7 @@ const {
         singleLine && "page-hero__title--single-line",
       ]}
       style={{
-        "--title-outdent": `${getTitleOutdent(title)}em`,
+        "--title-outdent": `${getTitleOutdent(title, { singleLine })}em`,
         "--title-width": singleLine ? estimateTitleWidth(title, 1) : undefined,
       }}
     >

@@ -22,4 +22,14 @@ describe(getTitleOutdent, () => {
   ])("左の空きが0.1emより広い字で始まる「%s」は、2行目が左へ大きく出ないよう0になる", (title) => {
     expect(getTitleOutdent(title)).toBe(0);
   });
+
+  it.for([
+    { title: "コンポーネント", outdent: 0.11 },
+    { title: "トークン", outdent: 0.18 },
+  ])("1行に収める「$title」は、左の空きが0.1emより広くても$outdent emになる", ({
+    title,
+    outdent,
+  }) => {
+    expect(getTitleOutdent(title, { singleLine: true })).toBe(outdent);
+  });
 });

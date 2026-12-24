@@ -65,6 +65,11 @@ async function findFirstLetterLeft(page: Page, title: Locator): Promise<number> 
 for (const { name, path } of [
   { name: "記事の題名", path: "/posts/__test/long-toc" },
   { name: "日本語を含むタグの題名", path: "/__test/tags/アーキテクチャ" },
+  { name: "「基盤」の章の題名", path: "/design-system/foundations" },
+  { name: "「コンポーネント」の章の題名", path: "/design-system/components" },
+  { name: "「パターン」の章の題名", path: "/design-system/patterns" },
+  { name: "「コンテンツ」の章の題名", path: "/design-system/content" },
+  { name: "「ガバナンス」の章の題名", path: "/design-system/governance" },
 ]) {
   test(`${name}は、先頭の字の左端を罫線の左端に揃える`, async ({ page }) => {
     // タグの題名は下から送り出されるため、動きを止めて最後の位置で測る
@@ -73,7 +78,8 @@ for (const { name, path } of [
     await page.evaluate(() => document.fonts.ready);
     const line = (await getContentEdges(page.locator("header .shell").first())).left;
 
-    const letterLeft = await findFirstLetterLeft(page, page.locator("h1"));
+    // カタログのPageHeroの標本にもh1があるため、ページの題名である最初のh1を測る
+    const letterLeft = await findFirstLetterLeft(page, page.locator("h1").first());
 
     expect(Math.abs(letterLeft - line)).toBeLessThanOrEqual(1);
   });
