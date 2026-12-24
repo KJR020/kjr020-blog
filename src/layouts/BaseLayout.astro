@@ -16,6 +16,8 @@ interface Props {
   articlePublishedTime?: Date | string;
   articleModifiedTime?: Date | string;
   articleTags?: string[];
+  /** 同じ内容のページがもう一方の言語にもある場合の、そのページのパス */
+  counterpartPath?: string;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   articlePublishedTime,
   articleModifiedTime,
   articleTags,
+  counterpartPath,
 } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 ---
@@ -43,6 +46,7 @@ const locale = localeOf(Astro.url.pathname);
       articlePublishedTime={articlePublishedTime}
       articleModifiedTime={articleModifiedTime}
       articleTags={articleTags}
+      counterpartPath={counterpartPath}
     />
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">

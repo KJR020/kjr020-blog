@@ -19,6 +19,7 @@ Cloudflare Workersでホスティングし、記事や主要ページはStatic A
 | --- | --- |
 | コンテンツ管理 | MarkdownとAstro Content Collectionsによる記事管理 |
 | 検索・回遊 | Pagefindによる全文検索、コマンドパレット、タグ分類 |
+| 英語版 | 英語に訳した記事を`/en/`で公開。書き方は[英語版](docs/architecture/english-version.md) |
 | 読書体験 | シンタックスハイライト、Mermaid、コールアウト、リンクカード、ライト／ダーク表示 |
 | 配信・メタデータ | 記事別OGP画像、RSS、sitemap、JSON-LDのビルド時生成 |
 | 外部連携 | Giscusによるコメント、Cloudflare Workersを介したCosense（旧Scrapbox）API連携 |
@@ -70,9 +71,10 @@ Cosenseカードは、同一オリジンの`/api/*`でCosense API Proxyを呼び
 ## プロジェクト構成
 
 ```text
-content/posts/         ブログ記事のMarkdown
+content/posts/         ブログ記事のMarkdown（英語の原稿は*.en.md）
 src/
 ├── components/        Astro／Reactコンポーネント
+├── i18n/              画面の文言の辞書と、言語の判定
 ├── integrations/      Astro・Markdownのカスタム処理
 ├── layouts/           共通ページレイアウトとメタデータ
 ├── lib/               ルーティング、構造化データ、OGP生成など

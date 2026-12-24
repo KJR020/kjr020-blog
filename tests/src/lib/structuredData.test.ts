@@ -17,7 +17,7 @@ describe("buildPageStructuredData", () => {
           url: "https://kjr020.dev/",
           name: "KJR020's Blog",
           description: "KJR020の技術ブログ",
-          inLanguage: "ja",
+          inLanguage: ["ja", "en"],
           publisher: { "@id": "https://kjr020.dev/#person" },
         },
         {
@@ -67,7 +67,7 @@ describe("buildPageStructuredData", () => {
     });
   });
 
-  it("英語の記事では、BlogPosting の inLanguage だけが en になる", () => {
+  it("英語の記事では、BlogPosting の inLanguage が en になり、WebSite は両方の言語のまま変わらない", () => {
     const structuredData = buildPageStructuredData({
       pageUrl: "https://kjr020.dev/en/posts/llm/harness-engineering/",
       siteUrl: "https://kjr020.dev",
@@ -79,7 +79,7 @@ describe("buildPageStructuredData", () => {
     });
 
     expect(structuredData["@graph"]).toMatchObject([
-      { "@type": "WebSite", inLanguage: "ja" },
+      { "@type": "WebSite", inLanguage: ["ja", "en"] },
       { "@type": "Person" },
       { "@type": "BlogPosting", inLanguage: "en" },
     ]);

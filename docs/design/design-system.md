@@ -87,6 +87,9 @@ graph TB
 
 Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(Notes)を順に示す。
 
+- 英語版のHomeにはNotesを出さない
+  - メモを日本語だけで書いているため
+  - Postsの列の幅は日本語版から変えない
 - 検索は、HeaderのSearchまたは⌘K / Ctrl Kから開くCommand Paletteで提供する
   - 入力欄の右端に閉じるボタンを置く。指で操作する端末では`×`のアイコン、それ以外では`Esc`を表示する
 - Homeに検索結果やTag一覧を常設しない
@@ -302,6 +305,8 @@ Headerの面は、80%の`--background`を重ねて後ろをぼかす。スクロ
 
 HeaderのNavigationは`Home`、`Posts`、`Design System`、`Search`、`Cosense`の順に並べる。
 
+- 英語版には`Design System`と`Cosense`を出さない
+  - 移動先が日本語だけのため。Footerの`Cosense`も同じ理由で出さない
 - 48rem以上では横に並べ、未満ではMenu buttonにまとめる
 - 横に並べるときは、各項目を折り返さずに1行へ収める
 - 現在地は、`--link`の色と点の両方で示す。横に並べるときも、Menuの中でも同じとする
@@ -322,7 +327,8 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 | 記事用 | ブログ名を上端に、記事タイトルをその下に置く |
 | メタ情報 | 罫線の下に置く。記事用では左に公開日、右に`kjr020.dev`を置く。サイト用では左に`kjr020.dev`だけを置く |
 | 文言 | 技術スタックなど、ホームの説明に含まれない補助文言は表示しない |
-| ルート | 全体ページは`/og-image.png`、記事は`/og/posts/{記事ID}.png` |
+| 言語 | 英語版では紹介文と公開日を英語で書く。配置と文字サイズの決め方は日本語版と同じにする |
+| ルート | 全体ページは`/og-image.png`、記事は`/og/posts/{記事ID}.png`。英語版はどちらも先頭に`/en`を付ける |
 
 記事タイトルは、次の規則で文字サイズと改行位置を決める。
 
@@ -646,6 +652,7 @@ AIエージェントは、既存のコードから規則を推測して同じ書
 - [UIライティングガイドライン](ui-writing-guidelines.md) - UI文言の判断と表記
 - [globals.css](../../src/styles/globals.css) - グローバルトークンと記事表現
 - [BaseLayout.astro](../../src/layouts/BaseLayout.astro) - ページシェル
+- [英語版を`/en/`の下で公開する](../architecture/adr/0008-publish-english-version-under-en.md) - 英語版に出す項目と、英文の組版を決めた判断
 - [injectedRoutes.ts](../../src/integrations/injectedRoutes.ts) - 確認用カタログとテスト用fixtureの登録条件
 - [publicBuildOutput.ts](../../src/lib/publicBuildOutput.ts) - 公開成果物の検査
 - [E2E](../../tests/e2e/design-system.spec.ts) - 確認用カタログと実装の接続

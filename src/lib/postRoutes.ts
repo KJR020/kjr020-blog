@@ -1,28 +1,72 @@
-import { isPublishedPost } from "./posts";
+import { findAdjacentPosts, isPublishedPost, sortPostsByNewest } from "./posts";
+import { findCounterpartPost } from "./postTranslations";
 
 type PostRouteEntry = {
   id: string;
+  filePath?: string;
   data: {
+    date: Date;
     draft?: boolean;
   };
 };
 
 /**
- * 公開する記事だけを、記事詳細ルートの静的パスへ変換する。
+ * 下書きのまま、記事ページを出力するfixture記事のIDを返す。
  *
- * `includedDraftIds`に挙げた下書きは例外として生成する。テストビルドで、
- * 固定fixture記事を通常の記事と同じルートへ出力するために使う。
+ * ブラウザテストで固定の記事を開くため、`TEST_FIXTURES=true`を指定したテストビルドだけに含める。
  */
-export function createPublishedPostStaticPaths<TPost extends PostRouteEntry>(
-  posts: TPost[],
-  includedDraftIds: readonly string[] = [],
+export function getFixturePostIds(): readonly string[] {
+  return process.env.TEST_FIXTURES === "true" ? ["__test/article"] : [];
+}
+
+/**
+ * 公開する記事だけを、記事詳細ルートの静的パスと、ページに渡す記事へ変換する。
+ *
+ * `counterparts`にはもう一方の言語の記事を渡す。対になる記事は、公開しているときだけ返す。
+ * `includedDraftIds`に挙げた下書きは例外としてページを作るが、ほかの記事の前後には並べない。
+ */
+export function createPostStaticPaths<
+  TPost extends PostRouteEntry,
+  TCounterpart extends PostRouteEntry,
+>({
+  posts,
+  counterparts,
+  includedDraftIds = [],
+}: {
+  posts: readonly TPost[];
+  counterparts: readonly TCounterpart[];
+  includedDraftIds?: readonly string[];
+}) {
+  const hasPage = (post: PostRouteEntry) =>
+    isPublishedPost(post) || includedDraftIds.includes(post.id);
+  const counterpartsWithPage = counterparts.filter(hasPage);
+
+  return posts.filter(hasPage).map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      ...findAdjacentPosts(
+        posts.filter((entry) => isPublishedPost(entry) || entry === post),
+        post.id,
+      ),
+      counterpart: findCounterpartPost(post, counterpartsWithPage),
+    },
+  }));
+}
+
+/** 記事に付いたタグごとに、タグページの静的パスと、そのタグの新しい順の記事へ変換する。 */
+export function createTagStaticPaths<TPost extends { data: { date: Date; tags?: string[] } }>(
+  posts: readonly TPost[],
 ) {
-  return posts
-    .filter((post) => isPublishedPost(post) || includedDraftIds.includes(post.id))
-    .map((post) => ({
-      params: { slug: post.id },
-      props: { post },
-    }));
+  const tags = new Set(posts.flatMap((post) => post.data.tags ?? []));
+
+  return Array.from(tags, (tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: sortPostsByNewest(posts.filter((post) => post.data.tags?.includes(tag))),
+    },
+  }));
 }
 
 type RenderedPostEntry = {

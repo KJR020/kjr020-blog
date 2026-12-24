@@ -8,12 +8,15 @@ const currentPath = Astro.url.pathname;
 const locale = localeOf(currentPath);
 const homePath = localizePath("/", locale);
 
+// 移動先が日本語だけの項目は、英語版に出さない
 const navItems = [
   { href: homePath, label: "Home" },
   { href: localizePath("/posts", locale), label: "Posts" },
-  { href: "/design-system", label: "Design System" },
+  ...(locale === "ja" ? [{ href: "/design-system", label: "Design System" }] : []),
   { action: "search" as const, label: "Search" },
-  { href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true },
+  ...(locale === "ja"
+    ? [{ href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true }]
+    : []),
 ];
 
 const isActive = (href: string) => {

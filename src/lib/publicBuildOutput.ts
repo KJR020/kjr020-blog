@@ -1,4 +1,5 @@
 import { designSystemPages, isDesignSystemPage } from "@/design-system/navigation";
+import { localeOf } from "@/i18n/locale";
 
 type FindPublicBuildOutputProblemsOptions = {
   /** 出力ディレクトリからの相対パス(POSIX形式) */
@@ -21,7 +22,9 @@ type FindPublicBuildOutputProblemsOptions = {
 };
 
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+const HTML_TAG = /<html\b[^>]*>/i;
 const META_TAG = /<meta\b[^>]*>/gi;
+const LINK_TAG = /<link\b[^>]*>/gi;
 const ATTRIBUTE = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
 const ASTRO_ISLAND_TAG = /<astro-island\b[^>]*>/gi;
 
@@ -32,7 +35,8 @@ const GISCUS_PROPS = ["repo", "repoId", "category", "categoryId"] as const;
 const LISTED_URL = /<(loc|link)>([^<]+)<\/\1>/g;
 
 const SITEMAP_FILE = /^sitemap-\d+\.xml$/;
-const RSS_FILE = "rss.xml";
+const RSS_FILES = ["rss.xml", "en/rss.xml"] as const;
+const ENGLISH_NOT_FOUND_FILE = "en/404.html";
 
 /** HTMLコメントを取り除く。コメント内の要素はブラウザーやクローラーに対して効かないため。 */
 function withoutComments(html: string) {
@@ -75,6 +79,64 @@ function robotsDirectives(html: string): Set<string> {
   return directives;
 }
 
+/** 別のURLへ転送するためだけに、Astroが出力したページかを返す。 */
+function isRedirectPage(html: string) {
+  return Array.from(withoutComments(html).matchAll(META_TAG), ([tag]) => parseAttributes(tag)).some(
+    (attributes) => attributes.get("http-equiv")?.toLowerCase() === "refresh",
+  );
+}
+
+/** サイト内のURLに対応する、出力ディレクトリからの相対パスを返す。 */
+function outputFileOf(url: string) {
+  const directory = decodeURIComponent(new URL(url).pathname).replace(/^\/|\/$/g, "");
+  return directory ? `${directory}/index.html` : "index.html";
+}
+
+/** 同じ内容のほかの言語のページを示すリンクを、言語からURLへの対応で返す。 */
+function alternateLinksOf(html: string): Map<string, string> {
+  const links = new Map<string, string>();
+
+  for (const [tag] of withoutComments(html).matchAll(LINK_TAG)) {
+    const attributes = parseAttributes(tag);
+    const hreflang = attributes.get("hreflang");
+    if (hreflang) links.set(hreflang, decodeAttribute(attributes.get("href") ?? ""));
+  }
+
+  return links;
+}
+
+/**
+ * 言語ごとのページを結ぶリンクの問題を返す。
+ *
+ * 検索エンジンは、対になるページが互いを指すときだけリンクを使う。そのため、リンクを持つページと
+ * リンク先のページが一致し、どのページにも同じリンクが並んでいることを確かめる。
+ */
+function findAlternateLinkProblems(pages: ReadonlyMap<string, string>): string[] {
+  const linksByFile = new Map(
+    Array.from(pages, ([file, html]) => [file, alternateLinksOf(html)] as const),
+  );
+  const serialize = (links: Map<string, string> | undefined) =>
+    JSON.stringify(Array.from(links ?? []).sort());
+
+  return Array.from(linksByFile).flatMap(([file, links]) => {
+    if (links.size === 0) return [];
+    const linkedFiles = new Set(Array.from(links.values(), outputFileOf));
+
+    return [
+      ...(linkedFiles.has(file) ? [] : [`${file}: hreflangに自分自身へのリンクがありません`]),
+      ...Array.from(linkedFiles).flatMap((linkedFile) => {
+        if (!linksByFile.has(linkedFile)) {
+          return [`${file}: hreflangのリンク先が出力されていません(${linkedFile})`];
+        }
+        if (serialize(linksByFile.get(linkedFile)) !== serialize(links)) {
+          return [`${file}: hreflangのリンク先に同じリンクがありません(${linkedFile})`];
+        }
+        return [];
+      }),
+    ];
+  });
+}
+
 function preventsIndexAndFollow(html: string) {
   const directives = robotsDirectives(html);
   return directives.has("none") || (directives.has("noindex") && directives.has("nofollow"));
@@ -111,7 +173,9 @@ function emptyGiscusPropsOfComments(html: string): string[][] {
  * - デザインシステムのカタログが出力され、`noindex,nofollow`を指定している
  * - カタログがPagefindの索引に入らない
  * - fixtureを許可したテストビルド以外では、テスト用fixtureを出力していない
- * - sitemapとRSSが出力され、カタログのURLを含んでいない
+ * - sitemapとRSSが出力され、カタログのURLと、出力していないページのURLを含んでいない
+ * - `en/`の下のページは英語、それ以外は日本語として出力され、英語の404ページがある
+ * - 言語ごとのページを結ぶ`hreflang`のリンクが、互いを指している
  * - 設定を必須にしたビルドでは、コメント欄にGiscusの設定が埋め込まれている
  */
 export function findPublicBuildOutputProblems({
@@ -139,16 +203,31 @@ export function findPublicBuildOutputProblems({
     }
   }
 
+  const pages = new Map(
+    files.filter((file) => file.endsWith(".html")).map((file) => [file, readFile(file)]),
+  );
+
+  for (const [file, html] of pages) {
+    const expectedLocale = localeOf(`/${file}`);
+    const htmlTag = withoutComments(html).match(HTML_TAG)?.[0] ?? "";
+    if (!isRedirectPage(html) && parseAttributes(htmlTag).get("lang") !== expectedLocale) {
+      problems.push(`${file}: langが${expectedLocale}ではありません`);
+    }
+  }
+  if (!outputFiles.has(ENGLISH_NOT_FOUND_FILE)) {
+    problems.push(`${ENGLISH_NOT_FOUND_FILE}: 英語の404ページが出力されていません`);
+  }
+  problems.push(...findAlternateLinkProblems(pages));
+
   // Pagefindは、data-pagefind-bodyを持つページが1つもないと、すべてのページを索引する
-  const htmlFiles = files.filter((file) => file.endsWith(".html"));
-  if (!htmlFiles.some((file) => hasPagefindBody(readFile(file)))) {
+  if (!Array.from(pages.values()).some(hasPagefindBody)) {
     problems.push("data-pagefind-bodyを持つページがないため、Pagefindがカタログも索引します");
   }
 
   if (requiresComments) {
     let hasComments = false;
-    for (const file of htmlFiles) {
-      for (const emptyProps of emptyGiscusPropsOfComments(readFile(file))) {
+    for (const [file, html] of pages) {
+      for (const emptyProps of emptyGiscusPropsOfComments(html)) {
         hasComments = true;
         if (emptyProps.length > 0) {
           problems.push(`${file}: Giscusの設定が空です(${emptyProps.join(", ")})`);
@@ -172,14 +251,20 @@ export function findPublicBuildOutputProblems({
   if (sitemapFiles.length === 0) {
     problems.push("sitemap-*.xml: sitemapが出力されていません");
   }
-  if (!outputFiles.has(RSS_FILE)) {
-    problems.push(`${RSS_FILE}: RSSが出力されていません`);
+  const rssFiles = RSS_FILES.filter((file) => outputFiles.has(file));
+  for (const file of RSS_FILES) {
+    if (!outputFiles.has(file)) problems.push(`${file}: RSSが出力されていません`);
   }
 
-  for (const file of [...sitemapFiles, ...(outputFiles.has(RSS_FILE) ? [RSS_FILE] : [])]) {
+  for (const file of [...sitemapFiles, ...rssFiles]) {
     const listedUrls = Array.from(readFile(file).matchAll(LISTED_URL), (match) => match[2].trim());
     if (listedUrls.some(isDesignSystemPage)) {
       problems.push(`${file}: デザインシステムのURLが含まれています`);
+    }
+    for (const url of listedUrls) {
+      if (!outputFiles.has(outputFileOf(url))) {
+        problems.push(`${file}: 出力されていないページのURLが含まれています(${url})`);
+      }
     }
   }
 

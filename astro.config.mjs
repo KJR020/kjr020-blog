@@ -10,9 +10,12 @@ import { rehypeMermaid } from "@beoe/rehype-mermaid";
 import remarkLinkCard from "remark-link-card";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
+import { messages } from "./src/i18n/messages.ts";
+import { englishNotFoundPage, isEnglishNotFoundPage } from "./src/integrations/englishNotFoundPage.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
 import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
+import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
@@ -81,12 +84,14 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    // デザインシステムのカタログはnoindexで公開するため、検索エンジンへ案内しない
-    sitemap({ filter: (page) => !isDesignSystemPage(page) }),
+    // デザインシステムのカタログはnoindexで公開するため、検索エンジンへ案内しない。
+    // 日本語の404ページはsitemapが自動で除くが、英語の404ページは除かない
+    sitemap({ filter: (page) => !isDesignSystemPage(page) && !isEnglishNotFoundPage(page) }),
     pagefind(),
     injectedRoutes(),
     // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
     readAloudAudio({ enabled: linkCardFetchMode === "live" }),
+    englishNotFoundPage(),
   ],
   vite: {
     plugins: [tailwindcss()],
@@ -94,9 +99,9 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: createRemarkPlugins({ linkCardFetchMode }),
-      rehypePlugins: [rehypeArticleFigures, [rehypeMermaid, { strategy: "inline", darkScheme: "class" }]],
+      rehypePlugins: [rehypeArticleFigures, rehypeFootnoteLabel, [rehypeMermaid, { strategy: "inline", darkScheme: "class" }]],
       remarkRehype: {
-        footnoteLabel: "脚注",
+        footnoteLabel: messages.ja.article.footnotes,
         footnoteLabelTagName: "h2",
       },
     }),

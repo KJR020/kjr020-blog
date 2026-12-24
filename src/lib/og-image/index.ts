@@ -1,5 +1,5 @@
 export { resolveOgImageAssetPaths } from "./assets";
-export { type GenerateOgImageOptions, generateOgImage } from "./generate";
+export { type GenerateOgImageOptions, generateOgImage, generateSiteOgImages } from "./generate";
 export {
   ARTICLE_TITLE_FONT_SIZES,
   type ArticleTitleLayout,

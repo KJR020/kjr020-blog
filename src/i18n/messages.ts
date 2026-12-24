@@ -67,6 +67,7 @@ const ja = {
     codeCopied: "コードをコピーしました",
     copyFailed: "コピーできませんでした",
     codeCopyFailed: "コードをコピーできませんでした",
+    footnotes: "脚注",
     backToReference: "本文の参照位置へ戻る",
   },
   notFound: {
@@ -133,6 +134,7 @@ const en: Messages = {
     codeCopied: "Code copied",
     copyFailed: "Couldn't copy",
     codeCopyFailed: "Couldn't copy the code",
+    footnotes: "Footnotes",
     backToReference: "Back to the reference in the text",
   },
   notFound: {

@@ -110,7 +110,8 @@ tests/
 - E2Eの成否を、外部サービスの可用性や応答内容へ依存させない
 
 記事ページのE2Eでは、`content/posts/__test/`のdraft記事を使う。テストビルドでは通常の記事と
-同じMarkdown変換と記事ルートを通して`/posts/__test/*`に出力し、通常の本番ビルドには含めない。
+同じMarkdown変換と記事ルートを通して出力し、通常の本番ビルドには含めない。日本語の記事は
+`/posts/__test/*`、英語の記事は`/en/posts/__test/*`に出力する。
 
 ## Visual Regression Tests
 
@@ -124,7 +125,7 @@ VRTはブラウザE2Eのうち、スクリーンショットで意図しない�
 - Desktop / Mobile、Light / Darkなど、仕様として維持する表示条件を網羅する
 - ページ全体を確認する場合も、実記事ではなく固定fixtureでページを構成する
 
-開発サーバーと`TEST_FIXTURES=true`のテストビルドでは、fixtureページを`/__test/*`に公開する。通常の本番ビルドには含めない。
+開発サーバーと`TEST_FIXTURES=true`のテストビルドでは、fixtureページを`/__test/*`と`/en/__test/*`に公開する。英語版のfixtureページは日本語版と同じ部品に英語の固定データを渡す。通常の本番ビルドには含めない。
 
 `pnpm build`の後処理は、通常のビルドに`__test`のページがないことを検査する。テストビルド(`pnpm build:test`)だけが、fixtureページを許可する検査を実行する。検査の設定は`package.json`の`build:test`で定義する。
 
@@ -187,4 +188,5 @@ Playwright用のCompose構成はE2EとVRTの再現性を担保するために使
 - [fixtures.ts](../../src/test-fixtures/fixtures.ts) - ブラウザE2Eへ渡す固定データ
 - [fixture pages](../../src/test-fixtures/pages/) - 開発サーバーとテストビルドだけで公開するテスト対象ページ
 - [fixture article](../../content/posts/__test/article.md) - テストビルドだけで公開する固定Markdown記事
+- [fixture article(英語)](../../content/posts/__test/article.en.md) - テストビルドだけで公開する英語の固定Markdown記事
 - [verify-public-build.ts](../../scripts/verify-public-build.ts) - ビルド後に公開成果物を検査するスクリプト

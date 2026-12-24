@@ -1,24 +1,19 @@
 ---
 import { getCollection } from "astro:content";
 import PostPage from "@/components/pages/PostPage.astro";
-import { assertPostsRendered, createPublishedPostStaticPaths } from "@/lib/postRoutes";
-import { findAdjacentPosts, isPublishedPost } from "@/lib/posts";
+import { assertPostsRendered, createPostStaticPaths, getFixturePostIds } from "@/lib/postRoutes";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("posts");
-  const fixturePostIds = process.env.TEST_FIXTURES === "true" ? ["__test/article"] : [];
-  const paths = createPublishedPostStaticPaths(posts, fixturePostIds);
+  const paths = createPostStaticPaths({
+    posts: await getCollection("posts"),
+    counterparts: await getCollection("postsEn"),
+    includedDraftIds: getFixturePostIds(),
+  });
   assertPostsRendered(paths.map(({ props }) => props.post));
   return paths;
 }
 
-const { post } = Astro.props;
-
-// 下書きのプレビューでも前後の記事を決められるよう、表示中の記事は常に含める
-const { olderPost, newerPost } = findAdjacentPosts(
-  await getCollection("posts", (entry) => isPublishedPost(entry) || entry.id === post.id),
-  post.id,
-);
+const { post, olderPost, newerPost, counterpart } = Astro.props;
 ---
 
-<PostPage post={post} olderPost={olderPost} newerPost={newerPost} />
+<PostPage post={post} olderPost={olderPost} newerPost={newerPost} counterpart={counterpart} />

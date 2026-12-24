@@ -1,0 +1,24 @@
+---
+import { getCollection } from "astro:content";
+import PostPage from "@/components/pages/PostPage.astro";
+import { assertPostsRendered, createPostStaticPaths, getFixturePostIds } from "@/lib/postRoutes";
+import { assertTranslationsPublishable } from "@/lib/postTranslations";
+
+export async function getStaticPaths() {
+  const translations = await getCollection("postsEn");
+  const originals = await getCollection("posts");
+  assertTranslationsPublishable(translations, originals);
+
+  const paths = createPostStaticPaths({
+    posts: translations,
+    counterparts: originals,
+    includedDraftIds: getFixturePostIds(),
+  });
+  assertPostsRendered(paths.map(({ props }) => props.post));
+  return paths;
+}
+
+const { post, olderPost, newerPost, counterpart } = Astro.props;
+---
+
+<PostPage post={post} olderPost={olderPost} newerPost={newerPost} counterpart={counterpart} />

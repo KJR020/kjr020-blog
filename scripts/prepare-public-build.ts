@@ -5,7 +5,7 @@
 
 import { readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
-import { generateOgImage, resolveOgImageAssetPaths } from "../src/lib/og-image";
+import { generateSiteOgImages, resolveOgImageAssetPaths } from "../src/lib/og-image";
 import { PUBLIC_BUILD_INPUT_DIRS, preparePublicBuild } from "../src/lib/publicBuildInputs";
 
 const outputDir = "dist";
@@ -35,8 +35,7 @@ if (forbiddenFiles.length > 0) {
   process.exit(1);
 }
 
-await generateOgImage({
+await generateSiteOgImages({
   ...resolveOgImageAssetPaths(),
-  locale: "ja",
-  outputPath: path.join(process.cwd(), "public", "og-image.png"),
+  publicDirectory: path.join(process.cwd(), "public"),
 });

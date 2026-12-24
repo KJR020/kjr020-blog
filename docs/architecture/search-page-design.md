@@ -63,6 +63,8 @@ Global utility
 - 記事検索はHeaderとキーボードショートカットから開くCommand Paletteへ一本化する
 - 旧`/search`は`/?search=open`へ恒久転送し、同じCommand Paletteを開く
 - Pagefindの検索対象は記事詳細だけとする
+- 検索結果には表示中のページと同じ言語の記事だけを出す
+  - Pagefindは`<html lang>`ごとに索引を分け、表示中のページの言語の索引を読み込む
 
 ## コンポーネント
 

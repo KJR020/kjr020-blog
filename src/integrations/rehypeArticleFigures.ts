@@ -1,4 +1,4 @@
-import type { Locale } from "../i18n/locale.ts";
+import { type Locale, manuscriptLocaleOf } from "../i18n/locale.ts";
 import { messages } from "../i18n/messages.ts";
 
 type HastProperties = Record<string, unknown>;
@@ -92,6 +92,6 @@ function transformChildren(node: HastNode, locale: Locale): void {
  */
 export function rehypeArticleFigures() {
   return (tree: HastNode, file: { path?: string }): void => {
-    transformChildren(tree, file.path?.endsWith(".en.md") ? "en" : "ja");
+    transformChildren(tree, manuscriptLocaleOf(file.path));
   };
 }

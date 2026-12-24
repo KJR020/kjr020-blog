@@ -1,7 +1,7 @@
 ---
 import PageHero from "@/components/PageHero.astro";
 import PostListItem from "@/components/PostListItem.astro";
-import { localeOf, localizePath } from "@/i18n/locale";
+import { counterpartPathOf, localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPostYear } from "@/lib/postDate";
@@ -41,7 +41,11 @@ const visibleTopics = topics.slice(0, VISIBLE_TOPIC_COUNT);
 const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
 ---
 
-<BaseLayout title={`Posts - ${SITE_NAME}`} description={text.listDescription}>
+<BaseLayout
+  title={`Posts - ${SITE_NAME}`}
+  description={text.listDescription}
+  counterpartPath={counterpartPathOf(Astro.url.pathname)}
+>
   <PageHero title="Posts" description={text.listIntroduction} mascot />
 
   {

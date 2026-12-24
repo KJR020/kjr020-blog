@@ -24,10 +24,14 @@ const DESIGN_SYSTEM_ROUTES: readonly RouteDefinition[] = [
   },
 ];
 
+// ページは表示する言語をURLから決めるため、日本語版と英語版で同じファイルを使う
 const TEST_FIXTURE_ROUTES: readonly RouteDefinition[] = [
   { pattern: "/__test/home", entrypoint: "../test-fixtures/pages/home.astro" },
   { pattern: "/__test/posts", entrypoint: "../test-fixtures/pages/posts.astro" },
   { pattern: "/__test/404", entrypoint: "../test-fixtures/pages/404.astro" },
+  { pattern: "/en/__test/home", entrypoint: "../test-fixtures/pages/home.astro" },
+  { pattern: "/en/__test/posts", entrypoint: "../test-fixtures/pages/posts.astro" },
+  { pattern: "/en/__test/404", entrypoint: "../test-fixtures/pages/404.astro" },
 ];
 
 /**

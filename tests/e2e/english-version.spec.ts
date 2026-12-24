@@ -1,0 +1,70 @@
+import { expect, type Page, test } from "playwright/test";
+
+/** Headerの項目を並べた部分を返す。狭い画面では、先にメニューを開く。 */
+async function openSiteNavigation(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    const menuButton = page.getByRole("button", { name: "Open menu" });
+    // 表示された直後のボタンは、まだ操作を受け付けない
+    await page
+      .locator("astro-island:not([ssr])")
+      .filter({ has: menuButton })
+      .waitFor({ state: "attached" });
+    await menuButton.click();
+  }
+  return page.getByRole("navigation", { name: "Site" });
+}
+
+test("Headerには、英語のページがある移動先だけを並べる", async ({ page }) => {
+  await page.goto("/en/__test/home");
+
+  const navigation = await openSiteNavigation(page);
+
+  await expect(navigation.getByRole("link")).toHaveText(["Home", "Posts"]);
+  await expect(navigation.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/en/");
+  await expect(navigation.getByRole("link", { name: "Posts" })).toHaveAttribute(
+    "href",
+    "/en/posts",
+  );
+  await expect(navigation.getByRole("button", { name: /^Search/ })).toBeVisible();
+});
+
+test("日本語だけで書いているメモへの導線を、ホームとFooterに出さない", async ({ page }) => {
+  await page.goto("/en/__test/home");
+
+  await expect(page.locator("#latest-posts")).toBeVisible();
+  await expect(page.locator("#scrapbox")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link")).toHaveText([
+    "Posts",
+    "RSS",
+    "GitHub",
+    "X",
+  ]);
+});
+
+for (const { language, home, article, title } of [
+  {
+    language: "英語",
+    home: "/en/__test/home",
+    article: "/en/posts/__test/article/",
+    title: "Checking that an article page renders and behaves consistently in browser tests",
+  },
+  {
+    language: "日本語",
+    home: "/__test/home",
+    article: "/posts/__test/article/",
+    title: "ブラウザテストで記事ページの安定した表示と操作を検証する",
+  },
+]) {
+  test(`${language}のページで検索すると、${language}の記事だけが見つかる`, async ({ page }) => {
+    await page.goto(`${home}?search=open`);
+
+    // どちらの言語のfixture記事も、コードにこの名前を含んでいる
+    await page.getByRole("combobox").fill("stableFixture");
+    const results = page.getByRole("option");
+    await expect(results).toHaveCount(1);
+    await expect(results).toContainText(title);
+
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${article}$`));
+  });
+}

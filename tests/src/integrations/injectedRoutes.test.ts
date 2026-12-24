@@ -23,7 +23,14 @@ const designSystemPatterns = [
   "/design-system/article-reading",
 ];
 
-const testFixturePatterns = ["/__test/home", "/__test/posts", "/__test/404"];
+const testFixturePatterns = [
+  "/__test/home",
+  "/__test/posts",
+  "/__test/404",
+  "/en/__test/home",
+  "/en/__test/posts",
+  "/en/__test/404",
+];
 
 function getSetupHook(): SetupHook {
   const integration = injectedRoutes();

@@ -11,3 +11,4 @@
 - [解釈の違いを減らす執筆規則の採用](0005-adopt-clear-technical-writing.md) - 日本語へ採用した規則と、ASD-STE100への準拠を求めない理由
 - [PR作成ガイドを原則・標準構成・パターンに分ける](0006-split-pr-guide-into-principles-structure-and-patterns.md) - 3層の役割と、パターンの条件を説明しづらい点で決める理由
 - [React IslandsをStrict Modeで描画する](0007-render-react-islands-in-strict-mode.md) - 部品の側で包む理由と、ハイドレーションで検査されない範囲
+- [英語版を`/en/`の下で公開する](0008-publish-english-version-under-en.md) - URL、公開する記事、原稿と文言の持ち方の比較
