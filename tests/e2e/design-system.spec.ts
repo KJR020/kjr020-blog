@@ -221,10 +221,7 @@ test("記事ページの仕様をパターンページに統合して表示す�
   await expect(page.getByRole("heading", { level: 3, name: "8-3. 記事ページ" })).toBeVisible();
   await expect(page.locator("#reading-model")).toBeVisible();
   await expect(page.locator("#reading-layout")).toBeVisible();
-  await expect(page.locator("#reading-layout .lane-header")).toContainText("記事ヘッダー");
-  await expect(page.locator("#reading-layout .lane-character-area")).toContainText(
-    "記事ヘッダー右側の余白",
-  );
+  await expect(page.locator("#reading-layout .lane-header")).toContainText("シェルの1〜16列");
   await expect(page.locator("#reading-typography")).toBeVisible();
   await expect(page.locator("#figure-pattern")).toBeVisible();
   await expect(page.locator("#code-pattern")).toBeVisible();
@@ -286,13 +283,6 @@ test("目次標本はモバイル幅でインライン目次を開閉できる",
   await trigger.click();
   await expect(specimen.getByRole("navigation", { name: "目次" })).toBeVisible();
   await expect(specimen.getByRole("button", { name: "目次を閉じる" })).toBeVisible();
-});
-
-test("Mediumでは記事ヘッダーのキャラクター領域を表示しない", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 900 });
-  await page.goto("/design-system/patterns#reading-layout");
-
-  await expect(page.locator("#reading-layout .lane-character-area")).toBeHidden();
 });
 
 test("本文組版の標本も768pxからMediumの文字サイズを使う", async ({ page }) => {

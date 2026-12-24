@@ -79,15 +79,26 @@ const spacing = phi ** 2;`;
     <p class="src">remark-link-cardで変換します。</p>
     <ul class="src rule-list">
       <li>
+        <strong>画像</strong>
+        <ul>
+          <li>高さは116pxに揃え、幅は画像の縦横比に合わせる
+            <ul>
+              <li>書籍の表紙のような縦長の画像でも、題字を切らず、左右に空きを作らないため</li>
+            </ul>
+          </li>
+          <li>上限を超えた横長の画像は、左右を切り取る</li>
+        </ul>
+      </li>
+      <li>
         <strong>置き場所の幅が28.5rem未満</strong>
         <ul>
-          <li>本文と116px四方の画像を並べる</li>
+          <li>画像の幅の上限は116pxとする</li>
         </ul>
       </li>
       <li>
         <strong>置き場所の幅が28.5rem以上</strong>
         <ul>
-          <li>本文と幅220px・縦横比1.91:1の画像を並べる</li>
+          <li>画像の幅の上限は220pxとする</li>
         </ul>
       </li>
       <li>

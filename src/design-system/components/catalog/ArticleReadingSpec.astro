@@ -104,7 +104,12 @@ const codeSample = `export function getReadingWidth(viewport: number) {
         <strong>記事ヘッダー</strong>
         <ul>
           <li>本文と目次より上に置く</li>
-          <li>Wideでは、タイトルとメタ情報をシェルの1〜12列へ置く</li>
+          <li>Wideでは、タイトルとメタ情報をシェルの1〜16列へ置く
+            <ul>
+              <li>タイトルは、罫線の右端まで使う</li>
+              <li>説明は、本文と同じ幅に収める</li>
+            </ul>
+          </li>
           <li>マスコットは置かない
             <ul>
               <li>本文と注意を奪い合わないようにするため</li>
@@ -147,14 +152,9 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       <div class="lane-map">
         <div class="lane lane-header">
           <div class="lane-header-content">
-            <span>ARTICLE HEADER · シェルの1〜12列</span>
+            <span>ARTICLE HEADER · シェルの1〜16列</span>
             <strong>記事ヘッダー</strong>
             <p>タイトルとメタ情報を本文・目次の上に置く。</p>
-          </div>
-          <div class="lane-character-area">
-            <span>13〜16列</span>
-            <strong>記事ヘッダー右側の余白</strong>
-            <p>本文横の目次と位置を揃える。</p>
           </div>
         </div>
         <div class="lane lane-reading">

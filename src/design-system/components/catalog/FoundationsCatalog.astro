@@ -236,10 +236,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         <ul>
           <li>役割ごとに、黄金比φを基準に定義する</li>
           <li>下の標本は、固定段のトークンを示す</li>
-          <li>ページタイトルと記事タイトルには、それぞれ専用の可変サイズを使う
+          <li>ページタイトルと、記事のタイトル・h2・h3には、それぞれ専用の可変サイズを使う
             <ul>
               <li>ページタイトル: <code>--text-page-title</code></li>
               <li>記事タイトル: <code>--text-article-title</code></li>
+              <li>記事のh2: <code>--text-article-section</code></li>
+              <li>記事のh3: <code>--text-article-subsection</code></li>
             </ul>
           </li>
         </ul>
@@ -632,7 +634,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
             </ul>
           </li>
           <li>最大幅は、左右の内側余白を含めて1280pxとする</li>
-          <li>確認用カタログだけは、独自のシェルを使う</li>
+          <li>確認用カタログも、最大幅と左右の内側余白に同じ値を使う</li>
         </ul>
       </li>
       <li>
@@ -679,7 +681,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
       </li>
     </ul>
     <div class="demo grid-composition">
-      <div class="grid-region grid-region-header"><strong>記事ヘッダー</strong><span>タイトルとメタ情報 1〜12列。マスコットは置かない</span></div>
+      <div class="grid-region grid-region-header"><strong>記事ヘッダー</strong><span>タイトルとメタ情報 1〜16列。マスコットは置かない</span></div>
       <div class="grid-region grid-region-main"><strong>本文 / 記事一覧</strong><span>Wide: 本文1〜12列 / ホームの記事一覧1〜11列</span></div>
       <div class="grid-region grid-region-aside"><strong>目次 / メモ</strong><span>Wide: 13〜16列</span></div>
     </div>
@@ -791,7 +793,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
         <strong>現在のページ</strong>
         <ul>
           <li>link色とsemiboldで示す</li>
-          <li>Headerでは、さらに文字の下に青い点を付ける</li>
+          <li>Headerのナビゲーションでは、さらに青い点を付ける</li>
           <li>見出しのアクセントラインは、現在地の表示へ転用しない</li>
         </ul>
       </li>

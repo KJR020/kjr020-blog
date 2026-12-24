@@ -689,21 +689,14 @@ pre {
   background: var(--secondary);
 }
 
-/* Cardは独立した移動先にだけ使うため、標本もカード全体をリンクにする */
-.specimen-card-link {
-  display: block;
+.specimen-card {
   inline-size: min(100%, 34rem);
-  border-radius: var(--radius);
-  color: inherit;
-  text-decoration: none;
 }
 
-.specimen-card-link [data-slot="card"] {
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-.specimen-card-link:hover [data-slot="card"] {
-  border-color: var(--link);
+.specimen-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
 }
 
 .page-demo {

@@ -5,7 +5,6 @@
 .object-card > span,
 .lane > span,
 .lane-header-content > span,
-.lane-character-area > span,
 .type-candidate header > span {
   margin: 0;
   color: var(--link);
@@ -156,20 +155,13 @@
 .lane-header {
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: minmax(0, 3fr) minmax(8rem, 1fr);
   min-block-size: 0;
 }
 
-.lane-header-content,
-.lane-character-area {
+.lane-header-content {
   display: grid;
   align-content: start;
   gap: var(--phi-neg2);
-}
-
-.lane-character-area {
-  padding-inline-start: var(--phi-0);
-  border-inline-start: 1px solid var(--border);
 }
 
 .lane-reading {
@@ -279,16 +271,6 @@
   }
 }
 
-@media (max-width: 63.999rem) {
-  .lane-header {
-    grid-template-columns: 1fr;
-  }
-
-  .lane-character-area {
-    display: none;
-  }
-}
-
 /* 38rem未満では、3列にした要約の説明(目次は記事ヘッダー直後の折りたたみ領域)が2行に収まらない。 */
 @container book (width < 38rem) {
   .responsive-rule {
@@ -320,9 +302,5 @@
 
   .lane {
     min-block-size: auto;
-  }
-
-  .lane-header {
-    grid-template-columns: 1fr;
   }
 }
