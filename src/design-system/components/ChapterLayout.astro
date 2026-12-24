@@ -1,0 +1,67 @@
+---
+import PageHero from "@/components/PageHero.astro";
+import { TableOfContents } from "@/components/toc";
+import { type DesignSystemPageId, designSystemPages, getPageHeadings } from "../navigation";
+import ChapterNavigation from "./ChapterNavigation.astro";
+import ChapterPager from "./ChapterPager.astro";
+import DesignSystemLayout from "./DesignSystemLayout.astro";
+
+/** 章のページの骨格。記事ページと同じく、本文を1〜12列、目次を13〜16列に置く */
+interface Props {
+  chapter: Exclude<DesignSystemPageId, "overview">;
+  /** 見出しの下に置く説明 */
+  lead: string;
+  /** 検索結果や共有で使う要約 */
+  description: string;
+}
+
+const { chapter, lead, description } = Astro.props;
+const label = designSystemPages.find((page) => page.id === chapter)?.label ?? "";
+const headings = getPageHeadings(chapter);
+---
+
+<DesignSystemLayout title={`${label} - KJR020's Blog Design System`} description={description}>
+  <PageHero eyebrow="Design System" title={label} description={lead} display={false} />
+  <ChapterNavigation current={chapter} />
+
+  <div class="shell">
+    <div class="chapter-mobile-toc lg:hidden">
+      <TableOfContents headings={headings} variant="mobile" client:load />
+    </div>
+
+    <div class="grid-16">
+      <div class="book">
+        <slot />
+        <ChapterPager current={chapter} />
+      </div>
+      <aside class="chapter-toc hidden lg:block">
+        <TableOfContents headings={headings} variant="desktop" client:load />
+      </aside>
+    </div>
+  </div>
+</DesignSystemLayout>
+
+<style>
+  .chapter-mobile-toc {
+    margin-block-end: var(--phi-2);
+  }
+
+  /*
+   * 目次の有無で、viewportの幅と本文領域の幅は比例しない。
+   * 標本は本文領域の幅いっぱいに置くため、標本の配置は本文領域の幅で切り替える。
+   */
+  .book {
+    container: book / inline-size;
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .book {
+      grid-column: 1 / span 12;
+    }
+
+    .chapter-toc {
+      grid-column: 13 / span 4;
+    }
+  }
+</style>

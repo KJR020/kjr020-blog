@@ -1,4 +1,5 @@
 ---
+import BrandLockup from "@/components/BrandLockup.astro";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggleAnimated } from "@/components/theme/ThemeToggleAnimated";
 
@@ -18,68 +19,59 @@ const isActive = (href: string) => {
 ---
 
 <header class="site-header">
-  <div class="shell site-header__inner">
-    <a href="/" class="site-brand">
-      <img
-        src="/images/kuri_photo.png"
-        alt=""
-        width="500"
-        height="500"
-        class="brand-mark site-brand__mark"
-      />
-      <span class="site-brand__name">KJR020's Blog</span>
-    </a>
-    <div class="site-header__actions">
-      <nav class="site-nav" aria-label="サイト">
-        {navItems.map((item) =>
-          item.action === "search" ? (
-            <button type="button" data-command-palette-trigger class="site-search">
-              <svg class="icon"
+  <!-- 1列目にブランドリンク、5列目に移動先、13列目に検索、16列目にテーマの切り替えを置く -->
+  <div class="shell grid-16 site-header__inner">
+    <a href="/" class="site-brand"><BrandLockup /></a>
+    <nav class="site-nav" aria-label="サイト">
+      {navItems.map((item) =>
+        item.action !== "search" && (
+          <a
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+            aria-current={!item.external && isActive(item.href) ? "page" : undefined}
+            class="site-nav__link"
+          >
+            {item.label}
+            {item.external && (
+              <svg class="icon icon--sm"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
+                width="12"
+                height="12"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
               </svg>
-              Search
-              <kbd class="site-search__kbd">⌘K</kbd>
-            </button>
-          ) : (
-            <a
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noopener noreferrer" : undefined}
-              aria-current={!item.external && isActive(item.href) ? "page" : undefined}
-              class="site-nav__link"
-            >
-              {item.label}
-              {item.external && (
-                <svg class="icon icon--sm"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M7 17 17 7" />
-                  <path d="M8 7h9v9" />
-                </svg>
-              )}
-            </a>
-          ),
-        )}
-      </nav>
+            )}
+          </a>
+        ),
+      )}
+    </nav>
+    <button type="button" data-command-palette-trigger class="site-search">
+      <svg class="icon"
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      Search
+      <kbd class="site-search__kbd">⌘K</kbd>
+    </button>
+    <div class="site-controls">
       <MobileMenu navItems={navItems} currentPath={currentPath} client:load />
       <ThemeToggleAnimated client:load />
     </div>
@@ -143,11 +135,9 @@ const isActive = (href: string) => {
   }
 
   .site-header__inner {
-    display: flex;
     block-size: var(--header-height);
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--phi-0);
+    align-content: center;
+    align-items: baseline;
     /*
      * .site-headerに付けると、面のぼかしがヘッダーの中だけを対象にし、本文がぼけなくなる
      * （名前を付けた要素はbackdrop rootになる）
@@ -155,42 +145,60 @@ const isActive = (href: string) => {
     view-transition-name: site-header;
   }
 
+  /* Wideの列は.grid-16が決める。それより狭い画面では、ブランドリンクを左端、ほかを右端へ寄せる */
+  @media (max-width: 63.999rem) {
+    .site-header__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-columns: max-content;
+      grid-auto-flow: column;
+      column-gap: var(--phi-neg2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-brand {
+      grid-column: 1 / span 4;
+    }
+
+    .site-nav {
+      grid-column: 5 / span 8;
+      /* 枠ではなく、最初の項目の文字を列の左端へ揃える */
+      margin-inline-start: -0.75rem;
+    }
+
+    .site-search {
+      grid-column: 13 / span 3;
+    }
+
+    .site-controls {
+      grid-column: 16;
+    }
+  }
+
   .site-brand {
-    display: inline-flex;
-    align-items: center;
+    align-self: center;
+    justify-self: start;
     /* 丸い写真は、枠を内容の左端に揃えると触れるのが一点だけになり、題名より内側に見えるため、外へ出す */
     margin-inline-start: -2px;
-    gap: 0.618rem;
     color: var(--foreground);
     font-size: 1rem;
-    font-weight: var(--font-weight-display);
-    letter-spacing: -0.02em;
     text-decoration: none;
   }
 
-  /* 著者の写真をブランドの印にする。ブログ名が名前を担うため、写真は装飾として扱う */
-  .site-brand__mark {
-    block-size: 2rem;
-    inline-size: 2rem;
-    flex: none;
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 0 0 1px var(--border);
-    transition: transform var(--duration-base) var(--ease-out);
-  }
-
-  .site-brand:hover .site-brand__mark {
-    transform: rotate(-6deg) scale(1.06);
-  }
-
-  .site-header__actions {
+  .site-controls {
     display: grid;
     /*
-     * テーマ切り替えのHTMLは、Navigationより後に届く。届く前に描かれてもNavigationが動かないよう、
+     * テーマ切り替えのHTMLは、移動先とメニューより後に届く。届く前に描かれてもほかの項目が動かないよう、
      * 右端にボタンの幅(2.5rem)を空けておく
      */
     grid-template-columns: auto 2.5rem;
+    block-size: 2.25rem;
+    /* ボタン(2.5rem)は枠より高い。はみ出しを上下に等しく分け、写真や検索と同じ高さに置く */
+    align-content: center;
     align-items: center;
+    align-self: center;
+    justify-self: end;
     gap: var(--phi-neg2);
     /*
      * 右端は押せる範囲やSVGの枠ではなく、アイコンの絵で揃える。
@@ -201,13 +209,23 @@ const isActive = (href: string) => {
 
   .site-nav {
     display: none;
-    align-items: center;
+    justify-self: start;
     gap: var(--phi-neg3);
   }
 
   @media (min-width: 48rem) {
     .site-nav {
       display: flex;
+    }
+
+    /* メニューのボタンを出さないため、テーマ切り替えの幅だけを空ける */
+    .site-controls {
+      grid-template-columns: 2.5rem;
+    }
+
+    /* 移動先が横に並ぶ幅では、ブログ名の文字の下端を移動先に揃える */
+    .site-brand {
+      align-self: baseline;
     }
   }
 
@@ -249,15 +267,16 @@ const isActive = (href: string) => {
   }
 
   .site-search {
-    display: inline-flex;
+    display: none;
     block-size: 2.25rem;
     align-items: center;
+    /* 先頭がアイコンのため、baselineではアイコンの下端で揃ってしまう。高さと文字の大きさが移動先と同じなので、中央に置けば文字の下端も揃う */
+    align-self: center;
     /*
      * 虫眼鏡の絵は枠より約2px内側にある。輪郭線の1pxも含めて、
      * 見える余白を「左12px・間8px・右16px」にする
      */
     gap: 0.375rem;
-    margin-inline: 0.382rem;
     padding-inline: 0.5625rem 0.9375rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -269,6 +288,12 @@ const isActive = (href: string) => {
     transition:
       color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (min-width: 48rem) {
+    .site-search {
+      display: flex;
+    }
   }
 
   .site-search:hover {
@@ -287,6 +312,13 @@ const isActive = (href: string) => {
     background: color-mix(in oklch, var(--foreground) 6%, transparent);
     color: var(--muted-foreground);
     font-size: 0.6875rem;
+  }
+
+  /* 検索欄が列の幅まで伸びるため、⌘Kを右端へ寄せる */
+  @media (min-width: 64rem) {
+    .site-search__kbd {
+      margin-inline-start: auto;
+    }
   }
 
   @media (min-width: 60rem) {

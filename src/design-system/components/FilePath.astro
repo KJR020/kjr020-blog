@@ -1,0 +1,11 @@
+---
+/** リポジトリ内のパス。狭い幅では、ファイル名の途中ではなく「/」の後で折り返す */
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const [first, ...rest] = path.split(/(?<=\/)(?=.)/);
+---
+
+<code>{first}{rest.map((segment) => <><wbr />{segment}</>)}</code>

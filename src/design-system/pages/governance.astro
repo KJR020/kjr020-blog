@@ -1,24 +1,34 @@
 ---
+import ChapterLayout from "../components/ChapterLayout.astro";
 import GuidelinesCatalog from "../components/catalog/GuidelinesCatalog.astro";
-import DesignSystemLayout from "../components/DesignSystemLayout.astro";
 ---
 
-<DesignSystemLayout
-  activePage="governance"
-  title="ガバナンス - KJR020's Blog Design System"
+<ChapterLayout
+  chapter="governance"
+  lead="ガバナンスは、AIエージェントを含む実装者とプロダクトオーナーが、同じ仕様を基準にデザインを変更するためのルールです。デザイン仕様書、実装、確認用カタログを同じ仕様にそろえるために定めます。"
   description="AIエージェントを含む実装者とプロダクトオーナーが、KJR020's Blogのデザイン仕様と実装を一致させて保つためのルール"
 >
-  <header class="book-intro" id="overview">
-    <h1 class="book-title">ガバナンス</h1>
-    <p class="book-lead">ガバナンスは、AIエージェントを含む実装者とプロダクトオーナーが、同じ仕様を基準にデザインを変更するためのルールです。デザイン仕様書、実装、確認用カタログを同じ仕様にそろえるために定めます。</p>
-    <p class="book-lead">ガバナンスは、次の4つで構成します。</p>
-    <ul class="book-lead-list">
-      <li><strong>役割と承認</strong>: 誰が何を決め、どの変更に承認が必要か</li>
-      <li><strong>Source of Truth</strong>: 管理対象ごとの正本</li>
-      <li><strong>適合ルール</strong>: 変更を作るときに守るルール</li>
-      <li><strong>更新方法</strong>: 仕様を変更するときの手順</li>
+  <div class="spec-intro">
+    <p class="src">ガバナンスは、次の4つで構成します。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>役割と承認</strong>
+        <ul><li>誰が何を決め、どの変更に承認が必要か</li></ul>
+      </li>
+      <li>
+        <strong>Source of Truth</strong>
+        <ul><li>管理対象ごとの正本</li></ul>
+      </li>
+      <li>
+        <strong>適合ルール</strong>
+        <ul><li>変更を作るときに守るルール</li></ul>
+      </li>
+      <li>
+        <strong>更新方法</strong>
+        <ul><li>仕様を変更するときの手順</li></ul>
+      </li>
     </ul>
-  </header>
+  </div>
 
   <GuidelinesCatalog sections={["governance"]} />
-</DesignSystemLayout>
+</ChapterLayout>

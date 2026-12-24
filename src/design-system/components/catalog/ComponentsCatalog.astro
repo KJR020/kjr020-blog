@@ -1,10 +1,10 @@
 ---
 import { getCollection } from "astro:content";
+import BrandLockup from "@/components/BrandLockup.astro";
 import Kuri from "@/components/Kuri.astro";
 import PageHero from "@/components/PageHero.astro";
 import PostListItem from "@/components/PostListItem.astro";
 import { ScrapboxCardList } from "@/components/scrapbox";
-import { CommandPalette } from "@/components/search/CommandPalette";
 import TagList from "@/components/TagList.astro";
 import { ThemeToggleAnimated } from "@/components/theme/ThemeToggleAnimated";
 import { TableOfContents } from "@/components/toc";
@@ -61,11 +61,11 @@ const scrapboxPages = [
 ---
 
 <section class="spec" id="primitives">
-  <h2>4. 基本部品</h2>
+  <h2>基本部品</h2>
   <p class="src">基本部品は、ページ間で見た目と操作をそろえるために、複数の場所で使う最小単位のUIです。同じ用途では、同じ部品を使います。</p>
 
   <div class="spec-item" id="button">
-    <h3>4-1. Button</h3>
+    <h3>Button</h3>
     <p class="src">Buttonは、操作を開始する部品です。</p>
     <ul class="src rule-list">
       <li>
@@ -101,7 +101,7 @@ const scrapboxPages = [
   </div>
 
   <div class="spec-item" id="badge">
-    <h3>4-2. Badge / Tag</h3>
+    <h3>Badge / Tag</h3>
     <ul class="src rule-list">
       <li>
         <strong>Badge</strong>
@@ -134,7 +134,7 @@ const scrapboxPages = [
           <h4>Tag interaction</h4>
           <p>記事の分類リンクは、TagListの実装をそのまま使用する。</p>
         </div>
-        <div class="tag-interaction-preview">
+        <div>
           <TagList tags={["Astro", "Design System"]} />
         </div>
         <div class="table-scroll">
@@ -154,7 +154,7 @@ const scrapboxPages = [
   </div>
 
   <div class="spec-item" id="card">
-    <h3>4-3. Card</h3>
+    <h3>Card</h3>
     <p class="src">Cardは、関連する情報と操作を1つの単位にまとめる部品です。</p>
     <ul class="src rule-list">
       <li>
@@ -174,7 +174,7 @@ const scrapboxPages = [
         </ul>
       </li>
     </ul>
-    <div class="demo card-demo">
+    <div class="demo">
       <Card className="specimen-card">
         <CardHeader>
           <CardTitle>デザインシステム</CardTitle>
@@ -189,7 +189,7 @@ const scrapboxPages = [
   </div>
 
   <div class="spec-item" id="input">
-    <h3>4-4. Input / TextLink / Kbd</h3>
+    <h3>Input / TextLink / Kbd</h3>
     <ul class="src rule-list">
       <li>
         <strong>Input</strong>
@@ -211,7 +211,7 @@ const scrapboxPages = [
         </ul>
       </li>
     </ul>
-    <div class="demo input-grid input-grid-complete">
+    <div class="demo input-grid">
       <label><span>記事を検索</span><Input placeholder="キーワードを入力" /></label>
       <label><span>無効な入力</span><Input defaultValue="Astro" aria-invalid="true" readOnly /></label>
       <div class="inline-primitives">
@@ -224,12 +224,12 @@ const scrapboxPages = [
 </section>
 
 <section class="spec" id="navigation">
-  <h2>5. ナビゲーション・検索部品</h2>
+  <h2>ナビゲーション・検索部品</h2>
   <p class="src">ナビゲーション・検索部品は、読者がサイト内の現在地、移動先、検索手段を把握できるようにするための部品です。</p>
   <p class="src">ポインター、タッチ、キーボードのどれでも、同じ移動先と操作へ到達できるようにします。</p>
 
   <div class="spec-item" id="global-navigation">
-    <h3>5-1. Header / Global Navigation</h3>
+    <h3>Header / Global Navigation</h3>
     <ul class="src rule-list">
       <li>
         <strong>外観</strong>
@@ -239,10 +239,18 @@ const scrapboxPages = [
         </ul>
       </li>
       <li>
+        <strong>配置</strong>
+        <ul>
+          <li>Wideではページと同じ16列に乗せ、ブランドリンクを1〜4列、移動先を5〜12列、検索を13〜15列、テーマの切り替えを16列に置く</li>
+          <li>文字の下端を1本の線に揃える</li>
+        </ul>
+      </li>
+      <li>
         <strong>ブランドリンク</strong>
         <ul>
-          <li>著者の写真とブログ名を組み合わせる</li>
-          <li>写真は32×32pxの円に細い輪郭を付ける</li>
+          <li>著者の写真、ブログ名の順に置く</li>
+          <li>写真は28×28pxの円にし、細い輪郭を付ける</li>
+          <li>写真の中心を、大文字の高さの中央に合わせる</li>
           <li>写真は、罫線の左端より2px外へ出す
             <ul>
               <li>丸い形は左端の一点しか線に触れず、枠を揃えると題名より内側に見えるため</li>
@@ -271,21 +279,12 @@ const scrapboxPages = [
         </ul>
       </li>
     </ul>
-    <div class="demo site-header-demo">
-      <a class="site-brand-demo" href="#global-navigation"><img src="/images/kuri_photo.png" alt="" width="500" height="500" />KJR020's Blog</a>
-      <nav class="nav-demo" aria-label="ヘッダー例">
-        <a class="is-active" href="#global-navigation" aria-current="page">Home</a>
-        <a href="#global-navigation">Posts</a>
-        <a href="#global-navigation">Design System</a>
-        <button type="button">Search <kbd>⌘K</kbd></button>
-        <a href="#global-navigation">Cosense</a>
-      </nav>
-    </div>
-    <SourceRow files={["src/components/Header.astro"]} />
+    <div class="demo brand-specimen"><span class="brand-specimen__cap-height" aria-hidden="true"></span><BrandLockup /></div>
+    <SourceRow files={["src/components/Header.astro", "src/components/BrandLockup.astro"]} />
   </div>
 
   <div class="spec-item" id="command-palette">
-    <h3>5-2. Command Palette</h3>
+    <h3>Command Palette</h3>
     <ul class="src rule-list">
       <li>
         <strong>開き方</strong>
@@ -303,19 +302,22 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo command-demo">
-      <div class="command-search"><span aria-hidden="true">⌕</span><span>記事を検索</span><kbd>Esc</kbd></div>
+      <div class="command-search">
+        <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <span>記事を検索</span>
+        <kbd>Esc</kbd>
+      </div>
       <div class="command-results" role="listbox" aria-label="検索候補の例">
         <div class="command-option is-selected" role="option" aria-selected="true">Astroブログに全文検索を導入した<small>Pagefindを使った検索UIの実装</small></div>
         <div class="command-option" role="option" aria-selected="false">Astroブログにコールアウト機能を追加した<small>記事表現を拡張する</small></div>
       </div>
       <p class="demo-instruction">このページでも、<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>でCommand Paletteを開けます。</p>
-      <CommandPalette client:load />
     </div>
     <SourceRow files={["src/components/search/CommandPalette.tsx"]} />
   </div>
 
   <div class="spec-item" id="theme-mobile">
-    <h3>5-3. Theme Toggle / Mobile Menu</h3>
+    <h3>Theme Toggle / Mobile Menu</h3>
     <ul class="src rule-list">
       <li>
         <strong>Theme Toggle</strong>
@@ -333,7 +335,7 @@ const scrapboxPages = [
     </ul>
     <div class="demo navigation-actions-demo">
       <div><span>Theme Toggle</span><ThemeToggleAnimated client:load /></div>
-      <div><span>Mobile Menu</span><button type="button" aria-label="メニューを開く" aria-expanded="false">☰</button></div>
+      <div><span>Mobile Menu</span><button type="button" class="menu-specimen" aria-label="メニューを開く" aria-expanded="false"></button></div>
       <dl>
         <div><dt>Theme state</dt><dd>選んだテーマをlocalStorageとhtml要素のclassへ反映する</dd></div>
         <div><dt>Menu dismissal</dt><dd>Escape / 外側クリック / リンク選択</dd></div>
@@ -344,20 +346,20 @@ const scrapboxPages = [
 </section>
 
 <section class="spec" id="blog-components">
-  <h2>6. ブログ固有部品</h2>
+  <h2>ブログ固有部品</h2>
   <p class="src">ブログ固有部品は、記事を探し、読み、関連情報へ移動するための部品であり、KJR020's Blog固有の情報構造を持ちます。</p>
   <p class="src">実データと状態を含めて再利用し、ページごとに別の見た目や挙動を作りません。</p>
 
   <div class="spec-item" id="page-hero">
-    <h3>6-1. PageHero</h3>
+    <h3>PageHero</h3>
     <p class="src">PageHeroは、欧文の大見出しと日本語の説明で、ページの目的を一覧本文より先に伝えます。</p>
-    <p class="src">mascotを指定した場合は、下端の罫線上にくりを立たせます。</p>
+    <p class="src">mascotを指定した場合は、下端の罫線上にくりを立たせます。coverを指定した場合は、見出しをホームのブログ名と同じ大きさで組みます。</p>
     <div class="demo page-demo"><PageHero title="Posts" description="ブログ記事一覧です。" mascot /></div>
     <SourceRow files={["src/components/PageHero.astro"]} />
   </div>
 
   <div class="spec-item" id="post-card">
-    <h3>6-2. PostListItem</h3>
+    <h3>PostListItem</h3>
     <p class="src">PostListItemは、罫線で区切った索引の1行です。</p>
     <ul class="src rule-list">
       <li>
@@ -379,12 +381,12 @@ const scrapboxPages = [
         </ul>
       </li>
     </ul>
-    <div class="demo post-card-wrap"><PostListItem post={specimenPost} /></div>
+    <div class="demo"><PostListItem post={specimenPost} /></div>
     <SourceRow files={["src/components/PostListItem.astro", "src/components/TagList.astro"]} />
   </div>
 
   <div class="spec-item" id="kuri">
-    <h3>6-5. Kuri</h3>
+    <h3>Kuri</h3>
     <p class="src">Kuriは栗のマスコットであり、ページの主役にせず、罫線の端に立たせます。</p>
     <ul class="src rule-list">
       <li>
@@ -424,7 +426,7 @@ const scrapboxPages = [
   </div>
 
   <div class="spec-item" id="table-of-contents">
-    <h3>6-3. Table of Contents</h3>
+    <h3>Table of Contents</h3>
     <ul class="src rule-list">
       <li>
         <strong>Wide</strong>
@@ -454,14 +456,14 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo toc-specimen">
-      <TableOfContents headings={tocHeadings} variant="responsive" client:load />
+      <div><TableOfContents headings={tocHeadings} variant="responsive" client:load /></div>
       <div class="toc-specimen-summary"><strong>Wide</strong><span>画面内に追従・内部スクロール・常時表示</span><strong>CompactとMedium</strong><span>記事ヘッダー直後・折りたたみ・aria-expanded</span></div>
     </div>
     <SourceRow files={["src/components/toc/TableOfContents.tsx", "src/components/toc/MobileTOC.tsx"]} />
   </div>
 
   <div class="spec-item" id="scrapbox-card-list">
-    <h3>6-4. Scrapbox Card List</h3>
+    <h3>Scrapbox Card List</h3>
     <p class="src">Scrapbox Card Listは、Cosenseのメモを、更新日・タイトル・説明を罫線で区切った索引の行として並べます。</p>
     <ul class="src rule-list">
       <li>

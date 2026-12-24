@@ -1,52 +1,141 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 import kuriSource from "@/components/Kuri.astro?raw";
-import globalsCss from "@/styles/globals.css?raw";
+import { readToken } from "../../tokens";
 import SourceRow from "../SourceRow.astro";
+import ColorMap from "../specimens/ColorMap.astro";
+import GridMap from "../specimens/GridMap.astro";
+import PageSheet from "../specimens/PageSheet.astro";
+import SpacingScale from "../specimens/SpacingScale.astro";
+import TypeSpecimen from "../specimens/TypeSpecimen.astro";
 
-const colorTokens = [
-  { name: "--background", label: "Background / Card", role: "ページと面" },
-  { name: "--foreground", label: "Foreground", role: "本文と主要情報" },
-  { name: "--primary", label: "Primary", role: "主要操作" },
-  { name: "--link", label: "Link", role: "遷移可能な情報" },
-  { name: "--secondary", label: "Secondary / Muted", role: "補助操作と弱い面" },
-  { name: "--muted-foreground", label: "Muted foreground", role: "補助情報" },
-  { name: "--border", label: "Border / Input", role: "領域の境界" },
-  { name: "--destructive", label: "Destructive", role: "破壊的な操作とエラー" },
-  { name: "--scrollbar-thumb", label: "Scrollbar thumb", role: "スクロールバーのつまみ" },
+/** 面の大きさは役割の強さを表す。12等分した幅と行の数で決める */
+const colorFields = [
+  {
+    token: "--background",
+    label: "Background",
+    role: "ページの面",
+    text: "--foreground",
+    columns: 6,
+    rows: 3,
+    inset: { token: "--card", label: "Card", role: "部品の面" },
+  },
+  {
+    token: "--foreground",
+    label: "Foreground / Primary",
+    role: "本文と主要操作",
+    text: "--background",
+    columns: 3,
+    rows: 3,
+  },
+  {
+    token: "--link",
+    label: "Link",
+    role: "遷移可能な情報",
+    text: "--background",
+    columns: 3,
+  },
+  {
+    token: "--destructive",
+    label: "Destructive",
+    role: "破壊的な操作とエラー",
+    text: "--background",
+    columns: 3,
+  },
+  {
+    token: "--secondary",
+    label: "Secondary / Muted",
+    role: "補助操作と弱い面",
+    text: "--foreground",
+    columns: 3,
+  },
+  {
+    token: "--border",
+    label: "Border",
+    role: "領域と項目の境界",
+    text: "--foreground",
+    columns: 3,
+  },
+  {
+    token: "--input",
+    label: "Input",
+    role: "入力欄の輪郭",
+    text: "--foreground",
+    columns: 3,
+  },
+  {
+    token: "--scrollbar-thumb",
+    label: "Scrollbar thumb",
+    role: "スクロールバーのつまみ",
+    text: "--foreground",
+    columns: 3,
+  },
+  {
+    token: "--muted-foreground",
+    label: "Muted foreground",
+    role: "補助情報",
+    text: "--background",
+    columns: 3,
+  },
 ] as const;
 
-const calloutTokens = [
-  ["--callout-note", "Note", "追加の背景情報や参照"],
-  ["--callout-tip", "Tip", "実装を進めるためのヒント"],
-  ["--callout-warning", "Warning", "注意が必要な条件"],
-  ["--callout-danger", "Danger", "破壊的・危険な操作"],
+const calloutFields = [
+  { token: "--callout-note", label: "Note", role: "追加の背景情報や参照" },
+  { token: "--callout-tip", label: "Tip", role: "実装を進めるためのヒント" },
+  { token: "--callout-warning", label: "Warning", role: "注意が必要な条件" },
+  { token: "--callout-danger", label: "Danger", role: "破壊的・危険な操作" },
+].map((field) => ({ ...field, text: "--background" as const, columns: 3 }));
+
+const typeSteps = [
+  {
+    name: "Display",
+    size: "--font-size-display",
+    weight: "--font-weight-display",
+    usage: "404など単一状態の強調",
+  },
+  {
+    name: "Title 1",
+    size: "--font-size-title1",
+    weight: "--font-weight-section",
+    usage:
+      "固定サイズの見出し。ページタイトルは--text-page-title、記事タイトルは--text-article-titleを使う",
+  },
+  {
+    name: "Title 2",
+    size: "--font-size-title2",
+    weight: "--font-weight-section",
+    usage: "セクション見出し",
+  },
+  {
+    name: "Title 3",
+    size: "--font-size-title3",
+    weight: "--font-weight-subsection",
+    usage: "小見出し",
+  },
+  { name: "Body", size: "--font-size-body", weight: "--font-weight-body", usage: "本文" },
+  {
+    name: "Small",
+    size: "--font-size-small",
+    weight: "--font-weight-body",
+    usage: "補助テキスト・メタ情報",
+  },
+  {
+    name: "Caption",
+    size: "--font-size-caption",
+    weight: "--font-weight-body",
+    usage: "短い補足",
+  },
 ] as const;
 
-const typeScale = [
-  ["Display", "--font-size-display", "--font-weight-display", "404など単一状態の強調"],
-  [
-    "Title 1",
-    "--font-size-title1",
-    "--font-weight-section",
-    "固定サイズの見出し。ページタイトルは--text-page-title、記事タイトルは--text-article-titleを使う",
-  ],
-  ["Title 2", "--font-size-title2", "--font-weight-section", "セクション見出し"],
-  ["Title 3", "--font-size-title3", "--font-weight-subsection", "小見出し"],
-  ["Body", "--font-size-body", "--font-weight-body", "本文"],
-  ["Small", "--font-size-small", "--font-weight-body", "補助テキスト・メタ情報"],
-  ["Caption", "--font-size-caption", "--font-weight-body", "短い補足"],
-] as const;
-
-const spacingTokens = [
-  ["φ⁻³", "--phi-neg3"],
-  ["φ⁻²", "--phi-neg2"],
-  ["φ⁻¹", "--phi-neg1"],
-  ["φ⁰", "--phi-0"],
-  ["φ¹", "--phi-1"],
-  ["φ²", "--phi-2"],
-  ["φ³", "--phi-3"],
-  ["φ⁴", "--phi-4"],
+const spacingSteps = [
+  { exponent: "φ⁻³", token: "--phi-neg3" },
+  { exponent: "φ⁻²", token: "--phi-neg2" },
+  { exponent: "φ⁻¹", token: "--phi-neg1" },
+  { exponent: "φ⁰", token: "--phi-0" },
+  { exponent: "φ¹", token: "--phi-1" },
+  { exponent: "φ²", token: "--phi-2" },
+  { exponent: "φ³", token: "--phi-3" },
+  { exponent: "φ⁴", token: "--phi-4" },
 ] as const;
 
 /** UIの動き。用途の短い順に並べる */
@@ -117,26 +206,23 @@ const characterDurations = [
   ["--duration-kuri-breathe", "呼吸の1周期"],
 ] as const;
 
-/**
- * モーションの値は、トークンを定義しているCSSからビルド時に読む。値を標本側へ複製しない。
- * ブラウザで読んで書き込むと、書き込んだときにカードの高さが変わる
- */
-const motionTokenSources = { ui: globalsCss, kuri: kuriSource };
-type MotionTokenOwner = keyof typeof motionTokenSources;
-
-const readMotionToken = (owner: MotionTokenOwner, name: string): string => {
-  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(motionTokenSources[owner])?.[1];
+/** くりの動きの値は、UIのトークンと分けて、Kuri.astroのCSSに書かれている */
+const readKuriToken = (name: string): string => {
+  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(kuriSource)?.[1];
   if (value === undefined) throw new Error(`${name}の定義が見つかりません`);
   return value;
 };
 
+const motionTokenReaders = { ui: readToken, kuri: readKuriToken };
+type MotionTokenOwner = keyof typeof motionTokenReaders;
+
 const readMilliseconds = (owner: MotionTokenOwner, name: string): number => {
-  const value = readMotionToken(owner, name);
+  const value = motionTokenReaders[owner](name);
   return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
 };
 
 const curveValue = (owner: MotionTokenOwner, easing: string, duration: string): string =>
-  `${readMotionToken(owner, easing)} / ${readMilliseconds(owner, duration)}ms`;
+  `${motionTokenReaders[owner](easing)} / ${readMilliseconds(owner, duration)}ms`;
 
 const durationValue = (owner: MotionTokenOwner, name: string): string => {
   const value = readMilliseconds(owner, name);
@@ -155,12 +241,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
 
 {shows("tokens") && (
 <section class="spec" id="tokens">
-  <h2>1. トークン</h2>
+  <h2>トークン</h2>
   <p class="src">トークンは、ブログ全体の見た目と意味を1か所の変更で更新できるようにするために置きます。</p>
   <p class="src">値には数値ではなく用途を表す名前を付け、ページと部品はその名前で値を参照します。</p>
 
   <div class="spec-item" id="color">
-    <h3>1-1. 色の役割</h3>
+    <h3>色の役割</h3>
     <p class="src">色は、情報の役割、操作できるかどうか、状態を伝えるために使います。</p>
     <ul class="src rule-list">
       <li>
@@ -202,21 +288,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo swatches">
-      {colorTokens.map((token) => (
-        <div class="swatch" data-token={token.name}>
-          <div class="swatch-color" style={`--swatch: var(${token.name})`}></div>
-          <strong>{token.label}</strong>
-          <code data-token-value={token.name}>var({token.name})</code>
-          <span>{token.role}</span>
-        </div>
-      ))}
-    </div>
+    <div class="demo"><ColorMap fields={colorFields} /></div>
     <SourceRow files={["src/styles/globals.css"]} />
   </div>
 
   <div class="spec-item" id="callout-colors">
-    <h3>1-2. 記事のCallout色</h3>
+    <h3>記事のCallout色</h3>
     <p class="src">Callout色は、本文から補足の種類を識別するためだけに使います。</p>
     <ul class="src rule-list">
       <li>
@@ -237,21 +314,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo swatches">
-      {calloutTokens.map(([token, label, role]) => (
-        <div class="swatch" data-token={token}>
-          <div class="swatch-color" style={`--swatch: var(${token})`}></div>
-          <strong>{label}</strong>
-          <code data-token-value={token}>var({token})</code>
-          <span>{role}</span>
-        </div>
-      ))}
-    </div>
+    <div class="demo"><ColorMap fields={calloutFields} /></div>
     <SourceRow files={["src/styles/globals.css"]} />
   </div>
 
   <div class="spec-item" id="typography">
-    <h3>1-3. 文字階層</h3>
+    <h3>文字階層</h3>
     <p class="src">文字は、書体、サイズ、太さ、行高の組み合わせで情報の階層を伝えます。</p>
     <ul class="src rule-list">
       <li>
@@ -303,23 +371,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo type-list">
-      {typeScale.map(([label, token, weight, usage]) => (
-        <div class="type-row">
-          <div style={`font-size: var(${token}); font-weight: var(${weight})`}>あいうえお Aa 012</div>
-          <dl>
-            <div><dt>{label}</dt><dd><code>{token}</code></dd></div>
-            <div><dt>太さ</dt><dd><code>{weight}</code></dd></div>
-            <div><dt>用途</dt><dd>{usage}</dd></div>
-          </dl>
-        </div>
-      ))}
-    </div>
+    <div class="demo"><TypeSpecimen steps={typeSteps} /></div>
     <SourceRow files={["src/styles/globals.css", "src/layouts/BaseHead.astro"]} />
   </div>
 
   <div class="spec-item" id="spacing">
-    <h3>1-4. 黄金比スペーシング</h3>
+    <h3>黄金比スペーシング</h3>
     <p class="src">余白は、要素どうしの関係と情報の区切りを伝えるために使います。</p>
     <ul class="src rule-list">
       <li>
@@ -345,21 +402,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo spacing-list">
-      {spacingTokens.map(([label, token]) => (
-        <div class="spacing-row">
-          <code>{label}</code>
-          <span class="spacing-bar" style={`--space: var(${token})`}></span>
-          <code>{token}</code>
-          <span data-token-value={token}></span>
-        </div>
-      ))}
-    </div>
+    <div class="demo"><SpacingScale steps={spacingSteps} /></div>
     <SourceRow files={["src/styles/globals.css"]} />
   </div>
 
   <div class="spec-item" id="radius">
-    <h3>1-5. 角丸・影</h3>
+    <h3>角丸・影</h3>
     <p class="src">角丸と影は、面のまとまりと重なりを示すためだけに使います。</p>
     <ul class="src rule-list">
       <li>
@@ -405,7 +453,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="motion">
-    <h3>1-6. モーション</h3>
+    <h3>モーション</h3>
     <p class="src">動きは、状態の変化を伝えるためと、くりの人格を表すために使います。</p>
     <p class="src">UIの動きは短く規則的にし、表現的な動きはヒーローとくりに限ります。読書を邪魔しないためです。</p>
     <ul class="src rule-list">
@@ -437,7 +485,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
     <div class="demo curve-grid">
       {uiCurves.map(([easing, duration, label, usage]) => (
         <figure class="curve-card" data-easing={easing} data-duration={duration}>
-          <svg class="curve-plot" viewBox="-12 -32 124 164" aria-hidden="true">
+          <svg class="curve-plot" viewBox="0 0 100 100" aria-hidden="true">
             <rect class="curve-frame" x="0" y="0" width="100" height="100" />
             <line class="curve-guide" x1="0" y1="100" x2="100" y2="0" />
             <line class="curve-handle" data-handle="1" />
@@ -475,7 +523,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
     <div class="demo curve-grid">
       {characterCurves.map(([easing, duration, label, usage]) => (
         <figure class="curve-card" data-easing={easing} data-duration={duration} data-token-owner="kuri">
-          <svg class="curve-plot" viewBox="-12 -32 124 164" aria-hidden="true">
+          <svg class="curve-plot" viewBox="0 0 100 100" aria-hidden="true">
             <rect class="curve-frame" x="0" y="0" width="100" height="100" />
             <line class="curve-guide" x1="0" y1="100" x2="100" y2="0" />
             <line class="curve-handle" data-handle="1" />
@@ -508,7 +556,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
 
     <h5 class="motion-heading">アクション</h5>
     <div class="demo kuri-stage">
-      <div class="kuri-stage__ground"><Kuri size="7rem" /></div>
+      <div><Kuri size="7rem" /></div>
       <div class="kuri-stage__controls">
         <button type="button" data-kuri-event="kuri:enter">登場</button>
         <button type="button" data-kuri-event="kuri:jump">ジャンプ</button>
@@ -524,7 +572,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
 
 {shows("layout") && (
 <section class="spec" id="layout">
-  <h2>2. レイアウト原則</h2>
+  <h2>レイアウト原則</h2>
   <p class="src">
     レイアウトは、読者が主要な情報を見つけ、読み進められるように、ページの骨格をそろえるために定めます。
   </p>
@@ -533,12 +581,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </p>
 
   <div class="spec-item" id="page-shell">
-    <h3>2-1. ページシェル</h3>
+    <h3>ページシェル</h3>
     <ul class="src rule-list">
       <li>
         <strong>構成</strong>
         <ul>
-          <li>Sticky Header → Main → Footerで構成する</li>
+          <li>Header → Main → Footerで構成する</li>
         </ul>
       </li>
       <li>
@@ -554,15 +602,15 @@ const shows = (section: FoundationSection) => sections.includes(section);
       </li>
     </ul>
     <div class="demo layout-stack">
-      <div class="layout-bar"><strong>Sticky Header</strong><span>border-bottom · backdrop blur</span></div>
+      <div class="layout-bar"><strong>Header</strong><span>画面の上端に追従し、背後をぼかす</span></div>
       <div class="layout-bar layout-main"><strong>Main</strong><span>ページの主な内容を置く</span></div>
-      <div class="layout-bar"><strong>Footer</strong><span>border-top · privacy / social links</span></div>
+      <div class="layout-bar"><strong>Footer</strong><span>上端の罫線の下に、移動先とプライバシーポリシーを置く</span></div>
     </div>
     <SourceRow files={["src/layouts/BaseLayout.astro"]} />
   </div>
 
   <div class="spec-item" id="grid">
-    <h3>2-2. 16列グリッド</h3>
+    <h3>16列グリッド</h3>
     <ul class="src rule-list">
       <li>
         <strong>列</strong>
@@ -591,24 +639,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo">
-      <div class="shell-anatomy" aria-label="シェルと内部配置の見本">
-        <span class="shell-margin">16〜40px</span>
-        <div class="shell-inner">
-          <div class="shell-container">主領域 1〜12列(内容幅1200px・列間24pxのとき894px)</div>
-          <div class="shell-part">
-            <strong>補助領域 13〜16列</strong>
-            <span>内容幅1200px・列間24pxのとき282px。補助情報がなければ余白として残す</span>
-          </div>
-        </div>
-        <span class="shell-margin">16〜40px</span>
-      </div>
-    </div>
-    <SourceRow label="Specification" files={["docs/design/grid-system.md"]} />
+    <div class="demo"><GridMap /></div>
+    <SourceRow label="仕様" files={["docs/design/grid-system.md"]} />
   </div>
 
   <div class="spec-item" id="grid-breakpoints">
-    <h3>2-3. Breakpoints</h3>
+    <h3>Breakpoints</h3>
     <ul class="src rule-list">
       <li>
         <strong>段階</strong>
@@ -643,7 +679,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
           </li>
           <li>置き場所で幅が変わる部品は、コンテナクエリで部品の幅を判定する
             <ul>
-              <li>Sidebarの有無などで、viewportの幅と部品の幅が比例しないため</li>
+              <li>目次の有無などで、viewportの幅と部品の幅が比例しないため</li>
             </ul>
           </li>
         </ul>
@@ -662,7 +698,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="grid-types">
-    <h3>2-4. 共通のページシェル</h3>
+    <h3>共通のページシェル</h3>
     <ul class="src rule-list">
       <li>
         <strong>最大幅</strong>
@@ -673,7 +709,6 @@ const shows = (section: FoundationSection) => sections.includes(section);
             </ul>
           </li>
           <li>最大幅は、左右の内側余白を含めて1280pxとする</li>
-          <li>確認用カタログも、最大幅と左右の内側余白に同じ値を使う</li>
         </ul>
       </li>
       <li>
@@ -691,14 +726,13 @@ const shows = (section: FoundationSection) => sections.includes(section);
           <tr><td>全ページ</td><td>左右の内側余白。画面幅に合わせて16〜40pxに補間する</td><td><code>--shell-pad</code></td></tr>
           <tr><td>Privacy Policy</td><td>シェル幅を保ち、本文の行長を抑える</td><td>主領域の列数とmax-inline-size</td></tr>
           <tr><td>検索</td><td>シェルとは独立した重なり領域</td><td>Command Paletteの実装</td></tr>
-          <tr><td>確認用カタログ</td><td>シェル幅を保ち、Sidebarと本文を並べる。56rem未満ではSidebarを本文の上に折りたたむ</td><td><code>.book-shell</code></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <div class="spec-item" id="grid-composition">
-    <h3>2-5. 配置パターン</h3>
+    <h3>配置パターン</h3>
     <ul class="src rule-list">
       <li>
         <strong>Wide</strong>
@@ -719,15 +753,14 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo grid-composition">
-      <div class="grid-region grid-region-header"><strong>記事ヘッダー</strong><span>タイトルとメタ情報 1〜16列。マスコットは置かない</span></div>
-      <div class="grid-region grid-region-main"><strong>本文 / 記事一覧</strong><span>Wide: 本文1〜12列 / ホームの記事一覧1〜11列</span></div>
-      <div class="grid-region grid-region-aside"><strong>目次 / メモ</strong><span>Wide: 13〜16列</span></div>
+    <div class="demo sheet-pair">
+      <figure><PageSheet page="article" /><figcaption><strong>Wide</strong>本文1〜12列、目次13〜16列</figcaption></figure>
+      <figure><PageSheet page="articleStacked" /><figcaption><strong>Medium以下</strong>目次は記事ヘッダーの直後に折りたたむ</figcaption></figure>
     </div>
   </div>
 
   <div class="spec-item" id="width-tokens">
-    <h3>2-6. 幅トークン</h3>
+    <h3>幅トークン</h3>
     <ul class="src rule-list">
       <li>
         <strong>指定方法</strong>
@@ -748,14 +781,14 @@ const shows = (section: FoundationSection) => sections.includes(section);
       </li>
     </ul>
     <div class="demo layout-stack width-stack">
-      <div class="layout-bar width-wide"><strong>--shell-max</strong><span>全ページで共有する最大幅</span></div>
+      <div class="layout-bar"><strong>--shell-max</strong><span>全ページで共有する最大幅</span></div>
       <div class="layout-bar width-narrow"><strong>本文の行長</strong><span>シェル内で読みやすい幅に制限する</span></div>
       <div class="layout-bar width-overlay"><strong>Command Palette</strong><span>シェルと独立した幅を指定する</span></div>
     </div>
   </div>
 
   <div class="spec-item" id="spacing-hierarchy">
-    <h3>2-7. 余白の階層</h3>
+    <h3>余白の階層</h3>
     <p class="src">情報の関係が強いほど狭く、セクションやページの境界ほど広い余白を使います。</p>
     <div class="demo table-scroll">
       <table class="map">
@@ -771,13 +804,13 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="emphasis-hierarchy">
-    <h3>2-8. 見出しと強調の階層</h3>
+    <h3>見出しと強調の階層</h3>
     <p class="src">ページタイトル → セクション見出し → カードタイトル → メタ情報の順に、サイズ・太さ・色を弱めます。</p>
-    <div class="demo emphasis-demo">
+    <div class="demo">
       <div class="emphasis-level emphasis-page"><strong>Page title</strong><span>ページタイトルは--text-page-title、記事タイトルは--text-article-title</span></div>
       <div class="emphasis-level emphasis-section"><strong>Section heading</strong><span>罫線と余白で節の区切りを示す</span></div>
-      <div class="emphasis-level"><strong>Item title</strong><span>項目名を強調する。操作対象であることを下線や色で示す</span></div>
-      <div class="emphasis-level"><strong>Metadata</strong><span>small / muted foreground</span></div>
+      <div class="emphasis-level emphasis-item"><strong>Item title</strong><span>項目名を強調する。操作対象であることを下線や色で示す</span></div>
+      <div class="emphasis-level emphasis-meta"><strong>Metadata</strong><span>small / muted foreground</span></div>
     </div>
   </div>
 </section>
@@ -785,12 +818,12 @@ const shows = (section: FoundationSection) => sections.includes(section);
 
 {shows("states") && (
 <section class="spec" id="states">
-  <h2>3. 状態の体系</h2>
+  <h2>状態の体系</h2>
     <p class="src">状態は、読者がいま何が起きていて、何を操作できるかを判断できるようにするために区別します。</p>
     <p class="src">操作中、取得中、現在地、選択を区別し、同じ状態には部品が変わっても同じ表現を使い、表示、文言、ARIAで伝えます。</p>
 
   <div class="spec-item" id="interaction-states">
-    <h3>3-1. 操作状態</h3>
+    <h3>操作状態</h3>
     <p class="src">操作状態は、色の反転だけに頼らず、背景・文字色・ring・opacityの組み合わせで表します。</p>
     <div class="demo state-grid">
       <div class="interactive-state">Default<span>surface + border</span></div>
@@ -802,7 +835,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="async-states">
-    <h3>3-2. 非同期データの4状態</h3>
+    <h3>非同期データの4状態</h3>
     <ul class="src rule-list">
       <li>
         <strong>状態の区別</strong>
@@ -817,7 +850,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
         </ul>
       </li>
     </ul>
-    <div class="demo state-grid async-grid">
+    <div class="demo state-grid">
       <div class="async-state"><span class="spinner" aria-hidden="true"></span><strong>読み込んでいます…</strong></div>
       <div class="async-state"><span aria-hidden="true">✓</span><strong>コンテンツを表示</strong></div>
       <div class="async-state"><span aria-hidden="true">◇</span><strong>ページがありません</strong></div>
@@ -826,13 +859,17 @@ const shows = (section: FoundationSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="selection-states">
-    <h3>3-3. 現在地と選択</h3>
+    <h3>現在地と選択</h3>
     <ul class="src rule-list">
       <li>
         <strong>現在のページ</strong>
         <ul>
-          <li>link色とsemiboldで示す</li>
-          <li>Headerのナビゲーションでは、さらに青い点を付ける</li>
+          <li>link色と点の両方で示す</li>
+          <li>文字の太さは変えない
+            <ul>
+              <li>太くすると文字の幅が変わり、ページを移ったときに隣の項目が動くため</li>
+            </ul>
+          </li>
           <li>見出しのアクセントラインは、現在地の表示へ転用しない</li>
         </ul>
       </li>
@@ -916,6 +953,8 @@ const shows = (section: FoundationSection) => sections.includes(section);
   durations.forEach((row, index) => {
     const value = values[index];
     row.style.setProperty("--duration-ratio", String(Math.min(1, value / longest)));
+    // 図の幅に収まらない長さは、右端を薄くして続きがあることを示す
+    row.toggleAttribute("data-overflows", value > longest);
   });
 
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-kuri-event]")) {

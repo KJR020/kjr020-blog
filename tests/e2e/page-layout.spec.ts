@@ -31,7 +31,9 @@ for (const width of [375, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/design-system/components");
     const header = await getContentEdges(page.locator("header .shell").first());
-    const catalog = await getContentEdges(page.locator(".book-shell"));
+    const catalog = await getContentEdges(
+      page.locator("main .shell", { has: page.locator(".book") }),
+    );
 
     expect(catalog.left).toBeCloseTo(header.left, 0);
     expect(catalog.right).toBeCloseTo(header.right, 0);
