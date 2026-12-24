@@ -87,6 +87,8 @@ test.describe("題名の大きさ", () => {
     for (const width of [320, 375, 414]) {
       test(`幅${width}pxの画面で、タグ名「${tag}」は1行に収まる`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
+        // 題名は下から送り出されるため、動きを止めて最後の位置で測る
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(`/__test/tags/${tag}`);
 
         expect((await measureTitle(page.locator("h1"))).lineCount).toBe(1);
