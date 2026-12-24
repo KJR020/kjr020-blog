@@ -38,7 +38,7 @@
 - 決定: Header。日本語ページに`EN`、英語ページに`日本語`と表示する
   - どのページでも同じ場所にあり、ホームから入った読者も見つけられるため
   - 48rem未満ではメニューの中に置く。320pxの幅でHeaderに直接置くと、ブログ名が2行に折り返す
-  - `EN`なら48remの幅でも今の項目と1行に並ぶ(残り17px)。`English`は収まらない
+  - `EN`なら、60rem未満でリンクの左右の余白を詰めれば、48remの幅でも今の項目と1行に並ぶ。`English`は詰めても収まらない
 - 採用しなかった案: 訳のある記事では公開日の横、それ以外のページではFooter
   - Headerの幅を使わず、スマートフォンでも記事の先頭に見える。ホームでは一番下まで進まないと見つからない
 
@@ -273,7 +273,7 @@ CloudflareはURLに近い階層から順に`404.html`を探す。一方、Astro�
 
 - 段階1: [コメント機能](../../../docs/architecture/comment-architecture.md)、[アーキテクチャ概要](../../../docs/architecture/overview.md)
 - 段階2: [デザイン仕様](../../../docs/design/design-system.md)の本文幅とOGP、[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)への英語の書き方の追加、原稿の書き方をまとめた[英語版](../../../docs/architecture/english-version.md)、`/en/`に置く判断の[ADR 0008](../../../docs/architecture/adr/0008-publish-english-version-under-en.md)
-- 段階3: [デザイン仕様](../../../docs/design/design-system.md)のHeader
+- 段階3: [デザイン仕様](../../../docs/design/design-system.md)のHeader、[UIライティングガイドライン](../../../docs/design/ui-writing-guidelines.md)の部品ごとの文法、[英語版](../../../docs/architecture/english-version.md)の言語の切り替え
 
 ## 採用しなかった案
 
@@ -304,7 +304,7 @@ CloudflareはURLに近い階層から順に`404.html`を探す。一方、Astro�
 | 検索 | ブラウザで「harness」を検索した | `/`では日本語の記事だけ、`/en/`では英語の記事だけが出た |
 | 脚注 | 英語と日本語の記事の出力を比べた | 英語の記事は見出しと目次が`Footnotes`になり、日本語の8本は「脚注」のままだった |
 | 画像と`slug` | 日本語のファイル名を持つ原文に英語の原稿を足した | 相対パスの画像が表示され、URLは`slug`の値になった |
-| Header | `EN`を足して幅ごとに測った | 768px以上で折り返さず、768pxでの残りは17pxだった |
+| Header | `EN`を足して幅ごとに測った | 768px以上で折り返さなかった。スクロールバーが幅を取る環境は段階3で確かめた。768pxでブログ名が2行になったため、リンクの余白を詰めた |
 | 英文の行の長さ | 同じ段落を1280pxの幅で測った | 43icで平均94文字、34icで平均72文字だった |
 | 辞書 | 英語の訳を1つ消して型検査した | 型検査が失敗した |
 
@@ -312,7 +312,7 @@ CloudflareはURLに近い階層から順に`404.html`を探す。一方、Astro�
 
 - 本番のCloudflareで英語の404ページが返るか
 - Giscusが実際にスレッドを取り違えるか。公開されているソースコードから、起こりうると判断した
-- 英語ページの見た目(VRT)と、スクリーンリーダーでの読み上げ
+- 英語ページのスクリーンリーダーでの読み上げ
 
 ## 関連ファイル
 
