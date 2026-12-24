@@ -18,6 +18,7 @@ import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
+import { remarkSkipNestedLinkCards } from "./src/integrations/remarkSkipNestedLinkCards.ts";
 
 /** @type {Record<string, string>} */
 const calloutIcons = {
@@ -46,6 +47,7 @@ export function createRemarkPlugins({ linkCardFetchMode }) {
   ];
 
   if (linkCardFetchMode === "live") {
+    remarkPlugins.push(remarkSkipNestedLinkCards);
     remarkPlugins.push([remarkLinkCard, { cache: false, shortenUrl: true }]);
   }
 
