@@ -34,7 +34,7 @@ async function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
   }
 }
 
-it("CSS、JavaScript、検索の索引、英数字を含む書体だけに、期限を付ける", async () => {
+it("CSS、JavaScript、縮小した画像、検索の索引、英数字を含む書体だけに、期限を付ける", async () => {
   const paths = await buildAndReadCachedPaths([
     latinFont,
     fontFace("kanji.woff2", "U+4E03,U+4F38,U+50B7"),
@@ -43,6 +43,7 @@ it("CSS、JavaScript、検索の索引、英数字を含む書体だけに、期
   expect(paths).toEqual([
     "/_astro/*.css",
     "/_astro/*.js",
+    "/_astro/*.webp",
     "/pagefind/*.pf_meta",
     "/pagefind/*.pf_index",
     "/pagefind/*.pf_fragment",

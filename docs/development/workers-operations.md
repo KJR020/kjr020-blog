@@ -79,7 +79,7 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
 
 ## キャッシュ
 
-静的ファイルはStatic Assetsが配信する。ブラウザのキャッシュ期間は、CSS、JavaScript、検索の索引、一部のWebフォントにだけ定める。どれもファイル名に内容のハッシュが入る。指定は、ビルドの最後に[assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts)が`_headers`へ書き出す。ほかのファイルは、Static Assetsの既定どおり毎回更新を確認させる。
+静的ファイルはStatic Assetsが配信する。ブラウザのキャッシュ期間は、CSS、JavaScript、ビルド時に縮小した画像、検索の索引、一部のWebフォントにだけ定める。どれもファイル名に内容のハッシュが入る。指定は、ビルドの最後に[assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts)が`_headers`へ書き出す。ほかのファイルは、Static Assetsの既定どおり毎回更新を確認させる。
 
 - 1時間は、更新を確認せずにキャッシュを使わせる
   - 毎回確認させると、ページを移るたびにWebフォントの表示が遅れ、代わりの書体から切り替わるときに文字の位置が動くため
