@@ -246,7 +246,7 @@
      * scrollbar-gutterで空けた場所は、検索やテーマ切替で画面を覆う背景が届かず、右端に帯が残るため使わない
      */
     overflow-y: scroll;
-    /* 溝を塗らないため、スクロールしないページの右端に空の枠が見えない */
+    /* 溝を塗らず、スクロールしないページの右端に空の溝を見せない */
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 
