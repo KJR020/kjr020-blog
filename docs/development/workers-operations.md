@@ -75,7 +75,18 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
 
 ## キャッシュ
 
-静的ファイルはStatic Assetsが配信する。Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは、データセンター単位で600秒保存する。ブラウザ向けのキャッシュ期間は300秒とする。ホスト名が異なる場合は、別のキャッシュを使う。エラーレスポンスは保存しない。詳細は[Cosense API Proxy](../architecture/cosense-api-proxy.md)を参照する。
+静的ファイルはStatic Assetsが配信する。ブラウザのキャッシュ期間は、CSS、JavaScript、一部のWebフォントにだけ定める。どれもファイル名に内容のハッシュが入る。指定は、ビルドの最後に[assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts)が`_headers`へ書き出す。ほかのファイルは、Static Assetsの既定どおり毎回更新を確認させる。
+
+- 1時間は、更新を確認せずにキャッシュを使わせる
+  - 毎回確認させると、ページを移るたびにWebフォントの表示が遅れ、代わりの書体から切り替わるときに文字の位置が動くため
+- その後の24時間は、キャッシュを使いながら更新を確認させる
+- キャッシュ期間を1年にしない
+  - `_headers`の指定は404の応答にも付き、デプロイの切り替わりで起きた404がブラウザに残り続けるため
+- Webフォントは、英数字、空白、記事の題名などに出る記号を含むファイルだけを対象にする
+  - 漢字は代わりの書体と字幅が同じで、切り替わっても文字の位置が動かないため
+  - 対象を増やすと、ブラウザが前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れるため
+
+Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは、データセンター単位で600秒保存する。ブラウザ向けのキャッシュ期間は300秒とする。ホスト名が異なる場合は、別のキャッシュを使う。エラーレスポンスは保存しない。詳細は[Cosense API Proxy](../architecture/cosense-api-proxy.md)を参照する。
 
 `CF-Cache-Status`だけではCosense API Proxy内の`caches.default.match`のHIT/MISSを断定しない。実装は診断用ヘッダーを公開していない。応答時間だけでもHIT/MISSを判定できない。
 
@@ -84,5 +95,6 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
 ## 関連ファイル
 
 - [Wrangler設定](../../wrangler.toml) - デプロイ先とStatic Assetsの配信設定
+- [assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts) - 静的ファイルのキャッシュ期間
 - [Deploy workflow](../../.github/workflows/deploy.yml) - デプロイと疎通確認
 - [Cosense API Proxy](../architecture/cosense-api-proxy.md) - APIの入力、応答、キャッシュ仕様

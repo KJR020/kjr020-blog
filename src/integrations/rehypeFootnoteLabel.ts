@@ -1,12 +1,6 @@
 import { manuscriptLocaleOf } from "../i18n/locale.ts";
 import { messages } from "../i18n/messages.ts";
-
-type HastNode = {
-  type: string;
-  value?: string;
-  properties?: Record<string, unknown>;
-  children?: HastNode[];
-};
+import type { HastNode } from "./hast.ts";
 
 /** remark-rehypeが脚注の見出しに付けるid */
 const FOOTNOTE_LABEL_ID = "footnote-label";

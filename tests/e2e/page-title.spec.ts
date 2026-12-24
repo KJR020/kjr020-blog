@@ -102,10 +102,10 @@ test.describe("題名の大きさ", () => {
     }
   }
 
-  test("3行に収まらない記事の題名は、24pxまで縮む", async ({ page }) => {
+  test("3行に収まらない記事の題名は、下限の21.8pxまで縮む", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/posts/__test/article");
 
-    expect((await measureTitle(page.locator("h1"))).fontSize).toBeCloseTo(24, 0);
+    expect((await measureTitle(page.locator("h1"))).fontSize).toBeCloseTo(21.8, 1);
   });
 });

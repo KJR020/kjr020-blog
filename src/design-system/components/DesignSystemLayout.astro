@@ -21,6 +21,8 @@ const { activePage, description, mainClass, title } = Astro.props;
   <head>
     <BaseHead title={title} description={description} />
     <meta name="robots" content="noindex,nofollow" />
+    {/* Headerを読み終えるまで、最初の描画を待たせる。理由はBaseLayout.astroに書いた */}
+    <link rel="expect" href="#main-content" blocking="render" />
   </head>
   <body data-layout="specimen-book" class="bg-background text-foreground antialiased">
     <a class="skip-link" href="#main-content">本文へ移動</a>

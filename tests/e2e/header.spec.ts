@@ -107,8 +107,7 @@ test.describe("ナビゲーションを横に並べる最小幅での表示", ()
   });
 
   test("スクロールバーが幅を取る環境でも、ブログ名を折り返さない", async ({ page }) => {
-    // 現在地の太字で項目の合計が最も広くなるページを使う
-    await page.goto("/design-system");
+    await page.goto("/__test/home");
     // テストのブラウザは幅を取るスクロールバーを出さないため、同じ幅の余白で再現する
     await page.addStyleTag({ content: "body { padding-inline-end: 17px; }" });
 

@@ -11,11 +11,14 @@ import remarkLinkCard from "remark-link-card";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { messages } from "./src/i18n/messages.ts";
+import { assetCacheHeaders } from "./src/integrations/assetCacheHeaders.ts";
 import { englishNotFoundPage, isEnglishNotFoundPage } from "./src/integrations/englishNotFoundPage.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
 import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
+import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
 import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
+import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
@@ -92,6 +95,7 @@ export default defineConfig({
     // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
     readAloudAudio({ enabled: linkCardFetchMode === "live" }),
     englishNotFoundPage(),
+    assetCacheHeaders(),
   ],
   vite: {
     plugins: [tailwindcss()],
@@ -99,7 +103,13 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: createRemarkPlugins({ linkCardFetchMode }),
-      rehypePlugins: [rehypeArticleFigures, rehypeFootnoteLabel, [rehypeMermaid, { strategy: "inline", darkScheme: "class" }]],
+      rehypePlugins: [
+        [rehypeImageSizes, { publicDir: new URL("./public/", import.meta.url) }],
+        rehypeArticleFigures,
+        rehypeArticleCode,
+        rehypeFootnoteLabel,
+        [rehypeMermaid, { strategy: "inline", darkScheme: "class" }],
+      ],
       remarkRehype: {
         footnoteLabel: messages.ja.article.footnotes,
         footnoteLabelTagName: "h2",
