@@ -110,10 +110,11 @@
    * 記事の題名・h2・h3の下限だけは、狭い画面で3つの大きさを見分けられる値にする。
    */
   --text-page-title: clamp(2.618rem, 1.6rem + 4vw, 4.236rem); /* φ² → φ³ */
-  --text-article-title: clamp(1.875rem, 1.552rem + 1.378vw, 2.618rem); /* 30px → φ² */
-  --text-article-title-min: calc(var(--text-article-section) * 1.09); /* 24px → 28.2px。h2との差を保つ */
-  --text-article-section: clamp(1.375rem, 1.144rem + 0.988vw, 1.618rem); /* 22px → φ */
-  --text-article-subsection: clamp(1.125rem, 0.985rem + 0.598vw, 1.272rem); /* 18px → √φ */
+  /* 25px → φ²。2本の直線は768pxで交わる。それより狭い画面だけ、h2・h3と同じ幅で下限まで小さくする */
+  --text-article-title: clamp(1.5625rem, min(0.941rem + 2.65vw, 1.552rem + 1.378vw), 2.618rem);
+  --text-article-title-min: calc(var(--text-article-section) * 1.09); /* 21.8px → 28.2px。h2との差を保つ */
+  --text-article-section: clamp(1.25rem, 0.898rem + 1.5vw, 1.618rem); /* 20px → φ */
+  --text-article-subsection: clamp(1.094rem, 0.924rem + 0.726vw, 1.272rem); /* 17.5px → √φ */
   --text-feature-title: clamp(1.272rem, 1rem + 1.1vw, 2.058rem); /* √φ → φ√φ */
   --text-wordmark: clamp(3.33rem, 0.8rem + 8.6vw, 8.5rem); /* φ²√φ → φ⁴√φ⁻¹ */
 
