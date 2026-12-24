@@ -228,11 +228,9 @@
   align-items: start;
 }
 
+/* 見出しを横に並べると、本文が記事と同じ行長に届かないため、縦に積む */
 .type-candidate {
-  display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
   min-inline-size: 0;
-  column-gap: var(--phi-1);
   padding: var(--phi-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -252,7 +250,6 @@
 
 .type-candidate small {
   display: block;
-  grid-column: 2;
   padding-block-start: var(--phi-neg1);
   border-block-start: 1px solid var(--border);
   color: var(--muted-foreground);
@@ -272,18 +269,6 @@
 
   .object-children::before {
     display: none;
-  }
-}
-
-/* 29rem未満では、本文見本の列が見出しの列(12rem)より狭くなる。 */
-@container book (width < 29rem) {
-  .type-specimen,
-  .type-candidate {
-    grid-template-columns: 1fr;
-  }
-
-  .type-candidate small {
-    grid-column: auto;
   }
 }
 
