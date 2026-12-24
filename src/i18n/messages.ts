@@ -155,7 +155,7 @@ interface LanguageName {
  * 言語を切り替えるリンクに出す、移動先の言語の名前。
  *
  * 移動先の言語の読者が読めるように、ページの言語ではなく移動先の言語で書く。
- * 英語を略すのは、Headerの項目を横に並べる最小幅で、`English`が1行に収まらないため。
+ * 英語を略すのは、Headerの項目を横に並べる最小幅で、`English`では幅の余裕がほとんど残らないため。
  */
 export const languageNames: Record<Locale, LanguageName> = {
   ja: { label: "日本語" },

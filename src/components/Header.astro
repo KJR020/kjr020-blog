@@ -234,8 +234,11 @@ const isActive = (href: string) => {
     block-size: 2.25rem;
     align-items: center;
     gap: 0.25rem;
-    /* 横並びにする最小幅では、スクロールバーが幅を取ると全項目が1行に収まらないため、余白を詰める */
-    padding-inline: var(--phi-neg1);
+    /*
+     * 横並びにする最小幅で、スクロールバーが幅を取っても全項目が1行に収まるように詰める。
+     * Linuxでは文字の幅がmacOSより広いため、その分の余裕を残す。
+     */
+    padding-inline: var(--phi-neg2);
     border-radius: 999px;
     color: var(--muted-foreground);
     font-size: 0.875rem;
