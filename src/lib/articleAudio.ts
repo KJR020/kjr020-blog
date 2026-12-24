@@ -12,37 +12,56 @@ export function enhanceArticleAudio(article: ParentNode): void {
   for (const audio of article.querySelectorAll<HTMLAudioElement>(".article-audio audio")) {
     if (audio.dataset.articleAudioEnhanced === "true") continue;
     audio.dataset.articleAudioEnhanced = "true";
-
-    const pause = () => audio.pause();
-    audio.addEventListener("play", () => takeOverPlayback(pause));
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        void load(audio);
-      },
-      { rootMargin: LOADING_DISTANCE },
-    );
-    observer.observe(audio);
+    enhance(audio);
   }
 }
 
-async function load(audio: HTMLAudioElement): Promise<void> {
-  try {
-    const url = await loadAudioUrl(audio.src);
-    // 読み込みを待つ間に再生していたら、途切れたり、止めた位置が消えたりしないよう、差し替えない
-    const isInUse = !audio.paused || audio.currentTime > 0;
-    if (isInUse && !audio.error) {
-      URL.revokeObjectURL(url);
-      // 元のファイルを直接再生できないことが、この後でわかる場合もある
-      audio.addEventListener("error", () => load(audio), { once: true });
-      return;
+function enhance(audio: HTMLAudioElement): void {
+  /** 再生を押してから、止めるか、別の音声へ移るまでの間、trueになる */
+  let isPlayRequested = false;
+
+  const interrupt = () => {
+    isPlayRequested = false;
+    audio.pause();
+  };
+  audio.addEventListener("play", () => {
+    isPlayRequested = true;
+    takeOverPlayback(interrupt);
+  });
+  audio.addEventListener("pause", () => {
+    // 再生に失敗したときも、ブラウザが一時停止に変えることがある
+    if (!audio.error) isPlayRequested = false;
+  });
+
+  const load = async () => {
+    try {
+      const url = await loadAudioUrl(audio.src);
+      const replace = () => {
+        audio.src = url;
+        // srcより先に変えると、ブラウザが差し替える前の音声を読み込み始める
+        audio.preload = "metadata";
+        // 差し替えると一時停止に戻るので、再生を押していたら鳴らす
+        if (isPlayRequested) audio.play().catch(() => {});
+      };
+
+      // もう鳴り始めていたら、途切れたり、止めた位置が消えたりしないよう、失敗しない限り差し替えない
+      if (audio.currentTime > 0 && !audio.error) {
+        audio.addEventListener("error", replace, { once: true });
+      } else {
+        replace();
+      }
+    } catch {
+      // 元のURLのまま残し、読者が再生したときにブラウザに読み込ませる
     }
-    audio.src = url;
-    // srcより先に変えると、ブラウザが差し替える前の音声を読み込み始める
-    audio.preload = "metadata";
-  } catch {
-    // 元のURLのまま残し、読者が再生したときにブラウザに読み込ませる
-  }
+  };
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void load();
+    },
+    { rootMargin: LOADING_DISTANCE },
+  );
+  observer.observe(audio);
 }
