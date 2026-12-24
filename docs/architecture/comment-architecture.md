@@ -27,8 +27,9 @@ flowchart LR
 
 ## 記事との対応、言語、テーマ
 
-- 記事URLの`pathname`を使ってDiscussionを対応づける
-- `strict="1"`を指定し、`pathname`のハッシュ値が一致するDiscussionだけを表示する
+- 記事URLの`pathname`から先頭の`/`を除いた文字列を照合語として、Discussionを対応づける
+  - `/posts/llm/harness-engineering/`の照合語は`posts/llm/harness-engineering/`になる
+- `strict="1"`を指定し、照合語のハッシュ値が一致するDiscussionだけを表示する
   - `strict="0"`では、タイトルのあいまい検索で最初に見つかったDiscussionを使う。パスの一部が同じ別の記事のDiscussionを表示するおそれがあるため
   - ハッシュ値は、GiscusがDiscussionを作るときに本文へ書き込む
 - コメント欄の見出しとGiscusの画面を、ページの言語に合わせる
@@ -41,7 +42,7 @@ Giscusへ渡す設定値は[コメントコンポーネント](../../src/compone
 
 - コメントの投稿にはGitHubアカウントが必要
 - コメントの閲覧・投稿はGiscusとGitHub Discussionsの稼働状況に依存する
-- 記事のパスを変更する場合、既存のDiscussionの本文に、変更後の`pathname`のハッシュ値を書き足す必要がある
+- 記事のパスを変更する場合、既存のDiscussionの本文に、変更後の照合語のハッシュ値を書き足す必要がある
   - ハッシュ値が一致しないと、既存のDiscussionを表示しないため
   - 末尾のスラッシュの有無でもハッシュ値は変わる
 - 不適切なコメントは運営者がGitHub Discussions上で管理する
