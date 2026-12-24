@@ -193,6 +193,29 @@ describe("ReadAloud", () => {
       expect(screen.getByRole("button", { name: "再生" })).toBeEnabled();
     });
 
+    it("読み込めない段落から前の段落へ戻った直後なら、戻った段落から再開できる", async () => {
+      loadSpeech.mockImplementation(async (text) => {
+        if (text === "段落2。") throw new Error("offline");
+        return `blob:${text}`;
+      });
+      render(<ReadAloud />);
+      await startReading();
+      await act(async () => press("次の段落"));
+      press("次の段落");
+      await screen.findByText("読み上げできません");
+      const playing = holdNextPlay();
+      await act(async () => press("前の段落"));
+
+      await act(async () => {
+        takeOverPlayback(() => {});
+        playing.reject(new DOMException("", "AbortError"));
+      });
+
+      press("再生");
+      await screen.findByRole("button", { name: "一時停止" });
+      expect(activeText()).toBe("段落1。");
+    });
+
     it("読み上げできない状態なら、そのことを示し続ける", async () => {
       loadSpeech.mockRejectedValue(new Error("offline"));
       render(<ReadAloud />);

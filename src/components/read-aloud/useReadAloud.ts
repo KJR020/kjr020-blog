@@ -71,7 +71,9 @@ export function useReadAloud(articleSelector: string) {
       session.audio.pause();
       session.playingIndex = null;
       setPosition(index);
-      if (!session.ready.has(index)) setStatus("loading");
+      const isReady = session.ready.has(index);
+      // 読み込み済みなら、操作部をそのまま使えるようにする。前の段落の失敗は引き継がない
+      setStatus((current) => (isReady && current !== "error" ? current : "loading"));
       markActive(session.blocks, index);
 
       try {
