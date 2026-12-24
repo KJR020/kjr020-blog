@@ -1,5 +1,7 @@
 ---
 import Kuri from "@/components/Kuri.astro";
+import kuriSource from "@/components/Kuri.astro?raw";
+import globalsCss from "@/styles/globals.css?raw";
 import SourceRow from "../SourceRow.astro";
 
 const colorTokens = [
@@ -113,6 +115,32 @@ const characterDurations = [
   ["--duration-kuri-zzz-float", "zzzが浮かんで消える1周期"],
   ["--duration-kuri-breathe", "呼吸の1周期"],
 ] as const;
+
+/**
+ * モーションの値は、トークンを定義しているCSSからビルド時に読む。値を標本側へ複製しない。
+ * ブラウザで読んで書き込むと、書き込んだときにカードの高さが変わる
+ */
+const motionTokenSources = { ui: globalsCss, kuri: kuriSource };
+type MotionTokenOwner = keyof typeof motionTokenSources;
+
+const readMotionToken = (owner: MotionTokenOwner, name: string): string => {
+  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(motionTokenSources[owner])?.[1];
+  if (value === undefined) throw new Error(`${name}の定義が見つかりません`);
+  return value;
+};
+
+const readMilliseconds = (owner: MotionTokenOwner, name: string): number => {
+  const value = readMotionToken(owner, name);
+  return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+};
+
+const curveValue = (owner: MotionTokenOwner, easing: string, duration: string): string =>
+  `${readMotionToken(owner, easing)} / ${readMilliseconds(owner, duration)}ms`;
+
+const durationValue = (owner: MotionTokenOwner, name: string): string => {
+  const value = readMilliseconds(owner, name);
+  return value >= 1000 ? `${value / 1000}s` : `${value}ms`;
+};
 
 type FoundationSection = "tokens" | "layout" | "states";
 
@@ -264,7 +292,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
           <code>{label}</code>
           <span class="spacing-bar" style={`--space: var(${token})`}></span>
           <code>{token}</code>
-          <span data-token-value={token}>var({token})</span>
+          <span data-token-value={token}></span>
         </div>
       ))}
     </div>
@@ -342,7 +370,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
           <figcaption>
             <strong>{label}</strong>
             <code>{easing}</code>
-            <code class="curve-value"></code>
+            <code class="curve-value">{curveValue("ui", easing, duration)}</code>
             <small>{usage}</small>
           </figcaption>
           <div class="curve-track"><span class="curve-dot" aria-hidden="true"></span></div>
@@ -357,7 +385,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
         <div class="duration-row" data-duration={token}>
           <code>{token}</code>
           <span class="duration-bar" aria-hidden="true"></span>
-          <span class="duration-value"></span>
+          <span class="duration-value">{durationValue("ui", token)}</span>
           <small>{usage}</small>
         </div>
       ))}
@@ -380,7 +408,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
           <figcaption>
             <strong>{label}</strong>
             <code>{easing}</code>
-            <code class="curve-value"></code>
+            <code class="curve-value">{curveValue("kuri", easing, duration)}</code>
             <small>{usage}</small>
           </figcaption>
           <div class="curve-track"><span class="curve-dot" aria-hidden="true"></span></div>
@@ -395,7 +423,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
         <div class="duration-row" data-duration={token} data-token-owner="kuri">
           <code>{token}</code>
           <span class="duration-bar" aria-hidden="true"></span>
-          <span class="duration-value"></span>
+          <span class="duration-value">{durationValue("kuri", token)}</span>
           <small>{usage}</small>
         </div>
       ))}
@@ -722,10 +750,6 @@ const shows = (section: FoundationSection) => sections.includes(section);
     const duration = toMs(read(card, card.dataset.duration ?? ""));
     const match = /cubic-bezier\(([^)]+)\)/.exec(easing);
     const points = match?.[1].split(",").map(Number);
-    const valueLabel = card.querySelector(".curve-value");
-    // コンポーネントの<style>は0.45を.45へ縮めて出力するため、数値から表記を揃える
-    const label = points ? `cubic-bezier(${points.join(", ")})` : easing;
-    if (valueLabel) valueLabel.textContent = `${label} / ${duration}ms`;
     if (points) {
       const [x1, y1, x2, y2] = points;
       const px = (x: number) => x * 100;
@@ -761,7 +785,6 @@ const shows = (section: FoundationSection) => sections.includes(section);
   const longest = Math.max(...values.filter((value) => value < 3000));
   durations.forEach((row, index) => {
     const value = values[index];
-    row.querySelector(".duration-value")!.textContent = value >= 1000 ? `${value / 1000}s` : `${value}ms`;
     row.style.setProperty("--duration-ratio", String(Math.min(1, value / longest)));
   });
 
