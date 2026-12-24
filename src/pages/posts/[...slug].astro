@@ -368,6 +368,11 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     border-block-start: 0;
   }
 
+  /* 区切り線の直後のh2では、同じ節の切れ目に線を2本引かない */
+  .article-reading-content > hr:has(+ h2) {
+    display: none;
+  }
+
   .prose h3 {
     margin-top: var(--phi-2);
     margin-bottom: var(--phi-neg1);
@@ -388,7 +393,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   /* 見出しと直後の内容を、段落どうしより近づけて1つのまとまりに見せる */
-  .prose.article-reading-content :is(h2, h3) + :is(p, ul, ol) {
+  .prose.article-reading-content :is(h2, h3, h4) + :is(p, ul, ol) {
     margin-top: 0;
   }
 

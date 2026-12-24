@@ -1,25 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
+import { type Pagefind, searchPosts } from "@/lib/searchPosts";
 import { cn } from "@/lib/utils";
-
-interface PagefindResultData {
-  url: string;
-  meta: { title: string };
-  excerpt: string;
-}
-
-interface PagefindResult {
-  id: string;
-  data: () => Promise<PagefindResultData>;
-}
-
-interface PagefindResponse {
-  results: PagefindResult[];
-}
-
-interface Pagefind {
-  search: (query: string) => Promise<PagefindResponse>;
-}
 
 interface SearchResultItem {
   url: string;
@@ -133,15 +115,8 @@ function CommandPaletteInner() {
         return;
       }
       try {
-        const response = await pf.search(query);
-        const data = await Promise.all(response.results.slice(0, 8).map((r) => r.data()));
-        setResults(
-          data.map((d) => ({
-            url: d.url,
-            title: d.meta.title,
-            excerpt: d.excerpt,
-          })),
-        );
+        const hits = await searchPosts(pf, query);
+        setResults(hits.map(({ url, meta, excerpt }) => ({ url, title: meta.title, excerpt })));
         setActiveIndex(0);
       } catch {
         setResults([]);
