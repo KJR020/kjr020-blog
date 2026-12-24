@@ -345,6 +345,17 @@ describe("findPublicBuildOutputProblems", () => {
       ]);
     });
 
+    it("URLの&が&amp;と書かれていても、ページが出力されていれば報告しない", () => {
+      const withAmpersand = sitemap.replace(
+        "</urlset>",
+        "<url><loc>https://kjr020.dev/tags/R&amp;D/</loc></url></urlset>",
+      );
+
+      expect(
+        problemsOf({ "sitemap-0.xml": withAmpersand, "tags/R&D/index.html": japaneseHtml }),
+      ).toEqual([]);
+    });
+
     it("sitemapが出力されていなければ報告する", () => {
       expect(problemsOf({ "sitemap-0.xml": undefined })).toEqual([
         "sitemap-*.xml: sitemapが出力されていません",

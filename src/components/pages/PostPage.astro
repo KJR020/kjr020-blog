@@ -199,12 +199,16 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 </BaseLayout>
 
 <script>
+  import { enhanceArticleAudio } from "@/lib/articleAudio";
   import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
   import { enhanceFootnotes } from "@/lib/footnotes";
 
   function initializePostContent() {
     const article = document.querySelector(".article-reading-content");
-    if (article) enhanceArticleCodeBlocks(article);
+    if (article) {
+      enhanceArticleCodeBlocks(article);
+      enhanceArticleAudio(article);
+    }
     enhanceFootnotes();
 
     // 操作できる図は、図のある記事でだけ読み込む
@@ -212,6 +216,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     if (duplexFigures.length > 0) {
       void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>
         mountDuplexFigures(duplexFigures),
+      );
+    }
+    const ttsFigures = document.querySelectorAll<HTMLElement>("[data-tts-figure]");
+    if (ttsFigures.length > 0) {
+      void import("@/components/article/tts").then(({ mountTtsFigures }) =>
+        mountTtsFigures(ttsFigures),
       );
     }
   }

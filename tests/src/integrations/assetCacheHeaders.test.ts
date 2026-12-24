@@ -34,13 +34,20 @@ async function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
   }
 }
 
-it("CSS、JavaScript、英数字を含む書体だけに、期限を付ける", async () => {
+it("CSS、JavaScript、検索の索引、英数字を含む書体だけに、期限を付ける", async () => {
   const paths = await buildAndReadCachedPaths([
     latinFont,
     fontFace("kanji.woff2", "U+4E03,U+4F38,U+50B7"),
   ]);
 
-  expect(paths).toEqual(["/_astro/*.css", "/_astro/*.js", "/_astro/fonts/latin.woff2"]);
+  expect(paths).toEqual([
+    "/_astro/*.css",
+    "/_astro/*.js",
+    "/pagefind/*.pf_meta",
+    "/pagefind/*.pf_index",
+    "/pagefind/*.pf_fragment",
+    "/_astro/fonts/latin.woff2",
+  ]);
 });
 
 it("同じファイルを複数の太さで使う場合、期限を1回だけ付ける", async () => {

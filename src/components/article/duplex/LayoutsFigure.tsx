@@ -20,7 +20,7 @@ export function LayoutsFigure() {
   const layout = DUPLEX_LAYOUTS.find(({ id }) => id === layoutId) ?? DUPLEX_LAYOUTS[0];
 
   return (
-    <div className="duplex-panel">
+    <div className="figure-panel">
       <SegmentedChoice
         legend="音声の並べ方"
         options={DUPLEX_LAYOUTS.map(({ id, label, model }) => ({ value: id, label, note: model }))}
@@ -57,10 +57,10 @@ export function LayoutsFigure() {
         </div>
       </div>
 
-      <p className="duplex-status" aria-live="polite">
+      <p className="figure-status" aria-live="polite">
         {layout.description}この図の会話では、{countSteps(layout)}ステップになる。
       </p>
-      <p className="duplex-note">数字は時刻。T はテキスト。各方式の1マスの長さや個数は簡略にした</p>
+      <p className="figure-note">数字は時刻。T はテキスト。各方式の1マスの長さや個数は簡略にした</p>
     </div>
   );
 }

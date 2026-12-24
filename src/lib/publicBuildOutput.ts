@@ -53,8 +53,8 @@ function parseAttributes(tag: string): Map<string, string> {
   );
 }
 
-/** 属性値の文字参照を戻す。Astroはislandのpropsをこれらの文字参照でエスケープする。 */
-function decodeAttribute(value: string) {
+/** 文字参照を戻す。Astroが出力する属性値と、sitemapのURLに使われるものを対象にする。 */
+function decodeCharacterReferences(value: string) {
   return value
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
@@ -99,7 +99,7 @@ function alternateLinksOf(html: string): Map<string, string> {
   for (const [tag] of withoutComments(html).matchAll(LINK_TAG)) {
     const attributes = parseAttributes(tag);
     const hreflang = attributes.get("hreflang");
-    if (hreflang) links.set(hreflang, decodeAttribute(attributes.get("href") ?? ""));
+    if (hreflang) links.set(hreflang, decodeCharacterReferences(attributes.get("href") ?? ""));
   }
 
   return links;
@@ -158,7 +158,7 @@ function emptyGiscusPropsOfComments(html: string): string[][] {
     .filter((attributes) => attributes.get("component-export") === "Comments")
     .map((attributes) => {
       const props: Record<string, unknown> = JSON.parse(
-        decodeAttribute(attributes.get("props") ?? "{}"),
+        decodeCharacterReferences(attributes.get("props") ?? "{}"),
       );
       return GISCUS_PROPS.filter((name) => {
         const prop = props[name];
@@ -257,7 +257,9 @@ export function findPublicBuildOutputProblems({
   }
 
   for (const file of [...sitemapFiles, ...rssFiles]) {
-    const listedUrls = Array.from(readFile(file).matchAll(LISTED_URL), (match) => match[2].trim());
+    const listedUrls = Array.from(readFile(file).matchAll(LISTED_URL), (match) =>
+      decodeCharacterReferences(match[2].trim()),
+    );
     if (listedUrls.some(isDesignSystemPage)) {
       problems.push(`${file}: デザインシステムのURLが含まれています`);
     }

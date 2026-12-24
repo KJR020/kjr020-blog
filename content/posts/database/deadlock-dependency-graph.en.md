@@ -9,7 +9,7 @@ description: "A record of how looking into deadlock detection and resolution got
 I wanted to understand transactions better, so I was looking into various things while talking with ChatGPT.
 Deadlocks came up along the way, and that left me with a question: how do you even deal with a deadlock when one happens?
 
-This post is a log of what I learned. It follows how things I had been thinking about separately came together, while I was looking into deadlocks, through the idea of seeing dependencies as a graph.
+This post is a log of what I learned. It follows how, while I was looking into deadlocks, things I had been thinking about separately came together through the idea of seeing dependencies as a graph.
 
 ## How are deadlocks resolved?
 
@@ -23,7 +23,7 @@ That raised the next question: how does the database decide that a deadlock has 
 
 ## How does a database detect a deadlock?
 
-As I kept looking and asking ChatGPT, I learned about a concept called the wait-for graph, which treats the waiting relationships between transactions as a directed graph. For lock waits in a database, transactions can be represented as nodes, and the relationship "waiting for the other to release a lock" can be represented as an edge.[^2]
+As I kept looking into it and asking ChatGPT, I learned about a concept called the wait-for graph, which treats the waiting relationships between transactions as a directed graph. For lock waits in a database, transactions can be represented as nodes, and the relationship "waiting for the other to release a lock" can be represented as an edge.[^2]
 
 For example, when T1 is waiting for T2 and T2 is also waiting for T1, the graph looks like this. The arrows here point from the transaction that waits to the one it waits for.
 
@@ -53,9 +53,9 @@ At this point, I started to wonder whether an RDBMS also manages the waiting rel
 
 I had previously worked with graphs encapsulated in a library, so I assumed that if something can be modeled as a wait-for graph, a data structure representing that graph also exists internally as is.
 
-After a little more reading, it seems that a graph can be thought of as relationships between nodes and edges, and that ways to represent it in a program include adjacency lists and adjacency matrices.[^5]
+From a little more reading, it seems that a graph can be thought of as relationships between nodes and edges, and that ways to represent it in a program include adjacency lists and adjacency matrices.[^5]
 
-In other words, rather than there being one fixed data structure called a "graph," it seems closer to say that relationships seen as a graph are represented with some data structure.
+In other words, rather than there being one fixed data structure called a "graph," it seems more accurate to say that relationships seen as a graph are represented with some data structure.
 
 So I wondered what PostgreSQL actually does, and took a look at the implementation.
 

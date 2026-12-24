@@ -99,21 +99,24 @@ Astro Content CollectionsはMarkdownのfrontmatterを型検証する。Remarkと
 | モバイルメニュー・テーマ切替・目次 | ブラウザ | なし |
 | コメント | ブラウザ | Giscus / GitHub Discussions |
 | 記事の読み上げ | 音声の生成はビルド時、再生はブラウザ | Hugging Face(ビルド時の音声モデルの取得) |
+| 記事内の音声 | ブラウザ | なし |
 | 記事内の操作できる図 | ブラウザ | なし |
 | Cosenseカード | ブラウザ＋Cosense API Proxy | Cosense API |
 
 Cosense連携では、ブラウザが同一オリジンの`/api/pages/:project`を呼び出す。Cosense API Proxyはプロジェクト名を検証する。検証後、Cloudflare Workersの`SCRAPBOX_SID`を使ってCosense APIへ接続する。
 
-Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換する。成功レスポンスはブラウザで300秒、Cloudflare Cache APIで600秒キャッシュする。エラーレスポンスは保存しない。別オリジンのブラウザJavaScriptからの読み取りは許可しない。詳細は[Cosense API Proxy](cosense-api-proxy.md)に定義する。
+Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換する。成功レスポンスはブラウザで300秒、Cloudflare Cache APIで1日キャッシュする。取得から600秒以上たったレスポンスは、読者へ返した後に取り直す。エラーレスポンスは保存しない。別オリジンのブラウザJavaScriptからの読み取りは許可しない。詳細は[Cosense API Proxy](cosense-api-proxy.md)に定義する。
 
 記事の読み上げは、frontmatterの`readAloud: true`で記事ごとに有効にする。ビルドの最後に[chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)で段落ごとのMP3を作り、`/read-aloud/`から配信する。本文を直すと次のビルドで音声も変わるため、録音を管理しなくてよい。
 
 - ブラウザで合成する方式は採らない。読者が最初に約10MBの音声モデルを読み込み、合成の負荷も端末にかかるため
 - ファイル名は、読み上げる文のハッシュ値から決める。ビルドとブラウザが同じ計算をするため、段落と音声の対応表を持たない
 - 作った音声は`node_modules/.astro/read-aloud/`に残し、変わっていない段落は作り直さない
+  - GitHub Actionsではこのディレクトリを実行をまたいで引き継ぐ。依存パッケージか生成処理が変わったら、すべて作り直す
 - ビルド時にHugging Faceから音声モデルを取得できないと、ビルドは失敗する。モデルの版とハッシュ値は、chibi-runtimeのリリースごとに固定されている
 - 開発サーバーとテストビルドでは音声を作らない。再生は`pnpm build`の後に`pnpm preview`で確かめる
-- ブラウザは、段落の音声をすべて読み込んでから`Blob`のURLで再生する。Workers Static AssetsはRangeリクエストに対応しておらず、`audio`要素で直接読み込むとSafariで再生できないおそれがあるため
+
+記事の読み上げと記事内の音声は、ファイル全体を読み込んでから`Blob`のURLで再生する。Workers Static AssetsはRangeリクエストに対応しておらず、`audio`要素で直接読み込むとSafariで再生できないおそれがあるためである。JavaScriptが動作しない環境では、記事内の音声を`audio`要素が直接読み込む。
 
 ## 設計上の判断
 

@@ -33,7 +33,7 @@ export function DecisionFigure() {
   const { place, how, example } = LEVELS[level];
 
   return (
-    <div className="duplex-panel">
+    <div className="figure-panel">
       <SegmentedChoice
         legend="判断の位置"
         options={(Object.keys(LEVELS) as Level[]).map((value) => ({ value, label: value }))}

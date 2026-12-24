@@ -15,6 +15,11 @@ describe("toSpeechText", () => {
     expect(toSpeechText("VADで区切る。")).toBe("ブイエーディーで区切る。");
     expect(toSpeechText("TL;DR")).toBe("要約。");
   });
+
+  it("負の数の符号と引き算の記号を、読みに置き換える", () => {
+    expect(toSpeechText("平均は−19.0dBです。")).toBe("平均はマイナス19.0dBです。");
+    expect(toSpeechText("雑音 − 音声")).toBe("雑音 引く 音声。");
+  });
 });
 
 describe("speechAudioPath", () => {
