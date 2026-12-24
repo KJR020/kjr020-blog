@@ -82,6 +82,9 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
 - その後の24時間は、キャッシュを使いながら更新を確認させる
 - キャッシュ期間を1年にしない
   - `_headers`の指定は404の応答にも付き、デプロイの切り替わりで起きた404がブラウザに残り続けるため
+- Webフォントの`@font-face`は、ページに埋め込まず1つのCSSにまとめ、ほかのCSSと同じ期間キャッシュさせる
+  - HTMLはページを移るたびに受け取り直す。埋め込むと、同じ定義が毎回届くまで描画が始まらないため
+  - 残存リスク: Chromium 149以前では、前のページで使った書体まで展開し直してから描画するため、ページの移動が約40ms遅くなる
 - Webフォントは、英数字、空白、記事の題名などに出る記号を含むファイルだけを対象にする
   - 漢字は代わりの書体と字幅が同じで、切り替わっても文字の位置が動かないため
   - 対象を増やすと、ブラウザが前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れるため
@@ -96,5 +99,6 @@ Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは
 
 - [Wrangler設定](../../wrangler.toml) - デプロイ先とStatic Assetsの配信設定
 - [assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts) - 静的ファイルのキャッシュ期間
+- [fontFaceStylesheet.ts](../../src/integrations/fontFaceStylesheet.ts) - `@font-face`を1つのCSSにまとめる処理
 - [Deploy workflow](../../.github/workflows/deploy.yml) - デプロイと疎通確認
 - [Cosense API Proxy](../architecture/cosense-api-proxy.md) - APIの入力、応答、キャッシュ仕様
