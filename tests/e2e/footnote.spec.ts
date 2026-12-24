@@ -110,4 +110,36 @@ test.describe("記事脚注スタイル", () => {
     await expect(page).toHaveURL(/#user-content-fnref-fixture$/);
     await expect(preview).toBeHidden();
   });
+
+  for (const [position, textAlign] of [
+    ["左", "left"],
+    ["右", "right"],
+  ] as const) {
+    test(`狭い画面の${position}端にある脚注のプレビューを、画面の余白の内側に収める`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto("/posts/__test/article");
+
+      const reference = page.locator(".prose [data-footnote-ref]").first();
+      const wrapper = reference.locator("xpath=..");
+      // 参照だけの段落にして、行の端へ寄せる
+      await wrapper.evaluate((element, align) => {
+        const paragraph = document.createElement("p");
+        paragraph.style.textAlign = align;
+        element.closest("p")?.after(paragraph);
+        paragraph.append(element);
+      }, textAlign);
+      await reference.focus();
+
+      const preview = wrapper.locator('[role="tooltip"]');
+      await expect(preview).toBeVisible();
+      await expect
+        .poll(() => preview.evaluate((element) => element.getBoundingClientRect().left))
+        .toBeGreaterThanOrEqual(15.5);
+      await expect
+        .poll(() => preview.evaluate((element) => element.getBoundingClientRect().right))
+        .toBeLessThanOrEqual(304.5);
+    });
+  }
 });

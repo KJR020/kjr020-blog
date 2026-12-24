@@ -245,6 +245,8 @@
     font-family: var(--font-content);
     font-feature-settings: normal;
     text-rendering: optimizeLegibility;
+    /* 1行に入らない長いコード名やURLだけ、語の途中で折る */
+    overflow-wrap: break-word;
   }
 
   ::selection {
@@ -306,6 +308,8 @@
   text-wrap: balance;
   /* 日本語の文節の途中で改行しない（対応ブラウザのみ） */
   word-break: auto-phrase;
+  /* 長い語の幅でflexやgridの列が広がらないよう、最小幅の計算でも折れるものとして扱わせる */
+  overflow-wrap: anywhere;
 }
 
 /* 欧文・数字の大見出し。字間を詰め、太いウェイトで面として見せる */
