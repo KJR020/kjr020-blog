@@ -228,6 +228,31 @@ test("カタログの面には影を付けず、罫線で区切る", async ({ pa
   await expect(page.locator("#radius")).not.toContainText("--shadow-card");
 });
 
+for (const { theme, name } of [
+  { theme: "light", name: "ライト" },
+  { theme: "dark", name: "ダーク" },
+] as const) {
+  test(`${name}の色の標本には、画面で使っている値を添える`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/design-system/foundations#color");
+
+    // 標本の値はビルド時にCSSから読むため、ブラウザが使っている値と照らす
+    const fields = await page.locator(".color-map [data-token]").evaluateAll((elements) => {
+      const tokens = getComputedStyle(document.documentElement);
+      return elements.map((element) => {
+        const token = element.getAttribute("data-token") ?? "";
+        const shown = [...element.querySelectorAll(":scope > code")]
+          .filter((value) => getComputedStyle(value).display !== "none")
+          .map((value) => value.textContent);
+        return { token, shown, used: [tokens.getPropertyValue(token)] };
+      });
+    });
+
+    expect(fields.length).toBeGreaterThan(0);
+    for (const { token, shown, used } of fields) expect(shown, token).toEqual(used);
+  });
+}
+
 test("モーションはUIとキャラクターに分け、それぞれのトークンだけを並べる", async ({ page }) => {
   await page.goto("/design-system/foundations#motion");
 

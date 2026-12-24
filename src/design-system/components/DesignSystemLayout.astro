@@ -14,20 +14,4 @@ const { title, description } = Astro.props;
 <BaseLayout title={title} description={description}>
   <meta slot="head" name="robots" content="noindex,nofollow" />
   <slot />
-
-  <script>
-    // 標本に添える値は、現在のトークンから読む。テーマを切り替えたときも読み直す
-    const updateTokenValues = () => {
-      const styles = getComputedStyle(document.documentElement);
-      document.querySelectorAll<HTMLElement>("[data-token-value]").forEach((element) => {
-        const token = element.dataset.tokenValue;
-        if (token) element.textContent = styles.getPropertyValue(token).trim();
-      });
-    };
-    updateTokenValues();
-    new MutationObserver(updateTokenValues).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-  </script>
 </BaseLayout>

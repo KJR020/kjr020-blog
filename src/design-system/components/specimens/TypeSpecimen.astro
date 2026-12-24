@@ -1,4 +1,6 @@
 ---
+import { readToken } from "../../tokens";
+
 /** 文字の標本。書体の骨格を大きく見せ、下に固定段を実際の大きさで並べる */
 interface Props {
   steps: readonly {
@@ -25,8 +27,8 @@ const { steps } = Astro.props;
       <div class="type-scale__note">
         <p>{usage}</p>
         <p>
-          <code>{size}</code> <span data-token-value={size}>var({size})</span><br />
-          <code>{weight}</code> <span data-token-value={weight}>var({weight})</span>
+          <code>{size}</code> {readToken(size)}<br />
+          <code>{weight}</code> {readToken(weight)}
         </p>
       </div>
     </div>

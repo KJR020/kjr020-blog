@@ -1,4 +1,6 @@
 ---
+import ColorValue from "./ColorValue.astro";
+
 /**
  * 色の標本。面をすき間なく並べ、面の大きさで役割の強さを示す。
  * 色と値はトークンから読み、面の上の文字も同じ組のトークンで描く。
@@ -35,12 +37,12 @@ const { fields } = Astro.props;
         <div class="color-map__inset" data-token={inset.token} style={`--field: var(${inset.token})`}>
           <strong>{inset.label}</strong>
           <span>{inset.role}</span>
-          <code data-token-value={inset.token}>var({inset.token})</code>
+          <ColorValue token={inset.token} />
         </div>
       )}
       <strong>{label}</strong>
       <span>{role}</span>
-      <code data-token-value={token}>var({token})</code>
+      <ColorValue token={token} />
     </li>
   ))}
 </ul>
@@ -73,11 +75,6 @@ const { fields } = Astro.props;
   .color-map strong {
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-label);
-  }
-
-  .color-map code {
-    font-size: 0.6875rem;
-    overflow-wrap: anywhere;
   }
 
   .color-map__inset {

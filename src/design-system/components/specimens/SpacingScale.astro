@@ -1,4 +1,6 @@
 ---
+import { readToken } from "../../tokens";
+
 /** 余白の標本。φの段を、実際の大きさの正方形にして1本の線の上へ並べる */
 interface Props {
   steps: readonly { exponent: string; token: string }[];
@@ -13,7 +15,7 @@ const { steps } = Astro.props;
       <span class="spacing-scale__square" style={`--size: var(${token})`} aria-hidden="true"></span>
       <strong>{exponent}</strong>
       <code>{token}</code>
-      <span data-token-value={token}>var({token})</span>
+      <span>{readToken(token)}</span>
     </li>
   ))}
 </ol>

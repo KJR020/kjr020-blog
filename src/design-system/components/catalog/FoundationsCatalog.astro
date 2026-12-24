@@ -1,7 +1,7 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 import kuriSource from "@/components/Kuri.astro?raw";
-import globalsCss from "@/styles/globals.css?raw";
+import { readToken } from "../../tokens";
 import SourceRow from "../SourceRow.astro";
 import ColorMap from "../specimens/ColorMap.astro";
 import GridMap from "../specimens/GridMap.astro";
@@ -199,26 +199,23 @@ const characterDurations = [
   ["--duration-kuri-breathe", "呼吸の1周期"],
 ] as const;
 
-/**
- * モーションの値は、トークンを定義しているCSSからビルド時に読む。値を標本側へ複製しない。
- * ブラウザで読んで書き込むと、書き込んだときにカードの高さが変わる
- */
-const motionTokenSources = { ui: globalsCss, kuri: kuriSource };
-type MotionTokenOwner = keyof typeof motionTokenSources;
-
-const readMotionToken = (owner: MotionTokenOwner, name: string): string => {
-  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(motionTokenSources[owner])?.[1];
+/** くりの動きの値は、UIのトークンと分けて、Kuri.astroのCSSに書かれている */
+const readKuriToken = (name: string): string => {
+  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(kuriSource)?.[1];
   if (value === undefined) throw new Error(`${name}の定義が見つかりません`);
   return value;
 };
 
+const motionTokenReaders = { ui: readToken, kuri: readKuriToken };
+type MotionTokenOwner = keyof typeof motionTokenReaders;
+
 const readMilliseconds = (owner: MotionTokenOwner, name: string): number => {
-  const value = readMotionToken(owner, name);
+  const value = motionTokenReaders[owner](name);
   return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
 };
 
 const curveValue = (owner: MotionTokenOwner, easing: string, duration: string): string =>
-  `${readMotionToken(owner, easing)} / ${readMilliseconds(owner, duration)}ms`;
+  `${motionTokenReaders[owner](easing)} / ${readMilliseconds(owner, duration)}ms`;
 
 const durationValue = (owner: MotionTokenOwner, name: string): string => {
   const value = readMilliseconds(owner, name);
