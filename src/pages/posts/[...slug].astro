@@ -261,6 +261,8 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-header-content {
     display: grid;
+    /* 既定のautoでは、折り返せない長い語に合わせて列が画面より広がる */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--phi-1);
   }
 

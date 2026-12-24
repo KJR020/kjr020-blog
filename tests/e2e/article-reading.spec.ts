@@ -353,6 +353,27 @@ test("狭い画面でも、題名、章見出し、本文の順に大きさの�
   expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
 
+test("題名に1行へ入らない長い語があっても、題名とリード文を画面の余白の内側に収める", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(articlePath);
+  const header = page.locator(".post-header-content");
+  await header.locator(".post-title").evaluate((element) => {
+    element.textContent = "テストで`dependencyoverridesdependencyoverrides`が効かない";
+  });
+
+  const overflow = await header.evaluate((element) => {
+    const right = element.getBoundingClientRect().right;
+    const range = document.createRange();
+    return [...element.querySelectorAll(".post-title, .post-lead")].map((text) => {
+      range.selectNodeContents(text);
+      return Math.max(...[...range.getClientRects()].map((rect) => rect.right)) - right;
+    });
+  });
+  for (const amount of overflow) expect(amount).toBeLessThanOrEqual(1);
+});
+
 test("離れた位置へ一度に移動しても、目次は読んでいる節を示す", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(articlePath);

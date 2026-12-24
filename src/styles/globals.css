@@ -243,6 +243,8 @@
     font-family: var(--font-content);
     font-feature-settings: normal;
     text-rendering: optimizeLegibility;
+    /* 1行に入らない長いコード名やURLだけ、語の途中で折る */
+    overflow-wrap: break-word;
   }
 
   ::selection {
