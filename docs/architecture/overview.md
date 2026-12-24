@@ -56,6 +56,7 @@ graph TB
 | `src/pages/` | ページ、RSS、記事別OGPのルーティング | ビルド時 |
 | `src/layouts/` | 共通HTML、OGP、JSON-LD、サイト全体の枠組み | ビルド時 |
 | `src/components/` | Astroの静的UIとReactの対話的UI | ビルド時／ブラウザ |
+| `src/i18n/` | 画面の文言の日本語・英語の辞書、URLのパスと言語の対応 | ビルド時／ブラウザ |
 | `src/integrations/` | AstroとMarkdownのカスタム処理 | ビルド時／開発時 |
 | `src/lib/` | ルーティング、構造化データ、OGP生成などのドメインロジック | ビルド時／テスト時 |
 | `worker/` | Cosense API Proxy、入力検証、キャッシュ、エラー制御 | リクエスト時 |

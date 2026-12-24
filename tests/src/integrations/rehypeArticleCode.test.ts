@@ -2,13 +2,14 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { describe, expect, it } from "vitest";
 import { rehypeArticleCode } from "@/integrations/rehypeArticleCode";
 
-async function render(markdown: string): Promise<HTMLElement> {
+async function render(markdown: string, path = "posts/aws/iam.md"): Promise<HTMLElement> {
   const processor = await createMarkdownProcessor({
     syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid"] },
     rehypePlugins: [rehypeArticleCode],
   });
   const article = document.createElement("article");
-  article.innerHTML = (await processor.render(markdown)).code;
+  const fileURL = new URL(path, "file:///");
+  article.innerHTML = (await processor.render(markdown, { fileURL })).code;
   return article;
 }
 
@@ -31,9 +32,18 @@ describe("rehypeArticleCode", () => {
   });
 
   it("表示名を決めていない言語は、指定された名前のまま表示する", async () => {
-    const article = await render("```python\nprint(42)\n```");
+    const article = await render("```ruby\nputs 42\n```");
 
-    expect(article.querySelector(".article-code-language")).toHaveTextContent("python");
+    expect(article.querySelector(".article-code-language")).toHaveTextContent("ruby");
+  });
+
+  it("英語の原稿では、言語名に付ける説明を英語にする", async () => {
+    const article = await render("```ts\nconst answer = 42;\n```", "posts/aws/iam.en.md");
+
+    expect(article.querySelector(".article-code-language")).toHaveAttribute(
+      "aria-label",
+      "Code language",
+    );
   });
 
   it("箇条書きの中のコードブロックも包む", async () => {

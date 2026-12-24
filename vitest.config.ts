@@ -12,6 +12,7 @@ export default getViteConfig({
       reporter: ["text", "html", "lcov"],
       include: [
         "worker/**/*.ts",
+        "src/i18n/**/*.ts",
         "src/lib/**/*.ts",
         "src/components/**/use*.ts",
         "src/components/scrapbox/queryClient.ts",

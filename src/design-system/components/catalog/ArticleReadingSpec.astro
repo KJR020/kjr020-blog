@@ -17,9 +17,15 @@ const codeSample = `export function getReadingWidth(viewport: number) {
 ---
 
 <div class="spec-item article-reading-spec" id="article-reading">
-  <h3>8-3. 記事ページ</h3>
-  <p class="src">記事の本文、画像、コード、目次の配置と操作を確認できます。</p>
+  <h3>記事ページ</h3>
+  <p class="src">記事ページは、本文を続けて読む場面と、コード・表・図の詳細を確認する場面の両方を成立させるために、幅と表示手段を使い分けます。</p>
   <ul class="src rule-list">
+    <li>
+      <strong>適用範囲</strong>
+      <ul>
+        <li>記事ページのArticle header、本文、目次、画像、コード、参照情報に適用する</li>
+      </ul>
+    </li>
     <li>
       <strong>情報構造</strong>
       <ul>
@@ -33,12 +39,8 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       </ul>
     </li>
   </ul>
-  <div class="scope-note article-reading-scope">
-    <strong>適用範囲</strong>
-    <span>記事ページのArticle header、本文、目次、画像、コード、参照情報に適用します。</span>
-  </div>
 
-  <section class="spec article-reading-section" id="reading-model">
+  <section class="article-reading-section" id="reading-model">
     <h4>Content model</h4>
     <ul class="src rule-list">
       <li>
@@ -58,11 +60,10 @@ const codeSample = `export function getReadingWidth(viewport: number) {
 
     <div class="demo object-model" aria-label="記事ページのコンテンツ構造">
       <div class="object-card object-card-primary">
-        <span>KEY OBJECT</span>
+        <span>中心のオブジェクト</span>
         <strong>Article</strong>
         <small>title · description · date · tags</small>
       </div>
-      <div class="object-branch" aria-hidden="true"></div>
       <div class="object-children">
         <div class="object-card">
           <span>1</span><strong>Article header</strong><small>記事の識別</small>
@@ -97,14 +98,29 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </div>
   </section>
 
-  <section class="spec article-reading-section" id="reading-layout">
+  <section class="article-reading-section" id="reading-layout">
     <h4>Layout</h4>
     <ul class="src rule-list">
       <li>
         <strong>記事ヘッダー</strong>
         <ul>
           <li>本文と目次より上に置く</li>
-          <li>Wideではタイトルとメタ情報をシェルの1〜12列へ置く。マスコットは置かない</li>
+          <li>Wideでは、タイトルとメタ情報をシェルの1〜16列へ置く
+            <ul>
+              <li>タイトルは、罫線の右端まで使う</li>
+              <li>説明は、本文と同じ幅に収める</li>
+            </ul>
+          </li>
+          <li>タイトルは、枠ではなく先頭の字の左端を、罫線の左端に揃える
+            <ul>
+              <li>字は左に空きを持ち、枠を揃えると字が右へずれて見えるため</li>
+            </ul>
+          </li>
+          <li>マスコットは置かない
+            <ul>
+              <li>本文と注意を奪い合わないようにするため</li>
+            </ul>
+          </li>
         </ul>
       </li>
       <li>
@@ -116,13 +132,18 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       <li>
         <strong>コード・表</strong>
         <ul>
-          <li>Wide lane(記事内部の9 / 9)へ置く</li>
+          <li>Wide lane(記事内部の9 / 9)へ置く
+            <ul>
+              <li>横方向の情報量が意味を持つため</li>
+            </ul>
+          </li>
         </ul>
       </li>
       <li>
         <strong>目次</strong>
         <ul>
-          <li>Wideでは13〜16列へ置き、現在位置を示す。CompactとMediumでは記事ヘッダー直後の折りたたみ領域へ置く</li>
+          <li>Wideでは、13〜16列へ置き、現在位置を示す</li>
+          <li>CompactとMediumでは、記事ヘッダー直後の折りたたみ領域へ置く</li>
         </ul>
       </li>
     </ul>
@@ -130,35 +151,30 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     <div class="demo layout-specimen">
       <div class="column-ruler" aria-hidden="true">
         {Array.from({ length: 9 }, (_, index) => (
-          <span>{String(index + 1).padStart(2, "0")}</span>
+          <span>{index + 1}</span>
         ))}
-        <span>RAIL</span>
+        <span>目次</span>
       </div>
       <div class="lane-map">
         <div class="lane lane-header">
           <div class="lane-header-content">
-            <span>ARTICLE HEADER · シェルの1〜12列</span>
+            <span>シェルの1〜16列</span>
             <strong>記事ヘッダー</strong>
             <p>タイトルとメタ情報を本文・目次の上に置く。</p>
           </div>
-          <div class="lane-character-area">
-            <span>13〜16列</span>
-            <strong>記事ヘッダー右側の余白</strong>
-            <p>本文横の目次と位置を揃える。</p>
-          </div>
         </div>
         <div class="lane lane-reading">
-          <span>READING LANE · 8 / 9</span>
+          <span>Reading lane · 8 / 9</span>
           <strong>本文・見出し・リスト・画像・図</strong>
           <p>視線が次の行頭を見失わない幅を優先する。</p>
         </div>
         <div class="lane lane-wide">
-          <span>WIDE LANE · 9 / 9</span>
+          <span>Wide lane · 9 / 9</span>
           <strong>コード・表</strong>
           <p>コードと表には、記事内部の全幅を使う。</p>
         </div>
         <aside class="lane lane-rail">
-          <span>RAIL · 13〜16列</span>
+          <span>シェルの13〜16列</span>
           <strong>目次</strong>
           <p>画面内に追従し、本文より弱い階層で現在位置を示す。</p>
         </aside>
@@ -172,22 +188,9 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </div>
   </section>
 
-  <section class="spec article-reading-section" id="reading-typography">
+  <section class="article-reading-section" id="reading-typography">
     <h4>Typography</h4>
     <ul class="src rule-list">
-      <li>
-        <strong>文字サイズと行高</strong>
-        <ul>
-          <li>Compactは16px・行高1.90</li>
-          <li>Medium以上は17px・行高2.00</li>
-        </ul>
-      </li>
-      <li>
-        <strong>行長</strong>
-        <ul>
-          <li>本文幅の上限は43ic</li>
-        </ul>
-      </li>
       <li>
         <strong>目的</strong>
         <ul>
@@ -195,10 +198,23 @@ const codeSample = `export function getReadingWidth(viewport: number) {
           <li>コードや図と行き来しても、本文の位置を見失いにくい行長に制限する</li>
         </ul>
       </li>
+      <li>
+        <strong>文字サイズと行高</strong>
+        <ul>
+          <li>Compactは16px・行高1.90とする</li>
+          <li>Medium以上は17px・行高2.00とする</li>
+        </ul>
+      </li>
+      <li>
+        <strong>行長</strong>
+        <ul>
+          <li>本文幅の上限は43icとする</li>
+        </ul>
+      </li>
     </ul>
 
-    <article class="demo type-specimen type-candidate" data-reading-lane>
-      <header><span>BODY</span><strong>16–17px / 1.90–2.00 / 43ic</strong></header>
+    <article class="demo type-candidate" data-reading-lane>
+      <header><span>本文</span><strong>16–17px / 1.90–2.00 / 43ic</strong></header>
       <div class="article-reading-content">
         <p>
           Pagefindは静的サイト向けの全文検索ライブラリです。ビルド後のHTMLを解析して検索インデックスを生成するため、専用サーバーを必要としません。
@@ -208,21 +224,32 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </article>
   </section>
 
-  <section class="spec article-reading-section" id="figure-pattern">
+  <section class="article-reading-section" id="figure-pattern">
     <h4>Figure</h4>
-    <p class="src">図と文章の左端をそろえて、読書の流れを保ちます。本文幅より小さい画像は引き伸ばさず、枠を画像の幅に合わせます。</p>
+    <p class="src">図は、文章と左端をそろえて、読書の流れを保ちます。</p>
     <ul class="src rule-list">
       <li>
         <strong>配置</strong>
         <ul>
-          <li>Reading lane(8 / 9)の左端へ揃え、枠は画像より広げない</li>
+          <li>Reading lane(8 / 9)の左端へそろえる</li>
+          <li>本文幅より小さい画像は引き伸ばさず、原寸で表示する
+            <ul>
+              <li>引き伸ばすと、GIFやスクリーンショットがぼやけるため</li>
+            </ul>
+          </li>
+          <li>枠は画像の幅に合わせ、画像より広げない
+            <ul>
+              <li>枠だけを本文幅に残すと、画像の右側に何もない領域ができるため</li>
+            </ul>
+          </li>
         </ul>
       </li>
       <li>
         <strong>画像リンク</strong>
         <ul>
-          <li>JavaScriptを利用できない場合は、原寸画像へ移動する</li>
-          <li>JavaScript利用時はDialogで拡大し、小さな文字や細部を確認できるようにする</li>
+          <li>画像は、原寸画像へのリンクにする</li>
+          <li>JavaScript利用時は、Dialogで拡大し、小さな文字や細部を確認できるようにする</li>
+          <li>狭い画面では原寸(上限45rem)で見せ、画像だけを動かせるようにする</li>
           <li>拡大を閉じた後は、元の画像リンクへフォーカスを戻す</li>
         </ul>
       </li>
@@ -234,30 +261,32 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       </li>
     </ul>
 
-    <figure class="demo article-figure">
-      <a
-        class="article-image-trigger"
-        href="/images/posts/astro-pagefind-search/search-command-palette.png"
-        aria-label="画像を拡大: 検索語Astroに一致する記事が並ぶコマンドパレット"
-        data-article-image-trigger
-      >
-        <img
-          src="/images/posts/astro-pagefind-search/search-command-palette.png"
-          alt="検索語Astroに一致する記事が並ぶコマンドパレット"
-          width="1078"
-          height="970"
-          loading="lazy"
-        />
-      </a>
-      <figcaption>
-        <p>
-          検索結果では、記事タイトルを主、公開日と抜粋を従として配置する。画像内の小さな文字まで読める表示幅を確保する。
-        </p>
-      </figcaption>
-    </figure>
+    <div class="demo article-reading-content">
+      <figure class="article-figure">
+        <a
+          class="article-image-trigger"
+          href="/images/posts/astro-pagefind-search/search-command-palette.png"
+          aria-label="画像を拡大: 検索語Astroに一致する記事が並ぶコマンドパレット"
+          data-article-image-trigger
+        >
+          <img
+            src="/images/posts/astro-pagefind-search/search-command-palette.png"
+            alt="検索語Astroに一致する記事が並ぶコマンドパレット"
+            width="1078"
+            height="970"
+            loading="lazy"
+          />
+        </a>
+        <figcaption>
+          <p>
+            検索結果では、記事タイトルを主、公開日と抜粋を従として配置する。画像内の小さな文字まで読める表示幅を確保する。
+          </p>
+        </figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section class="spec article-reading-section" id="code-pattern">
+  <section class="article-reading-section" id="code-pattern">
     <h4>Code example</h4>
     <ul class="src rule-list">
       <li>
@@ -297,7 +326,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </div>
   </section>
 
-  <SourceRow files={["src/pages/posts/[...slug].astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/lib/articleCode.ts", "src/styles/article-content.css"]} />
+  <SourceRow files={["src/components/pages/PostPage.astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/lib/articleCode.ts", "src/styles/article-content.css"]} />
 
   <ImageLightbox />
 </div>

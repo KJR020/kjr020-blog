@@ -3,6 +3,8 @@ import "../styles/globals.css";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import { CommandPalette } from "@/components/search/CommandPalette";
+import { localeOf } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseHead from "./BaseHead.astro";
 
 interface Props {
@@ -29,10 +31,11 @@ const {
   articleTags,
   footerMascot = true,
 } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
 ---
 
 <!doctype html>
-<html lang="ja" class="overflow-x-clip">
+<html lang={locale} class="overflow-x-clip">
   <head>
     <BaseHead
       title={title}
@@ -44,6 +47,7 @@ const {
       articleModifiedTime={articleModifiedTime}
       articleTags={articleTags}
     />
+    <slot name="head" />
     {/*
       Headerを読み終えるまで、最初の描画を待たせる。Headerの途中で描くと、
       ページを移った直後に、右寄せの項目が残りの項目に押されて動く。
@@ -52,13 +56,13 @@ const {
     <link rel="expect" href="#main" blocking="render" />
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">
-    <a href="#main" class="skip-link">本文へ移動</a>
+    <a href="#main" class="skip-link">{messages[locale].layout.skipLink}</a>
     <Header />
     <main id="main" class="relative flex-1">
       <slot />
     </main>
     <Footer mascot={footerMascot} />
-    <CommandPalette client:load />
+    <CommandPalette locale={locale} client:load />
   </body>
 </html>
 

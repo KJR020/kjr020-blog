@@ -357,6 +357,17 @@ test("狭い画面でも、題名、章見出し、本文の順に大きさの�
   expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
 
+// 開発サーバーとビルド後ではCSSの読み込み順が変わり、共通クラスの太さが勝つことがあった
+test("題名と章見出しを、仕様で決めた太さで表示する", async ({ page }) => {
+  await page.goto(articlePath);
+
+  await expect(page.locator(".post-title")).toHaveCSS("font-weight", "900");
+  await expect(page.locator(".article-reading-content > h2").first()).toHaveCSS(
+    "font-weight",
+    "800",
+  );
+});
+
 test("離れた位置へ一度に移動しても、目次は読んでいる節を示す", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(articlePath);
@@ -429,4 +440,188 @@ test("広い画面では、題名は罫線の右端まで使い、説明は本�
 
   expect(await right(".post-title")).toBeCloseTo(await right(".post-article-header"), 0);
   expect(await right(".post-lead")).toBeCloseTo(await right(".article-reading-content > p"), 0);
+});
+
+for (const width of [320, 375]) {
+  test(`幅${width}pxの画面で、表の語を1文字ずつ改行しない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto(articlePath);
+
+    const lines = await page
+      .locator(".article-reading-content td:first-child")
+      .evaluateAll((cells) =>
+        cells.map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          const tops = [...range.getClientRects()].map((rect) => Math.round(rect.top));
+          return { text: cell.textContent ?? "", lines: new Set(tops).size };
+        }),
+      );
+
+    expect(lines.length).toBeGreaterThan(0);
+    for (const { text, lines: count } of lines) {
+      expect(count, text).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test("入れ子の箇条書きは、次の項目より親の項目の近くに置く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".article-reading-content li > ul").evaluateAll((lists) =>
+    lists.map((list) => {
+      const parent = list.parentElement as HTMLElement;
+      const text = document.createRange();
+      text.setStart(parent, 0);
+      text.setEndBefore(list);
+      const next = document.createRange();
+      next.selectNodeContents(parent.nextElementSibling as Element);
+      const bottom = (range: Range) =>
+        Math.max(...[...range.getClientRects()].map((rect) => rect.bottom));
+      const top = (range: Range) =>
+        Math.min(...[...range.getClientRects()].map((rect) => rect.top));
+      const children = document.createRange();
+      children.selectNodeContents(list);
+      return {
+        parentToChild: top(children) - bottom(text),
+        childToNext: top(next) - bottom(children),
+      };
+    }),
+  );
+
+  // 子の一覧の前が文字だけの項目と、段落の項目
+  expect(gaps).toHaveLength(2);
+  for (const { parentToChild, childToNext } of gaps) {
+    expect(parentToChild).toBeLessThan(childToNext);
+  }
+});
+
+for (const viewport of [
+  { width: 375, height: 700 },
+  { width: 667, height: 375 },
+]) {
+  test(`幅${viewport.width}pxの拡大表示では、画像を縮めず、動かして端まで見られる`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(articlePath);
+    await page.getByRole("link", { name: "画像を拡大: テスト画像" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "画像を拡大表示" });
+    const image = dialog.getByRole("img");
+    await expect(image).toHaveJSProperty("naturalWidth", 500);
+    await expect(image).toHaveJSProperty("clientWidth", 500);
+
+    const edges = await dialog.getByRole("group", { name: "拡大した画像" }).evaluate((scroller) => {
+      const img = scroller.querySelector("img") as HTMLElement;
+      const panel = scroller.closest("dialog") as HTMLElement;
+      const close = panel.querySelector("button") as HTMLElement;
+      const start = img.getBoundingClientRect();
+      const area = scroller.getBoundingClientRect();
+      scroller.scrollTo({
+        left: scroller.scrollWidth,
+        top: scroller.scrollHeight,
+        behavior: "instant",
+      });
+      const end = img.getBoundingClientRect();
+      return {
+        left: start.left - area.left,
+        top: start.top - area.top,
+        right: area.right - end.right,
+        bottom: area.bottom - end.bottom,
+        closeToImageArea: area.top - close.getBoundingClientRect().bottom,
+        panelTop: panel.getBoundingClientRect().top,
+        panelBottom: window.innerHeight - panel.getBoundingClientRect().bottom,
+      };
+    });
+
+    // どの辺も、動かせば画面の中に収まる。閉じるボタンも画像に重ならない
+    for (const [edge, gap] of Object.entries(edges)) {
+      expect(gap, edge).toBeGreaterThanOrEqual(-0.5);
+    }
+  });
+}
+
+test("見出しから始まる記事では、最初の見出しの上に罫線を引かない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const borders = await page.locator(".article-reading-content").evaluate((content) => {
+    while (content.firstElementChild && content.firstElementChild.tagName !== "H2") {
+      content.firstElementChild.remove();
+    }
+    return [...content.querySelectorAll(":scope > h2")]
+      .slice(0, 2)
+      .map((heading) => getComputedStyle(heading).borderTopWidth);
+  });
+
+  expect(borders).toEqual(["0px", "1px"]);
+});
+
+test("記事の題名に、Markdownのコードを示す記号を表示しない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "identifier_longer_than_the_screen",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("`");
+  await expect(page).toHaveTitle(/^[^`]+$/);
+});
+
+for (const width of [768, 1440]) {
+  test(`幅${width}pxの画面で、記事の終わりを本文と同じ幅に収める`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(articlePath);
+
+    const box = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return { left, right };
+        });
+    const [text, author, pager] = await Promise.all([
+      box(".article-reading-content > p"),
+      box(".post-author"),
+      box(".post-pager"),
+    ]);
+
+    for (const end of [author, pager]) {
+      expect(end.left).toBeCloseTo(text.left, 0);
+      expect(end.right).toBeCloseTo(text.right, 0);
+    }
+  });
+}
+
+test("区切り線の直後に見出しが続くときは、罫線を1本だけ引く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const rules = await page.locator(".article-reading-content").evaluate((content) => {
+    const heading = content.querySelectorAll(":scope > h2")[1] as HTMLElement;
+    const separator = document.createElement("hr");
+    heading.before(separator);
+    return {
+      separator: getComputedStyle(separator).display,
+      heading: getComputedStyle(heading).borderTopWidth,
+    };
+  });
+
+  expect(rules).toEqual({ separator: "none", heading: "1px" });
+});
+
+test("見出しの段が下がっても、直後の本文を離さない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".article-reading-content").evaluate((content) =>
+    ["h2", "h3", "h4"].map((tag) => {
+      const heading = document.createElement(tag);
+      heading.textContent = "見出し";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = "本文";
+      content.append(heading, paragraph);
+      return paragraph.getBoundingClientRect().top - heading.getBoundingClientRect().bottom;
+    }),
+  );
+
+  expect(gaps).toEqual([...gaps].sort((a, b) => b - a));
 });

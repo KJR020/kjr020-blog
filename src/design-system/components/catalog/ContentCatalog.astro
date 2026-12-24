@@ -1,5 +1,6 @@
 ---
 import SourceRow from "../SourceRow.astro";
+import PageSheet from "../specimens/PageSheet.astro";
 import ArticleReadingSpec from "./ArticleReadingSpec.astro";
 
 const codeExample = `const phi = 1.618;
@@ -7,16 +8,22 @@ const spacing = phi ** 2;`;
 ---
 
 <section class="spec" id="article">
-  <h2>7. 記事コンテンツ</h2>
-  <p class="src">記事本文は、見出し、文章、コード、画像、補足、外部参照で構成します。要素の役割に合わせてHTML構造を選びます。読み順と情報の意味を保ちます。</p>
+  <h2>記事コンテンツ</h2>
+  <p class="src">記事コンテンツは、Markdownで書いた要素を、役割に合ったHTML構造と共通のスタイルで表示します。読み順と情報の意味を保ちます。</p>
 
   <div class="spec-item" id="markdown-content">
-    <h3>7-1. Markdown本文</h3>
+    <h3>Markdown本文</h3>
     <ul class="src rule-list">
       <li>
         <strong>幅</strong>
         <ul>
-          <li>本文はReading lane、コードと表はWide laneへ配置する。親の領域幅を超えない</li>
+          <li>本文はReading laneへ配置する</li>
+          <li>コードと表はWide laneへ配置する
+            <ul>
+              <li>横方向の情報量が意味を持つため</li>
+            </ul>
+          </li>
+          <li>どちらも、親の領域幅を超えない</li>
         </ul>
       </li>
       <li>
@@ -37,11 +44,12 @@ const spacing = phi ** 2;`;
         <table><thead><tr><th>要素</th><th>表現</th></tr></thead><tbody><tr><td>見出し</td><td>下境界＋余白</td></tr><tr><td>コード</td><td>Mono＋テーマ背景</td></tr></tbody></table>
       </div>
     </article>
-    <SourceRow files={["src/pages/posts/[...slug].astro", "src/styles/globals.css"]} />
+    <SourceRow files={["src/components/pages/PostPage.astro", "src/styles/globals.css"]} />
   </div>
 
   <div class="spec-item" id="callout">
-    <h3>7-2. Callout</h3>
+    <h3>Callout</h3>
+    <p class="src">Calloutは、本文の流れを止めずに補足を示すために使います。</p>
     <p class="src">remark-calloutで変換します。</p>
     <ul class="src rule-list">
       <li>
@@ -67,19 +75,31 @@ const spacing = phi ** 2;`;
   </div>
 
   <div class="spec-item" id="link-card">
-    <h3>7-3. Link Card</h3>
+    <h3>Link Card</h3>
+    <p class="src">Link Cardは、外部参照の移動先を本文中で示すために使います。</p>
     <p class="src">remark-link-cardで変換します。</p>
     <ul class="src rule-list">
       <li>
+        <strong>画像</strong>
+        <ul>
+          <li>高さは116pxに揃え、幅は画像の縦横比に合わせる
+            <ul>
+              <li>書籍の表紙のような縦長の画像でも、題字を切らず、左右に空きを作らないため</li>
+            </ul>
+          </li>
+          <li>上限を超えた横長の画像は、左右を切り取る</li>
+        </ul>
+      </li>
+      <li>
         <strong>置き場所の幅が28.5rem未満</strong>
         <ul>
-          <li>本文と116px四方の画像を並べる</li>
+          <li>画像の幅の上限は116pxとする</li>
         </ul>
       </li>
       <li>
         <strong>置き場所の幅が28.5rem以上</strong>
         <ul>
-          <li>本文と幅220px・縦横比1.91:1の画像を並べる</li>
+          <li>画像の幅の上限は220pxとする</li>
         </ul>
       </li>
       <li>
@@ -110,7 +130,7 @@ const spacing = phi ** 2;`;
   </div>
 
   <div class="spec-item" id="code-image">
-    <h3>7-4. Code Copy / Image</h3>
+    <h3>Code Copy / Image</h3>
     <ul class="src rule-list">
       <li>
         <strong>Code block</strong>
@@ -127,7 +147,7 @@ const spacing = phi ** 2;`;
       </li>
     </ul>
     <div class="demo code-image-grid">
-      <div class="code-sample code-sample-inline">
+      <div class="code-sample">
         <div class="article-code-example">
           <span class="article-code-language" aria-label="コードの言語">JavaScript</span>
           <div class="code-block-wrapper">
@@ -148,14 +168,18 @@ const spacing = phi ** 2;`;
 </section>
 
 <section class="spec" id="pages">
-  <h2>8. ページの型</h2>
+  <h2>ページの型</h2>
   <p class="src">
-    ページは、読者の目的、主な構造、固有の部品で分類します。同じ種類のページでは、情報の順序と主要な操作を揃えます。
+    ページの型は、同じ種類のページで情報の順序と主要な操作をそろえるために定めます。
+  </p>
+  <p class="src">
+    ページは、読者の目的、主な構造、固有の部品で分類します。
   </p>
 
   <div class="spec-item" id="home-page">
-    <h3>8-1. ホーム</h3>
-    <p class="src">ブログを紹介し、最新の記事とCosenseのメモへ案内します。</p>
+    <h3>ホーム</h3>
+    <div class="sheet-figure"><PageSheet page="home" /></div>
+    <p class="src">ホームは、ブログを紹介し、最新の記事とCosenseのメモへ案内します。</p>
     <ul class="src rule-list">
       <li>
         <strong>配置</strong>
@@ -170,24 +194,29 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="ホームのページ構造">
-      <div class="wire"><div class="wire-title"></div><div class="wire-line wire-medium"></div><div class="wire-card"></div><div class="wire-card"></div><div class="wire-line wire-short"></div></div>
-    </article>
   </div>
 
   <div class="spec-item" id="post-archive-page">
-    <h3>8-2. 記事一覧</h3>
-    <p class="src">記事を時系列またはタグで探せるようにします。PageHero、タグ一覧、年の見出しとPostListItemの順に配置します。Wideでは、年の見出しを画面内に追従させます。</p>
-    <article class="demo page-card" aria-label="記事一覧のページ構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-two-col"><div><div class="wire-card"></div><div class="wire-card"></div></div><div class="wire-line"></div></div></div>
-    </article>
+    <h3>記事一覧</h3>
+    <div class="sheet-figure"><PageSheet page="archive" /></div>
+    <p class="src">記事一覧は、記事を時系列またはタグで探せるようにします。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>配置</strong>
+        <ul>
+          <li>PageHero、タグ一覧、年の見出しとPostListItemの順に置く</li>
+          <li>Wideでは、年の見出しを画面内に追従させる</li>
+        </ul>
+      </li>
+    </ul>
   </div>
 
   <ArticleReadingSpec />
 
   <div class="spec-item" id="search-page">
-    <h3>8-4. 検索ユーティリティ</h3>
-    <p class="src">検索はCommand Paletteで提供します。読者がHeaderのSearchを押したときに開きます。</p>
+    <h3>検索ユーティリティ</h3>
+    <div class="sheet-figure"><PageSheet page="search" /></div>
+    <p class="src">検索はCommand Paletteで提供します。HeaderのSearchを押すか、<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>を押したときに開きます。</p>
     <ul class="src rule-list">
       <li>
         <strong>置かない場所</strong>
@@ -198,20 +227,28 @@ const spacing = phi ** 2;`;
       <li>
         <strong>旧URL</strong>
         <ul>
-          <li>旧URLの/searchは/?search=openへ転送し、同じCommand Paletteを開く</li>
+          <li>旧URLの<code>/search</code>は<code>/?search=open</code>へ転送し、同じCommand Paletteを開く</li>
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="検索ユーティリティの構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-card"></div><div class="wire-line"></div><div class="wire-line"></div></div>
-    </article>
   </div>
 
   <div class="spec-item" id="policy-state-page">
-    <h3>8-5. ポリシー・状態</h3>
-    <p class="src">Privacy Policyでは、本文の行長を抑えます。404ページでは、表示できない状態とトップへの移動手段を伝えます。</p>
-    <article class="demo page-card" aria-label="ポリシー・状態のページ構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-card"></div><div class="wire-line wire-medium"></div></div>
-    </article>
+    <h3>ポリシー・状態</h3>
+    <div class="sheet-figure"><PageSheet page="notFound" /></div>
+    <ul class="src rule-list">
+      <li>
+        <strong>Privacy Policy</strong>
+        <ul>
+          <li>シェルの幅を保ったまま、本文の行長を抑える</li>
+        </ul>
+      </li>
+      <li>
+        <strong>404</strong>
+        <ul>
+          <li>表示できない状態と、トップへの移動手段を伝える</li>
+        </ul>
+      </li>
+    </ul>
   </div>
 </section>

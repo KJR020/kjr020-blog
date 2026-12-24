@@ -1,0 +1,95 @@
+---
+import { type DesignSystemPageId, getAdjacentChapters } from "../navigation";
+
+/** 章の末尾に置く、前後の章への移動。記事ページの前後の記事と同じ罫線と矢印で組む */
+interface Props {
+  current: DesignSystemPageId;
+}
+
+const { previous, next } = getAdjacentChapters(Astro.props.current);
+const links = [
+  previous && { ...previous, direction: "previous" as const, note: "前の章" },
+  next && { ...next, direction: "next" as const, note: "次の章" },
+].filter((link) => link !== undefined);
+---
+
+<nav class="chapter-pager" aria-label="前後の章">
+  {links.map((link) => (
+    <a
+      href={link.href}
+      class:list={["chapter-pager__link", `chapter-pager__link--${link.direction}`]}
+      rel={link.direction === "previous" ? "prev" : "next"}
+    >
+      <span class="chapter-pager__note type-meta">
+        <svg
+          class="icon"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          {link.direction === "previous" ? (
+            <path d="M19 12H5m6 6-6-6 6-6" />
+          ) : (
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          )}
+        </svg>
+        {link.note}
+      </span>
+      <span class="chapter-pager__label type-heading">{link.label}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .chapter-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--foreground);
+  }
+
+  .chapter-pager__link {
+    display: grid;
+    gap: var(--phi-neg2);
+    padding-block: var(--phi-1);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .chapter-pager__link--next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .chapter-pager__link--next:not(:first-child) {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .chapter-pager__note {
+    display: flex;
+    align-items: center;
+    gap: var(--phi-neg2);
+    /* 矢印の絵の端を、下の章の名前の端へ揃える */
+    margin-inline-start: calc(-1rem * 5 / 24);
+  }
+
+  .chapter-pager__link--next .chapter-pager__note {
+    flex-direction: row-reverse;
+    margin-inline: 0 calc(-1rem * 5 / 24);
+  }
+
+  .chapter-pager__label {
+    font-size: var(--font-size-title3);
+    line-height: var(--lh-snug);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .chapter-pager__link:hover .chapter-pager__label {
+    color: var(--link);
+  }
+</style>

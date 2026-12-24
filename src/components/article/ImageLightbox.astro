@@ -1,12 +1,22 @@
-<dialog class="article-image-dialog" aria-label="画像を拡大表示" data-article-image-dialog>
+---
+import { localeOf } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
+const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
+  messages[localeOf(Astro.url.pathname)].article;
+---
+
+<dialog class="article-image-dialog" aria-label={enlargedImage} data-article-image-dialog>
   <div class="article-image-dialog-panel">
-    <button type="button" class="article-image-dialog-close" aria-label="拡大表示を閉じる" data-article-image-close>
+    <button type="button" class="article-image-dialog-close" aria-label={closeEnlargedImage} data-article-image-close>
       <svg class="icon icon--lg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 6 6 18"></path>
         <path d="m6 6 12 12"></path>
       </svg>
     </button>
-    <img alt="" data-article-image-dialog-image />
+    <div class="article-image-dialog-scroll" tabindex="0" role="group" aria-label={enlargedImageArea} data-article-image-dialog-scroll>
+      <img alt="" data-article-image-dialog-image />
+    </div>
     <p data-article-image-dialog-caption hidden></p>
   </div>
 </dialog>
@@ -15,9 +25,10 @@
   function initializeArticleImageDialog() {
     const dialog = document.querySelector<HTMLDialogElement>("[data-article-image-dialog]");
     const dialogImage = dialog?.querySelector<HTMLImageElement>("[data-article-image-dialog-image]");
+    const dialogScroll = dialog?.querySelector<HTMLElement>("[data-article-image-dialog-scroll]");
     const dialogCaption = dialog?.querySelector<HTMLElement>("[data-article-image-dialog-caption]");
     const closeButton = dialog?.querySelector<HTMLButtonElement>("[data-article-image-close]");
-    if (!dialog || !dialogImage || !dialogCaption || !closeButton) return;
+    if (!dialog || !dialogImage || !dialogScroll || !dialogCaption || !closeButton) return;
 
     let activeTrigger: HTMLAnchorElement | null = null;
 
@@ -40,6 +51,7 @@
         dialogCaption.textContent = caption ?? "";
         dialogCaption.hidden = !caption;
         dialog.showModal();
+        dialogScroll.scrollTo(0, 0);
         closeButton.focus();
       });
     });

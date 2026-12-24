@@ -5,9 +5,10 @@ import PostTitle from "@/components/PostTitle.astro";
 import { ScrapboxCardList } from "@/components/scrapbox";
 import type { ScrapboxPageData } from "@/components/scrapbox/types";
 import TagList from "@/components/TagList.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { formatPostDate } from "@/lib/postDate";
-import { HOME_DESCRIPTION_LINES } from "@/lib/siteCopy";
 import type { PostSummary } from "./types";
 
 interface Props {
@@ -19,10 +20,11 @@ const LATEST_POST_COUNT = 6;
 
 const { posts, scrapboxPages } = Astro.props;
 const [featuredPost, ...recentPosts] = posts.slice(0, LATEST_POST_COUNT);
-const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
+const locale = localeOf(Astro.url.pathname);
+const { site, posts: postsText } = messages[locale];
 ---
 
-<BaseLayout title="KJR020's Blog" description="KJR020の技術ブログ">
+<BaseLayout title="KJR020's Blog">
   <section class="home-hero shell" aria-labelledby="home-title">
     <h1 id="home-title" class="home-hero__wordmark type-display">
       <span class="home-hero__line"><span class="animate-rise-in">KJR020's</span></span>
@@ -35,8 +37,8 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
       </div>
       <div class="home-hero__intro animate-fade-in-up" style="animation-delay: 200ms">
         <p class="home-hero__copy">
-          {homeDescriptionLead}<br />
-          {homeDescriptionDetail}
+          {site.introduction.lead}<br />
+          {site.introduction.detail}
         </p>
       </div>
     </div>
@@ -47,12 +49,12 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
       <div class="home-section-head">
         <div class="section-heading">
           <h2 id="latest-posts-title" class="section-heading__title">Posts</h2>
-          <p class="section-heading__sub">新しい記事</p>
+          <p class="section-heading__sub">{postsText.recent}</p>
         </div>
         {
           posts.length > LATEST_POST_COUNT && (
-            <a href="/posts" class="arrow-link">
-              すべての記事
+            <a href={localizePath("/posts", locale)} class="arrow-link">
+              {postsText.all}
               <svg class="icon"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
@@ -78,12 +80,12 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
             <p class="feature__meta type-meta">
               <span class="feature__badge">Latest</span>
               <time datetime={featuredPost.data.date.toISOString()}>
-                {formatPostDate(featuredPost.data.date)}
+                {formatPostDate(featuredPost.data.date, locale)}
               </time>
             </p>
             <h3 class="feature__title type-heading">
               <a
-                href={`/posts/${featuredPost.id}`}
+                href={localizePath(`/posts/${featuredPost.id}`, locale)}
                 class="feature__link"
               >
                 <span class="feature__title-text"><PostTitle title={featuredPost.data.title} /></span>
@@ -213,6 +215,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
     font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
     line-height: var(--lh-body);
     text-wrap: pretty;
+    word-break: auto-phrase;
   }
 
   /* ---------- Sections ---------- */

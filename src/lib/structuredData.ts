@@ -1,4 +1,6 @@
-import { SITE_DESCRIPTION, SITE_NAME } from "./siteCopy";
+import type { Locale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+import { SITE_NAME } from "./siteCopy";
 
 type JsonLdValue = JsonLdPrimitive | JsonLdObject | JsonLdValue[];
 type JsonLdPrimitive = string | number | boolean | null;
@@ -11,6 +13,7 @@ interface ArticleStructuredDataInput {
   dateModified?: Date | string;
   image?: string | URL;
   tags?: string[];
+  locale: Locale;
 }
 
 interface PageStructuredDataInput {
@@ -31,7 +34,6 @@ export interface PageStructuredData {
 const DEFAULT_AUTHOR_NAME = "KJR020";
 const DEFAULT_AUTHOR_IMAGE = "/images/kuri_photo.png";
 const DEFAULT_ARTICLE_IMAGE = "/og-image.png";
-const LANGUAGE = "ja";
 
 function toAbsoluteUrl(value: string | URL, baseUrl: string | URL) {
   return new URL(value, baseUrl).toString();
@@ -77,7 +79,7 @@ export function buildPageStructuredData({
   pageUrl,
   siteUrl,
   siteName = SITE_NAME,
-  siteDescription = SITE_DESCRIPTION,
+  siteDescription = messages.ja.site.description,
   authorName = DEFAULT_AUTHOR_NAME,
   authorImage = DEFAULT_AUTHOR_IMAGE,
   article,
@@ -93,7 +95,7 @@ export function buildPageStructuredData({
       url: normalizedSiteUrl,
       name: siteName,
       description: siteDescription,
-      inLanguage: LANGUAGE,
+      inLanguage: "ja",
       publisher: { "@id": personId },
     },
     {
@@ -121,7 +123,7 @@ export function buildPageStructuredData({
       author: { "@id": personId },
       publisher: { "@id": personId },
       keywords: unique(article.tags),
-      inLanguage: LANGUAGE,
+      inLanguage: article.locale,
       isPartOf: { "@id": websiteId },
     });
   }

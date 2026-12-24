@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
 
+import type { Locale } from "../../i18n/locale";
+import { messages } from "../../i18n/messages";
 import { formatPostDate } from "../postDate";
-import { HOME_DESCRIPTION_LINES, SITE_NAME } from "../siteCopy";
+import { SITE_NAME } from "../siteCopy";
 import {
   ARTICLE_TITLE_LINE_HEIGHT,
   createArticleTitleLayout,
@@ -14,7 +16,6 @@ import {
 
 export const OG_IMAGE_COPY = {
   title: SITE_NAME,
-  description: HOME_DESCRIPTION_LINES[0],
   url: "kjr020.dev",
 } as const;
 
@@ -31,6 +32,7 @@ export type OgImageContent =
 
 export type OgImageSourceOptions = {
   content?: OgImageContent;
+  locale: Locale;
   mascotPath: string;
   sansBoldFontPath: string;
 };
@@ -48,7 +50,7 @@ const MASCOT_ASPECT_RATIO = 499 / 437;
 /** 全角の始めかぎ括弧は字面が右半分に寄るため、行頭では左へ出して題名の左端を揃える */
 const OPENING_BRACKET_OFFSET = "-0.5em";
 
-function Headline({ content }: { content: OgImageContent }) {
+function Headline({ content, locale }: { content: OgImageContent; locale: Locale }) {
   const { articleTitleTop, brandTop, contentInset, siteDescriptionTop, siteTitleTop } =
     OG_IMAGE_LAYOUT;
 
@@ -77,7 +79,7 @@ function Headline({ content }: { content: OgImageContent }) {
             top: siteDescriptionTop,
           }}
         >
-          {OG_IMAGE_COPY.description}
+          {messages[locale].site.introduction.lead}
         </div>
       </div>
     );
@@ -130,6 +132,7 @@ function Headline({ content }: { content: OgImageContent }) {
 
 export async function createOgImageSvg({
   content = { kind: "site" },
+  locale,
   mascotPath,
   sansBoldFontPath,
 }: OgImageSourceOptions): Promise<string> {
@@ -141,7 +144,7 @@ export async function createOgImageSvg({
     OG_IMAGE_LAYOUT;
   const metadata =
     content.kind === "article"
-      ? [formatPostDate(content.publishedAt), content.url]
+      ? [formatPostDate(content.publishedAt, locale), content.url]
       : [OG_IMAGE_COPY.url];
 
   return satori(
@@ -158,7 +161,7 @@ export async function createOgImageSvg({
         width: "100%",
       }}
     >
-      <Headline content={content} />
+      <Headline content={content} locale={locale} />
 
       {/* 罫線から下を切り取り、くりが罫線の下から顔を出しているように見せる */}
       <div

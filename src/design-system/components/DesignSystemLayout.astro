@@ -1,61 +1,17 @@
 ---
-import Header from "@/components/Header.astro";
-import BaseHead from "@/layouts/BaseHead.astro";
-import "@/styles/globals.css";
-import type { DesignSystemPageId } from "../navigation";
-import DesignSystemSidebar from "./DesignSystemSidebar.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import "../styles.css";
 
+/** カタログの全ページで共通の枠。Header、Footer、検索は、ブログのほかのページと同じものを使う */
 interface Props {
-  activePage: DesignSystemPageId;
-  description: string;
-  mainClass?: string;
   title: string;
+  description: string;
 }
 
-const { activePage, description, mainClass, title } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="ja" class="scroll-smooth">
-  <head>
-    <BaseHead title={title} description={description} />
-    <meta name="robots" content="noindex,nofollow" />
-    {/* Headerを読み終えるまで、最初の描画を待たせる。理由はBaseLayout.astroに書いた */}
-    <link rel="expect" href="#main-content" blocking="render" />
-  </head>
-  <body data-layout="specimen-book" class="bg-background text-foreground antialiased">
-    <a class="skip-link" href="#main-content">本文へ移動</a>
-    <Header />
-
-    <div class="book-shell">
-      <DesignSystemSidebar activePage={activePage} />
-
-      <main id="main-content" class:list={["book", mainClass]} tabindex="-1">
-        <slot />
-
-        <slot name="footer">
-          <footer class="book-footer">
-            <span>KJR020's Blog Design System</span>
-            <a href="#main-content">ページ上部へ</a>
-          </footer>
-        </slot>
-      </main>
-    </div>
-
-    <script>
-      const updateTokenValues = () => {
-        const styles = getComputedStyle(document.documentElement);
-        document.querySelectorAll<HTMLElement>("[data-token-value]").forEach((element) => {
-          const token = element.dataset.tokenValue;
-          if (token) element.textContent = styles.getPropertyValue(token).trim();
-        });
-      };
-      updateTokenValues();
-      new MutationObserver(updateTokenValues).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-    </script>
-  </body>
-</html>
+<BaseLayout title={title} description={description}>
+  <meta slot="head" name="robots" content="noindex,nofollow" />
+  <slot />
+</BaseLayout>

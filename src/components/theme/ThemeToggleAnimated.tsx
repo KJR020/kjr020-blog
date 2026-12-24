@@ -2,6 +2,8 @@ import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { withStrictMode } from "@/components/withStrictMode";
+import type { Locale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import { MoonIcon } from "./MoonIcon";
 import { SunIcon } from "./SunIcon";
 
@@ -13,7 +15,11 @@ function getInitialTheme(): boolean {
   return false;
 }
 
-function ThemeToggleAnimatedInner() {
+interface ThemeToggleAnimatedProps {
+  locale: Locale;
+}
+
+function ThemeToggleAnimatedInner({ locale }: ThemeToggleAnimatedProps) {
   const [isDark, setIsDark] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -185,7 +191,7 @@ function ThemeToggleAnimatedInner() {
         onClick={toggleTheme}
         disabled={isAnimating}
         className="relative w-10 h-10 rounded-full flex items-center justify-center hover:bg-muted transition-colors disabled:cursor-not-allowed z-50"
-        aria-label="テーマを切り替える"
+        aria-label={messages[locale].layout.switchTheme}
       >
         <div className="relative w-5 h-5 overflow-hidden">
           {/* 太陽アイコン（小） */}
@@ -195,9 +201,9 @@ function ThemeToggleAnimatedInner() {
             }`}
           />
 
-          {/* 月アイコン（小） */}
+          {/* 月アイコン（小）。絵の右端が太陽より0.75px内側にあるため、その分だけ右へ寄せて揃える */}
           <MoonIcon
-            className={`icon icon--lg absolute inset-0 text-foreground transition-all duration-300 ease-out ${
+            className={`icon icon--lg absolute inset-0 translate-x-[0.75px] text-foreground transition-all duration-300 ease-out ${
               isDark ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
             }`}
           />

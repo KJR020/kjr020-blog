@@ -140,8 +140,9 @@ Pagefind、API、proxyなどの実装語は、記事本文や開発者向けロ�
 
 ### 句読点
 
-- ボタン、リンク、Navigation、見出し、タグには句点を付けない
-- 完全文の説明や状態には「。」を付ける
+- 説明、空状態、エラーの本文が完全文の場合は「。」を付ける
+- ボタン、リンク、Navigation、見出し、タグ、通知には句点を付けない
+  - 例: `コードをコピーしました`、`検索できません`
 - 進行中を表す場合は全角の`…`を1つ使う
 - 感嘆符は使用しない
 
@@ -179,7 +180,7 @@ Pagefind、API、proxyなどの実装語は、記事本文や開発者向けロ�
 
 | 適用条件 | 見出し・通知 | 本文・操作 |
 | --- | --- | --- |
-| 検索が完了し、条件に一致する結果が0件 | `検索結果が見つかりませんでした` | `キーワードを変えて検索してください。` |
+| 検索が完了し、条件に一致する結果が0件(検索語を含まず、1文字だけに一致した記事は結果に含めない) | `検索結果が見つかりませんでした` | `キーワードを変えて検索してください。` |
 | 検索を完了できなかった | 完了できなかったことを伝える | 再試行または記事一覧への導線がある場合だけ案内する。待つことを無条件に指示しない |
 | 検索語が未入力 | `キーワードを入力して検索` | 追加説明を付けない |
 | Cosenseの取得が成功し、表示対象が0件 | 対象がないことを伝える | 次の操作がない場合は本文を付けない |
@@ -240,7 +241,8 @@ Cosenseの0件と404は、同じ文言にしない。どちらも「ページ」
 
 - [デザインシステムのコンテンツページ](../../src/design-system/pages/content.astro) - UIライティングの視覚サマリー(`/design-system/content`)
 - [デザイン仕様](design-system.md) - デザイン原則とSource of Truth
+- [messages.ts](../../src/i18n/messages.ts) - 画面の文言の辞書
 - [CommandPalette.tsx](../../src/components/search/CommandPalette.tsx) - 検索UI
 - [ThemeToggleAnimated.tsx](../../src/components/theme/ThemeToggleAnimated.tsx) - Theme切り替え
 - [ScrapboxCardList.tsx](../../src/components/scrapbox/ScrapboxCardList.tsx) - Cosenseの状態表示
-- [posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro) - Code Copy
+- [articleCode.ts](../../src/lib/articleCode.ts) - Code Copy

@@ -1,0 +1,152 @@
+---
+import { readToken } from "../../tokens";
+
+/** 文字の標本。書体の骨格を大きく見せ、下に固定段を実際の大きさで並べる */
+interface Props {
+  steps: readonly {
+    name: string;
+    /** 文字サイズのトークン */
+    size: string;
+    /** 太さのトークン */
+    weight: string;
+    usage: string;
+  }[];
+}
+
+const { steps } = Astro.props;
+---
+
+<!-- 要素の間の改行は空白として描かれ、字が右へずれるため、1行に続けて書く -->
+<div class="type-anatomy" aria-hidden="true"><span class="type-anatomy__line type-anatomy__line--cap"><i>大文字の高さ</i></span><span class="type-anatomy__line type-anatomy__line--x"><i>小文字の高さ</i></span><span class="type-anatomy__line"><i>ベースライン</i></span>Hgあ永</div>
+
+<div class="type-scale">
+  {steps.map(({ name, size, weight, usage }) => (
+    <div class="type-scale__row">
+      <p class="type-scale__sample" style={`font-size: var(${size}); font-weight: var(${weight})`}>調べたこと Aa 012</p>
+      <strong>{name}</strong>
+      <div class="type-scale__note">
+        <p>{usage}</p>
+        <p>
+          <code>{size}</code> {readToken(size)}<br />
+          <code>{weight}</code> {readToken(weight)}
+        </p>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .type-anatomy {
+    position: relative;
+    isolation: isolate;
+    /* 行の上に残る空きを詰め、字の上端までの距離をほかの標本に揃える */
+    margin-block-start: -0.2em;
+    /* 先頭のHの左の空きを打ち消し、字の左端を列の左端へ揃える */
+    text-indent: calc(-1 * var(--cap-side-bearing));
+    font-size: 27cqi;
+    font-weight: var(--font-weight-page-title);
+    letter-spacing: -0.02em;
+    /* gの下の部分(ベースラインから0.24em)まで収まる高さ */
+    line-height: 1.38;
+    white-space: nowrap;
+  }
+
+  /*
+   * 高さのない箱を、ベースラインから測った位置へ置く。
+   * 線と名前は箱の高さを引き継ぎ、左右だけを標本の幅いっぱいに広げる。
+   * capとexの単位が返すのは標準の太さの高さで、900の字はそれより高い。そのため実測した比率を使う
+   */
+  .type-anatomy__line {
+    display: inline-block;
+    inline-size: 0;
+    block-size: 0;
+    text-indent: 0;
+    vertical-align: baseline;
+  }
+
+  .type-anatomy__line--cap {
+    vertical-align: 0.745em;
+  }
+
+  .type-anatomy__line--x {
+    vertical-align: 0.569em;
+  }
+
+  .type-anatomy__line::before {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    border-block-start: 1px solid var(--border-strong);
+    content: "";
+  }
+
+  .type-anatomy__line > i {
+    position: absolute;
+    inset-inline-end: 0;
+    margin-block-start: 0.4rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: var(--font-weight-body);
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .type-scale {
+    margin-block-start: var(--phi-1);
+  }
+
+  .type-scale__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--phi-neg3) var(--grid-gutter);
+    padding-block: var(--phi-neg1);
+    border-block-start: 1px solid var(--border);
+    font-size: var(--font-size-small);
+  }
+
+  .type-scale p {
+    margin: 0;
+  }
+
+  .type-scale__sample {
+    font-feature-settings: "palt";
+    line-height: var(--lh-tight);
+  }
+
+  .type-scale strong {
+    font-weight: var(--font-weight-label);
+  }
+
+  .type-scale__note {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-caption);
+    line-height: 1.7;
+  }
+
+  @container book (width >= 40rem) {
+    .type-scale__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: baseline;
+    }
+
+    .type-scale__sample {
+      grid-column: 1 / span 6;
+    }
+
+    .type-scale strong {
+      grid-column: 7 / span 2;
+    }
+
+    .type-scale__note {
+      grid-column: 9 / span 4;
+    }
+  }
+
+  /* 40rem未満では、「永」の右に「ベースライン」の幅が残らない */
+  @container book (width < 40rem) {
+    .type-anatomy {
+      font-size: 22cqi;
+    }
+  }
+</style>

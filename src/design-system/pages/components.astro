@@ -1,17 +1,30 @@
 ---
+import ChapterLayout from "../components/ChapterLayout.astro";
 import ComponentsCatalog from "../components/catalog/ComponentsCatalog.astro";
-import DesignSystemLayout from "../components/DesignSystemLayout.astro";
 ---
 
-<DesignSystemLayout
-  activePage="components"
-  title="コンポーネント - KJR020's Blog Design System"
+<ChapterLayout
+  chapter="components"
+  lead="コンポーネントは、同じ用途の情報表示と操作を、どのページでも同じ部品で実装するために共有します。"
   description="KJR020's BlogのUI部品について、目的・使い分け・状態・アクセシビリティを定めた仕様"
 >
-  <header class="book-intro" id="overview">
-    <h1 class="book-title">コンポーネント</h1>
-    <p class="book-lead">ボタン、カード、入力欄、ナビゲーションの用途と使い分けを確認できます。標本では、表示と操作を確認します。各部品の状態、アクセシビリティ、実装元も示します。</p>
-  </header>
+  <div class="spec-intro">
+    <p class="src">コンポーネントは、次の3つで構成します。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>基本部品</strong>
+        <ul><li>ボタン、バッジ、カード、入力など、複数の場所で使う最小単位のUI</li></ul>
+      </li>
+      <li>
+        <strong>ナビゲーション・検索部品</strong>
+        <ul><li>現在地、移動先、検索手段を伝える部品</li></ul>
+      </li>
+      <li>
+        <strong>ブログ固有部品</strong>
+        <ul><li>記事を探し、読み、関連情報へ移動するための部品</li></ul>
+      </li>
+    </ul>
+  </div>
 
   <ComponentsCatalog />
-</DesignSystemLayout>
+</ChapterLayout>

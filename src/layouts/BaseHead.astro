@@ -1,7 +1,8 @@
 ---
 import { Font } from "astro:assets";
 import ThemeInit from "@/components/theme/ThemeInit.astro";
-import { SITE_DESCRIPTION } from "@/lib/siteCopy";
+import { type Locale, localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import { buildPageStructuredData, serializeJsonLd } from "@/lib/structuredData";
 
 interface Props {
@@ -18,10 +19,13 @@ interface Props {
   articleTags?: string[];
 }
 
+const OPEN_GRAPH_LOCALES: Record<Locale, string> = { ja: "ja_JP", en: "en_US" };
+
+const locale = localeOf(Astro.url.pathname);
 const {
   title,
-  description = SITE_DESCRIPTION,
-  image = "/og-image.png",
+  description = messages[locale].site.description,
+  image = localizePath("/og-image.png", locale),
   imageWidth = 1200,
   imageHeight = 630,
   imageType = "image/png",
@@ -57,11 +61,12 @@ const structuredData = buildPageStructuredData({
           dateModified: articleModifiedTime,
           image: imageURL,
           tags: articleTags,
+          locale,
         }
       : undefined,
 });
 const serializedStructuredData = serializeJsonLd(structuredData);
-const rssFeedURL = new URL("/rss.xml", siteURL);
+const rssFeedURL = new URL(localizePath("/rss.xml", locale), siteURL);
 ---
 
 <meta charset="UTF-8" />
@@ -103,7 +108,7 @@ const rssFeedURL = new URL("/rss.xml", siteURL);
 <meta property="og:image:width" content={String(imageWidth)} />
 <meta property="og:image:height" content={String(imageHeight)} />
 <meta property="og:image:type" content={imageType} />
-<meta property="og:locale" content="ja_JP" />
+<meta property="og:locale" content={OPEN_GRAPH_LOCALES[locale]} />
 {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}

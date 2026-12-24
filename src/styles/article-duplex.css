@@ -71,7 +71,8 @@
   --duplex-gap: var(--phi-1);
 }
 
-.duplex-pipeline ol {
+/* 記事本文の番号(.prose ol)を打ち消す。CSSの読み込み順に左右されないよう、詳細度を上げる */
+.figure-panel .duplex-pipeline ol {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--duplex-gap);

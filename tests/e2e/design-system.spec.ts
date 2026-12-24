@@ -1,69 +1,124 @@
 import { expect, test } from "playwright/test";
 
-test("デザインシステムを6つのトップレベルページに分けて表示する", async ({ page }) => {
+test("概要と5つの章を、ブログのほかのページと同じ枠で表示する", async ({ page }) => {
   const designSystemPages = [
-    { path: "/design-system", title: "Design System", nav: "概要" },
-    { path: "/design-system/foundations", title: "基盤", nav: "基盤" },
-    { path: "/design-system/components", title: "コンポーネント", nav: "コンポーネント" },
-    { path: "/design-system/patterns", title: "パターン", nav: "パターン" },
-    { path: "/design-system/content", title: "コンテンツ", nav: "コンテンツ" },
-    { path: "/design-system/governance", title: "ガバナンス", nav: "ガバナンス" },
+    { path: "/design-system", title: "Design System" },
+    { path: "/design-system/foundations", title: "基盤" },
+    { path: "/design-system/components", title: "コンポーネント" },
+    { path: "/design-system/patterns", title: "パターン" },
+    { path: "/design-system/content", title: "コンテンツ" },
+    { path: "/design-system/governance", title: "ガバナンス" },
   ];
 
-  for (const designSystemPage of designSystemPages) {
-    const response = await page.goto(designSystemPage.path);
+  for (const { path, title } of designSystemPages) {
+    const response = await page.goto(path);
 
     expect(response?.ok()).toBe(true);
-    await expect(
-      page.getByRole("heading", { level: 1, name: designSystemPage.title }),
-    ).toBeVisible();
-    await expect(
-      page
-        .getByRole("navigation", { name: "デザインシステム" })
-        .getByRole("link", { name: designSystemPage.nav, exact: true }),
-    ).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
   }
 });
 
-test("カテゴリカードはカード全体をリンクにして補助ラベルを重ねない", async ({ page }) => {
-  await page.goto("/design-system");
+test("章のページでは、章の移動に現在地を示す", async ({ page }) => {
+  for (const { path, chapter } of [
+    { path: "/design-system/foundations", chapter: "基盤" },
+    { path: "/design-system/governance", chapter: "ガバナンス" },
+  ]) {
+    await page.goto(path);
 
-  const directory = page.locator(".design-system-directory");
-  await expect(directory.locator("a.spec-page-link")).toHaveCount(5);
-  await expect(directory).not.toContainText("開く");
-  await expect(directory.locator(".spec-page-link > span")).toHaveText([
-    "色・文字・余白・Gridなど、全ページが共有する値と配置のルール",
-    "情報表示と操作を一貫して実装するための再利用可能なUI部品",
-    "状態、記事、ページを読者の目的に沿って組み立てる方法",
-    "操作と状態を自然で具体的な言葉で伝えるUIライティング",
-    "AIエージェントを含む実装者とプロダクトオーナーの役割と、仕様・実装・確認用カタログを揃える更新ルール",
-  ]);
+    const chapters = page.getByRole("navigation", { name: "デザインシステム", exact: true });
+    await expect(chapters.getByRole("link")).toHaveText([
+      "概要",
+      "基盤",
+      "コンポーネント",
+      "パターン",
+      "コンテンツ",
+      "ガバナンス",
+    ]);
+    await expect(chapters.locator('[aria-current="page"]')).toHaveText([chapter]);
+  }
 });
 
-test("公開ページは仕様の目的と使い方を説明する", async ({ page }) => {
+test("章の末尾から、並び順で隣の章へ移動できる", async ({ page }) => {
+  const adjacentChapters = page.getByRole("navigation", { name: "前後の章" });
+
+  await page.goto("/design-system/foundations");
+  await expect(adjacentChapters.getByRole("link")).toHaveCount(1);
+  await adjacentChapters.getByRole("link", { name: /次の章.*コンポーネント/ }).click();
+  await expect(page).toHaveURL(/\/design-system\/components$/);
+
+  await expect(adjacentChapters.getByRole("link")).toHaveCount(2);
+  await expect(adjacentChapters.getByRole("link", { name: /前の章.*基盤/ })).toHaveAttribute(
+    "href",
+    "/design-system/foundations",
+  );
+  await expect(adjacentChapters.getByRole("link", { name: /次の章.*パターン/ })).toHaveAttribute(
+    "href",
+    "/design-system/patterns",
+  );
+});
+
+test("概要の索引は、章の名前と要約をリンク名にし、行のどこを押しても章へ移動する", async ({
+  page,
+}) => {
+  await page.goto("/design-system");
+
+  const chapters = page.getByRole("navigation", { name: "デザインシステムの章" });
+  await expect(chapters.getByRole("link")).toHaveCount(5);
+  await expect(
+    chapters.getByRole("link", {
+      name: "基盤 色、文字、余白、配置。すべてのページが共有する値とルール",
+    }),
+  ).toHaveAttribute("href", "/design-system/foundations");
+  await expect(chapters).not.toContainText("開く");
+
+  // 標本の中の部品は、見せるだけで操作の対象にしない
+  await expect(chapters.getByRole("button")).toHaveCount(0);
+  await expect(chapters.getByRole("textbox")).toHaveCount(0);
+
+  await chapters.getByText("記事を読む", { exact: true }).click({ force: true });
+  await expect(page).toHaveURL(/\/design-system\/components$/);
+});
+
+test("各ページの見出しの下で、そのページの目的を説明する", async ({ page }) => {
   const pageDescriptions = [
-    { path: "/design-system", description: "要件と判断基準はデザイン仕様書で定めます" },
+    { path: "/design-system", description: "デザイン仕様書で定めた" },
+    { path: "/design-system/foundations", description: "同じ見た目が同じ意味を表す" },
+    { path: "/design-system/components", description: "どのページでも同じ部品で実装する" },
     {
-      path: "/design-system/foundations",
-      description: "情報の意味と優先順位が保たれることを確認します",
+      path: "/design-system/patterns",
+      description: "記事を探し、読み、別のページへ移動できる",
     },
-    { path: "/design-system/components", description: "用途と使い分けを確認できます" },
-    { path: "/design-system/patterns", description: "記事を探す、読む、移動する操作" },
     {
       path: "/design-system/content",
-      description: "現在地、起きたこと、次の操作を具体的に伝えます",
+      description: "現在地、起きたこと、次の操作を判断できる",
     },
-    { path: "/design-system/governance", description: "要件はデザイン仕様書で確認します" },
+    { path: "/design-system/governance", description: "同じ仕様にそろえる" },
   ] as const;
 
   for (const pageDescription of pageDescriptions) {
     await page.goto(pageDescription.path);
-    await expect(page.locator(".book-lead")).toContainText(pageDescription.description);
+    await expect(page.locator(".page-hero__description").first()).toContainText(
+      pageDescription.description,
+    );
   }
 
   await page.goto("/design-system/foundations");
-  await expect(page.locator("#tokens > .src")).toContainText("用途を表す名前");
-  await expect(page.locator("#layout > .src")).toContainText("読み順");
+  // 節のリード文も、目的の段落を先に、扱う範囲の段落を後に置く
+  await expect(page.locator("#tokens > p.src").first()).toContainText("1か所の変更で更新できる");
+  await expect(page.locator("#tokens > p.src").nth(1)).toContainText("用途を表す名前");
+  await expect(page.locator("#layout > p.src").first()).toContainText("ページの骨格をそろえる");
+  await expect(page.locator("#layout > p.src").nth(1)).toContainText("読み順");
+});
+
+test("概要から、基準を定めるデザイン仕様書を開ける", async ({ page }) => {
+  await page.goto("/design-system");
+
+  await expect(page.getByRole("link", { name: "docs/design/design-system.md" })).toHaveAttribute(
+    "href",
+    "https://github.com/KJR020/kjr020-blog/blob/main/docs/design/design-system.md",
+  );
 });
 
 test("説明はルールの見出しを親に、説明を子にした箇条書きで書き、項目末尾に句点を付けない", async ({
@@ -78,24 +133,64 @@ test("説明はルールの見出しを親に、説明を子にした箇条書�
   ]) {
     await page.goto(path);
 
+    // 子の箇条書きを除いた、その項目自身の文だけを検査する
     const ruleItems = await page.locator(".rule-list li").evaluateAll((items) =>
       items.map((item) => ({
-        text: (item.querySelector(":scope > ul")
-          ? item.querySelector(":scope > strong")
-          : item
-        )?.textContent?.trim(),
+        text: [...item.childNodes]
+          .filter((node) => node.nodeName !== "UL" && node.nodeName !== "OL")
+          .map((node) => node.textContent)
+          .join("")
+          .trim(),
       })),
     );
-    expect(ruleItems.filter(({ text }) => text?.endsWith("。"))).toEqual([]);
+    expect(ruleItems.filter(({ text }) => text.endsWith("。"))).toEqual([]);
   }
 
   await page.goto("/design-system/foundations#radius");
   const radiusRules = page.locator("#radius > .rule-list > li");
   await expect(radiusRules.locator(":scope > strong")).toHaveText(["角丸", "影"]);
+  // 原則を先に、それに従う規則を後に置き、理由は子の箇条書きへ下げる
   await expect(radiusRules.nth(1).locator(":scope > ul > li")).toHaveText([
-    "面の区切りには使わず、罫線と余白で示す",
-    "Dialog・Popover・Menuなど、本文の前面に重なる面にだけ使う",
+    /^Dialog・Popover・Menuなど、本文の前面に重なる面にだけ使う\s*罫線だけでは/,
+    /^面の区切りには使わず、罫線と余白で示す\s*枠や影を重ねず/,
   ]);
+});
+
+test("カタログの段落は「です・ます」で書き、箇条書きは常体で書く", async ({ page }) => {
+  for (const path of [
+    "/design-system",
+    "/design-system/foundations",
+    "/design-system/components",
+    "/design-system/patterns",
+    "/design-system/content",
+    "/design-system/governance",
+  ]) {
+    await page.goto(path);
+
+    const plainSentences = await page
+      .locator(".page-hero__description, p.src, .demo-instruction")
+      .evaluateAll((elements) =>
+        elements
+          .flatMap((element) => (element.textContent ?? "").split("。"))
+          .map((sentence) => sentence.trim())
+          .filter((sentence) => sentence !== "" && !/(です|ます|ません)$/.test(sentence)),
+      );
+    expect(plainSentences, path).toEqual([]);
+
+    // 子の箇条書きを除いた、その項目自身の文だけを検査する
+    const politeItems = await page.locator(".rule-list li").evaluateAll((items) =>
+      items
+        .map((item) =>
+          [...item.childNodes]
+            .filter((node) => node.nodeName !== "UL" && node.nodeName !== "OL")
+            .map((node) => node.textContent)
+            .join("")
+            .trim(),
+        )
+        .filter((text) => /(です|ます|ません)$/.test(text)),
+    );
+    expect(politeItems, path).toEqual([]);
+  }
 });
 
 test("Button標本は実装例のコードを重ねず状態とvariantだけを表示する", async ({ page }) => {
@@ -123,10 +218,6 @@ test("Scrapbox Card Listの標本は実在するCosenseのページへリンク�
 });
 
 test("カタログの面には影を付けず、罫線で区切る", async ({ page }) => {
-  await page.goto("/design-system");
-  await expect(page.locator(".scope-note")).toHaveCSS("box-shadow", "none");
-  await expect(page.locator(".spec-page-link").first()).toHaveCSS("box-shadow", "none");
-
   await page.goto("/design-system/foundations#radius");
   await expect(page.locator("#radius > .demo")).toHaveCSS("box-shadow", "none");
 
@@ -136,6 +227,31 @@ test("カタログの面には影を付けず、罫線で区切る", async ({ pa
   await expect(shadowSpecimens).toContainText("--shadow-overlay");
   await expect(page.locator("#radius")).not.toContainText("--shadow-card");
 });
+
+for (const { theme, name } of [
+  { theme: "light", name: "ライト" },
+  { theme: "dark", name: "ダーク" },
+] as const) {
+  test(`${name}の色の標本には、画面で使っている値を添える`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/design-system/foundations#color");
+
+    // 標本の値はビルド時にCSSから読むため、ブラウザが使っている値と照らす
+    const fields = await page.locator(".color-map [data-token]").evaluateAll((elements) => {
+      const tokens = getComputedStyle(document.documentElement);
+      return elements.map((element) => {
+        const token = element.getAttribute("data-token") ?? "";
+        const shown = [...element.querySelectorAll(":scope > code")]
+          .filter((value) => getComputedStyle(value).display !== "none")
+          .map((value) => value.textContent);
+        return { token, shown, used: [tokens.getPropertyValue(token)] };
+      });
+    });
+
+    expect(fields.length).toBeGreaterThan(0);
+    for (const { token, shown, used } of fields) expect(shown, token).toEqual(used);
+  });
+}
 
 test("モーションはUIとキャラクターに分け、それぞれのトークンだけを並べる", async ({ page }) => {
   await page.goto("/design-system/foundations#motion");
@@ -171,57 +287,52 @@ test("記事ページの仕様をパターンページに統合して表示す�
 
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "パターン" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "8-3. 記事ページ" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "記事ページ", exact: true }),
+  ).toBeVisible();
   await expect(page.locator("#reading-model")).toBeVisible();
   await expect(page.locator("#reading-layout")).toBeVisible();
-  await expect(page.locator("#reading-layout .lane-header")).toContainText("記事ヘッダー");
-  await expect(page.locator("#reading-layout .lane-character-area")).toContainText(
-    "記事ヘッダー右側の余白",
-  );
+  await expect(page.locator("#reading-layout .lane-header")).toContainText("シェルの1〜16列");
   await expect(page.locator("#reading-typography")).toBeVisible();
   await expect(page.locator("#figure-pattern")).toBeVisible();
   await expect(page.locator("#code-pattern")).toBeVisible();
-  await expect(
-    page
-      .getByRole("navigation", { name: "デザインシステム" })
-      .getByRole("link", { name: "記事ページ", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#article-reading");
 });
 
 test("記事ページを記事要素ではなくページの型として分類する", async ({ page }) => {
   await page.goto("/design-system/patterns#article-reading");
 
   await expect(page.locator("#article > .spec-item > h3")).toHaveText([
-    "7-1. Markdown本文",
-    "7-2. Callout",
-    "7-3. Link Card",
-    "7-4. Code Copy / Image",
+    "Markdown本文",
+    "Callout",
+    "Link Card",
+    "Code Copy / Image",
   ]);
   await expect(page.locator("#pages > .spec-item > h3")).toHaveText([
-    "8-1. ホーム",
-    "8-2. 記事一覧",
-    "8-3. 記事ページ",
-    "8-4. 検索ユーティリティ",
-    "8-5. ポリシー・状態",
+    "ホーム",
+    "記事一覧",
+    "記事ページ",
+    "検索ユーティリティ",
+    "ポリシー・状態",
   ]);
   await expect(page.locator("#pages > #article-reading")).toBeVisible();
-
-  const navigation = page.getByRole("navigation", { name: "デザインシステム" });
-  await expect(navigation.getByRole("link", { name: "記事ページ", exact: true })).toHaveAttribute(
-    "href",
-    "/design-system/patterns#article-reading",
-  );
-  await expect(navigation.getByText("記事読書設計", { exact: true })).toHaveCount(0);
 });
 
-test("Header標本は本番と同じ著者の写真を表示する", async ({ page }) => {
+test("Headerの標本では、写真が大文字の上端と下端の線から同じだけ出る", async ({ page }) => {
   await page.goto("/design-system/components#global-navigation");
 
-  const headerSpecimen = page.locator("#global-navigation");
-  const brandMark = headerSpecimen.locator(".site-brand-demo img");
+  const { above, below } = await page
+    .locator("#global-navigation .brand-specimen")
+    .evaluate((specimen) => {
+      const photo = specimen.querySelector("img")?.getBoundingClientRect();
+      const capHeight = specimen
+        .querySelector(".brand-specimen__cap-height")
+        ?.getBoundingClientRect();
+      if (!photo || !capHeight) throw new Error("写真か大文字の高さの線がありません");
+      return { above: capHeight.top - photo.top, below: photo.bottom - capHeight.bottom };
+    });
 
-  await expect(brandMark).toHaveAttribute("src", "/images/kuri_photo.png");
-  await expect(brandMark).toHaveAttribute("alt", "");
+  expect(above).toBeGreaterThan(0);
+  expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
 });
 
 test("目次標本はモバイル幅でインライン目次を開閉できる", async ({ page }) => {
@@ -239,13 +350,6 @@ test("目次標本はモバイル幅でインライン目次を開閉できる",
   await trigger.click();
   await expect(specimen.getByRole("navigation", { name: "目次" })).toBeVisible();
   await expect(specimen.getByRole("button", { name: "目次を閉じる" })).toBeVisible();
-});
-
-test("Mediumでは記事ヘッダーのキャラクター領域を表示しない", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 900 });
-  await page.goto("/design-system/patterns#reading-layout");
-
-  await expect(page.locator("#reading-layout .lane-character-area")).toBeHidden();
 });
 
 test("本文組版の標本も768pxからMediumの文字サイズを使う", async ({ page }) => {
@@ -266,99 +370,67 @@ test("本文組版の標本は記事本文と同じ43icの上限で折り返す"
   expect(width).toBeCloseTo(17 * 43, 0);
 });
 
-test("サイドバーはどのページでも全カテゴリの項目を保持する", async ({ page }) => {
-  await page.goto("/design-system/foundations");
+test("目次は、本文の見出しを同じ順序と文言で並べる", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
 
-  const navigation = page.getByRole("navigation", { name: "デザインシステム" });
-  const typographyLink = navigation.getByRole("link", { name: "タイポグラフィ", exact: true });
-  const buttonLink = navigation.getByRole("link", {
-    name: "ボタン",
-    exact: true,
-    includeHidden: true,
-  });
-  const stateMessageLink = navigation.getByRole("link", {
-    name: "状態メッセージ",
-    exact: true,
-    includeHidden: true,
-  });
-  await expect(typographyLink).toHaveCount(1);
-  await expect(buttonLink).toHaveCount(1);
-  await expect(stateMessageLink).toHaveCount(1);
-  await expect(typographyLink).toBeVisible();
-  await expect(buttonLink).toBeHidden();
-  await expect(stateMessageLink).toBeHidden();
+  for (const path of [
+    "/design-system/foundations",
+    "/design-system/components",
+    "/design-system/patterns",
+    "/design-system/content",
+    "/design-system/governance",
+  ]) {
+    await page.goto(path);
 
-  await page.goto("/design-system/content");
-  const contentNavigation = page.getByRole("navigation", { name: "デザインシステム" });
-  const contentTypographyLink = contentNavigation.getByRole("link", {
-    name: "タイポグラフィ",
-    exact: true,
-    includeHidden: true,
-  });
-  const contentStateMessageLink = contentNavigation.getByRole("link", {
-    name: "状態メッセージ",
-    exact: true,
-    includeHidden: true,
-  });
-  await expect(contentTypographyLink).toHaveCount(1);
-  await expect(contentStateMessageLink).toHaveCount(1);
-  await expect(contentTypographyLink).toBeHidden();
-  await expect(contentStateMessageLink).toBeVisible();
+    const headings = await page.locator(".spec > h2, .spec-item > h3").evaluateAll((elements) =>
+      elements.map((heading) => ({
+        text: heading.textContent,
+        href: `#${heading.parentElement?.id}`,
+      })),
+    );
+    const items = await page
+      .getByRole("complementary")
+      .getByRole("navigation", { name: "目次" })
+      .getByRole("link")
+      .evaluateAll((links) =>
+        links.map((link) => ({ text: link.textContent, href: link.getAttribute("href") })),
+      );
+
+    expect(headings.length, path).toBeGreaterThan(0);
+    expect(items, path).toEqual(headings);
+  }
 });
 
-test("サイドバーの章見出しから対応するフラグメントへ移動できる", async ({ page }) => {
+test("目次から移動すると、見出しをHeaderの下に表示し、現在位置を示す", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/design-system/patterns");
+  await expect(page.locator(".chapter-toc astro-island:not([ssr])")).toBeAttached();
 
-  const navigation = page.getByRole("navigation", { name: "デザインシステム" });
-  await expect(
-    navigation.getByRole("link", { name: "3. 状態の体系", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#states");
-  await expect(
-    navigation.getByRole("link", { name: "7. 記事コンテンツ", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#article");
-  await expect(
-    navigation.getByRole("link", { name: "8. ページの型", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#pages");
+  const link = page
+    .getByRole("complementary")
+    .getByRole("navigation", { name: "目次" })
+    .getByRole("link", { name: "記事コンテンツ", exact: true });
+  await link.click();
 
-  await navigation.getByRole("link", { name: "7. 記事コンテンツ", exact: true }).click();
   await expect(page).toHaveURL(/\/design-system\/patterns#article$/);
-  await expect(
-    page.locator("#article").getByRole("heading", {
-      level: 2,
-      name: "7. 記事コンテンツ",
-    }),
-  ).toBeVisible();
-});
-
-test("現在のカテゴリだけを初期展開し、複数カテゴリを開閉できる", async ({ page }) => {
-  await page.goto("/design-system/foundations");
-
-  const navigation = page.getByRole("navigation", { name: "デザインシステム" });
-  const foundationsToggle = navigation.getByRole("button", {
-    name: "基盤のセクションを開閉",
-  });
-  const componentsToggle = navigation.getByRole("button", {
-    name: "コンポーネントのセクションを開閉",
-  });
-
-  await expect(foundationsToggle).toHaveAttribute("aria-expanded", "true");
-  await expect(componentsToggle).toHaveAttribute("aria-expanded", "false");
-
-  await componentsToggle.click();
-  await expect(foundationsToggle).toHaveAttribute("aria-expanded", "true");
-  await expect(componentsToggle).toHaveAttribute("aria-expanded", "true");
-  await expect(navigation.getByRole("link", { name: "ボタン", exact: true })).toBeVisible();
-
-  await foundationsToggle.click();
-  await expect(foundationsToggle).toHaveAttribute("aria-expanded", "false");
-  await expect(componentsToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(link).toHaveAttribute("aria-current", "location");
+  const headerBottom = await page
+    .getByRole("banner")
+    .evaluate((header) => header.getBoundingClientRect().bottom);
+  await expect
+    .poll(() => page.locator("#article").evaluate((section) => section.getBoundingClientRect().top))
+    .toBeLessThan(headerBottom + 60);
+  expect(
+    await page.locator("#article").evaluate((section) => section.getBoundingClientRect().top),
+  ).toBeGreaterThanOrEqual(headerBottom);
 });
 
 test("分割前のアンカーを新しいページへ引き継ぐ", async ({ page }) => {
   await page.goto("/design-system#typography");
 
   await expect(page).toHaveURL(/\/design-system\/foundations#typography$/);
-  await expect(page.getByRole("heading", { level: 3, name: "1-3. 文字階層" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "文字階層" })).toBeVisible();
 });
 
 test("旧記事読書設計URLからパターン内の統合位置へ移動する", async ({ page }) => {
@@ -384,7 +456,6 @@ test("実装とつながったデザインシステムを表示する", async ({
   ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,nofollow");
 
-  await expect(page.locator('body[data-layout="specimen-book"]')).toBeVisible();
   const header = page.getByRole("banner");
   await expect(header).toBeVisible();
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
@@ -398,20 +469,6 @@ test("実装とつながったデザインシステムを表示する", async ({
     "href",
     "https://scrapbox.io/kjr020/",
   );
-  await expect(page.locator("main > .toc")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "技術記事の静かな案内役" })).toHaveCount(0);
-  await expect(page.locator(".ds-hero")).toHaveCount(0);
-  await expect(page.locator(".ds-sidebar")).toHaveCount(0);
-
-  const categoryNavigation = page.getByRole("navigation", {
-    name: "デザインシステムのカテゴリ",
-  });
-  await expect(categoryNavigation.getByRole("link")).toHaveCount(5);
-  await expect(categoryNavigation.getByRole("link", { name: /^基盤/ })).toHaveAttribute(
-    "href",
-    "/design-system/foundations",
-  );
-  await expect(page.locator("#tokens")).toHaveCount(0);
 
   await page.goto("/design-system/foundations#color");
   await expect(page.locator('[data-token="--background"]')).toBeVisible();
@@ -505,8 +562,8 @@ test("ヘッダー・本文・コードで合意したフォントを使い分�
 
   await page.goto("/design-system/foundations#typography");
   const typographyDescription = page.locator("#typography > .rule-list");
-  await expect(typographyDescription).toContainText("Header、本文、見出しはNoto Sans JP");
-  await expect(typographyDescription).toContainText("コードとトークン名はJetBrains Mono");
+  await expect(typographyDescription).toContainText("Header、本文、見出しには、Noto Sans JPを使う");
+  await expect(typographyDescription).toContainText("コードとトークン名には、JetBrains Monoを使う");
   const codeFont = await page
     .locator("#typography code")
     .first()
@@ -514,123 +571,155 @@ test("ヘッダー・本文・コードで合意したフォントを使い分�
   expect(codeFont).toContain("JetBrains Mono");
 });
 
-test("デスクトップではセクションをサイドバーから移動できる", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("Wideでは、見出しを1列目、説明を5列目、目次を13列目から置く", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/design-system/foundations");
+  await expect(page.locator(".chapter-toc astro-island:not([ssr])")).toBeAttached();
 
-  const sidebar = page.getByRole("complementary", {
-    name: "デザインシステムの目次",
-  });
-  const navigation = sidebar.getByRole("navigation", {
-    name: "デザインシステム",
-  });
+  const { columns, edges } = await page.evaluate(() => {
+    const left = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`${selector}がありません`);
+      return element.getBoundingClientRect().left;
+    };
+    // Headerと本文が同じ列に乗ることを確かめるため、列の位置は.grid-16から実測する
+    const probe = document.createElement("div");
+    probe.className = "shell grid-16";
+    probe.innerHTML = "<i></i>".repeat(16);
+    document.body.append(probe);
+    const columns = [...probe.children].map((column) => column.getBoundingClientRect().left);
+    probe.remove();
 
-  await expect(sidebar).toBeVisible();
-  await expect(sidebar).toHaveCSS("position", "sticky");
-  await expect(navigation.getByRole("link", { name: "基盤", exact: true })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(navigation.getByRole("link", { name: "カラー" })).toHaveAttribute(
-    "href",
-    "/design-system/foundations#color",
-  );
+    const navigationLink = document.querySelector(".site-nav__link");
+    if (!navigationLink) throw new Error("移動先がありません");
+    const navigationText = document.createRange();
+    navigationText.selectNodeContents(navigationLink);
 
-  await navigation.getByRole("link", { name: "パターン", exact: true }).click();
-  await expect(
-    page
-      .getByRole("navigation", { name: "デザインシステム" })
-      .getByRole("link", { name: "記事ページ" }),
-  ).toHaveAttribute("href", "/design-system/patterns#article-reading");
-});
-
-test("サイドバーの現在位置は、Headerの現在地と同じ色にし、文字をsemiboldにする", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-
-  const headerCurrentStyle = await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Home", exact: true })
-    .evaluate((element) => {
-      const style = getComputedStyle(element);
-      return {
-        background: style.backgroundColor,
-        borderLeftWidth: style.borderLeftWidth,
-        color: style.color,
-      };
-    });
-
-  await page.goto("/design-system/foundations");
-
-  const currentLink = page
-    .getByRole("complementary", { name: "デザインシステムの目次" })
-    .getByRole("link", { name: "基盤", exact: true });
-
-  const currentStyle = await currentLink.evaluate((element) => {
-    const style = getComputedStyle(element);
     return {
-      background: style.backgroundColor,
-      borderLeftWidth: style.borderLeftWidth,
-      color: style.color,
-      fontWeight: style.fontWeight,
+      columns: { first: columns[0], fifth: columns[4], thirteenth: columns[12] },
+      edges: {
+        sectionHeading: left("#tokens > h2"),
+        itemHeading: left("#color > h3"),
+        specimen: left("#color > .demo"),
+        headerNavigation: navigationText.getBoundingClientRect().left,
+        chapter: left(".chapter-nav__list > :nth-child(2) > a"),
+        description: left("#color > .src"),
+        headerSearch: left(".site-search"),
+        tableOfContents: left(".chapter-toc h2"),
+      },
     };
   });
 
-  expect(currentStyle).toEqual({ ...headerCurrentStyle, fontWeight: "600" });
+  for (const edge of ["sectionHeading", "itemHeading", "specimen"] as const) {
+    expect(Math.abs(edges[edge] - columns.first), edge).toBeLessThanOrEqual(1);
+  }
+  for (const edge of ["headerNavigation", "chapter", "description"] as const) {
+    expect(Math.abs(edges[edge] - columns.fifth), edge).toBeLessThanOrEqual(1);
+  }
+  for (const edge of ["headerSearch", "tableOfContents"] as const) {
+    expect(Math.abs(edges[edge] - columns.thirteenth), edge).toBeLessThanOrEqual(1);
+  }
 });
 
-test("サイドバーの検索でセクションを絞り込める", async ({ page }) => {
+test("章の現在地は、Headerの現在地と同じ色と点で示す", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/design-system/foundations");
 
-  const sidebar = page.getByRole("complementary", {
-    name: "デザインシステムの目次",
-  });
-  await sidebar.getByRole("searchbox", { name: "セクションを検索" }).fill("タイポグラフィ");
-
-  await expect(sidebar.getByRole("link", { name: "タイポグラフィ" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "カラー" })).toBeHidden();
-});
-
-test("サイドバーから記事ページの仕様へ移動できる", async ({ page }) => {
-  await page.goto("/design-system/patterns#code-image");
-
-  const articleReadingLink = page
-    .getByRole("navigation", { name: "デザインシステム" })
-    .getByRole("link", { name: "記事ページ", exact: true });
-
-  await expect(articleReadingLink).toHaveAttribute(
-    "href",
-    "/design-system/patterns#article-reading",
+  const currentStyles = await page.locator('nav a[aria-current="page"]').evaluateAll((links) =>
+    links.map((link) => {
+      const style = getComputedStyle(link);
+      const dot = getComputedStyle(link, "::after");
+      return {
+        color: style.color,
+        fontWeight: style.fontWeight,
+        dotColor: dot.backgroundColor,
+        dotSize: dot.width,
+      };
+    }),
   );
-  await articleReadingLink.click();
-  await expect(page).toHaveURL(/\/design-system\/patterns#article-reading$/);
-  await expect(page.getByRole("heading", { level: 3, name: "8-3. 記事ページ" })).toBeVisible();
+
+  expect(currentStyles).toHaveLength(2);
+  const [header, chapter] = currentStyles;
+  expect(chapter).toEqual(header);
+  expect(chapter.dotSize).toBe("4px");
 });
 
-test("モバイルではサイドバーを折りたたみ目次として表示する", async ({ page }) => {
+test("Headerの検索は、カタログのどのページでも開ける", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  for (const path of [
+    "/design-system",
+    "/design-system/foundations",
+    "/design-system/components",
+    "/design-system/governance",
+  ]) {
+    await page.goto(path);
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /Search/ })
+      .click();
+
+    // 標本の中にも検索を置くと、2つ同時に開く
+    await expect(page.getByRole("dialog"), path).toHaveCount(1);
+    await expect(page.getByRole("dialog"), path).toBeVisible();
+  }
+});
+
+test("狭い画面では、目次を折りたたみ、章の移動の下に置く", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/design-system");
+  await page.goto("/design-system/foundations");
+  await expect(page.locator(".chapter-mobile-toc astro-island:not([ssr])")).toBeAttached();
 
-  const sidebar = page.getByRole("complementary", {
-    name: "デザインシステムの目次",
-  });
-  const toggle = sidebar.getByRole("button", { name: "ページとセクション" });
-
-  await expect(toggle).toBeVisible();
+  const toggle = page.locator(".chapter-mobile-toc").getByRole("button", { name: "目次を開く" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(sidebar.getByRole("navigation", { name: "デザインシステム" })).toBeVisible();
 
-  const viewport = await page.evaluate(() => ({
-    innerWidth: window.innerWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.innerWidth);
+  const contents = page.locator(".chapter-mobile-toc").getByRole("navigation", { name: "目次" });
+  await expect(contents.getByRole("link", { name: "文字階層", exact: true })).toBeVisible();
+  await contents.getByRole("link", { name: "文字階層", exact: true }).click();
+  await expect(page).toHaveURL(/#typography$/);
+  await expect(contents).toBeHidden();
 });
+
+for (const width of [320, 390, 768, 1024]) {
+  test(`${width}pxで、カタログの内容を画面の外へはみ出させない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+
+    for (const path of [
+      "/design-system",
+      "/design-system/foundations",
+      "/design-system/components",
+      "/design-system/patterns",
+      "/design-system/content",
+      "/design-system/governance",
+    ]) {
+      await page.goto(path);
+
+      // ページ全体は横方向を切り取るため、scrollWidthでははみ出しに気づけない
+      const overflowing = await page.locator("main *").evaluateAll((elements) => {
+        const isInsideScroller = (element: Element) => {
+          for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+            if (parent.tagName === "MAIN") return false;
+            if (getComputedStyle(parent).overflowX !== "visible") return true;
+          }
+          return false;
+        };
+        return elements
+          .filter((element) => {
+            const { right, width: elementWidth } = element.getBoundingClientRect();
+            return (
+              elementWidth > 0 &&
+              right > document.documentElement.clientWidth + 1 &&
+              !element.closest("svg") &&
+              !isInsideScroller(element)
+            );
+          })
+          .map((element) => element.outerHTML.slice(0, 80));
+      });
+      expect(overflowing, path).toEqual([]);
+    }
+  });
+}
 
 test("Tag interactionの正規仕様を実装された標本とともに表示する", async ({ page }) => {
   await page.goto("/design-system/components#badge");
@@ -654,7 +743,6 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.getByRole("heading", { level: 1, name: "パターン" })).toBeVisible();
   await expect(page).toHaveTitle("パターン - KJR020's Blog Design System");
   await expect(page.locator("body")).not.toContainText("Working Draft");
-  await expect(page.locator(".book-intro > .draft-kicker")).toHaveCount(0);
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
   await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts");
@@ -671,22 +759,6 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.getByText("正規仕様ではありません")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "パターンへ戻る" })).toHaveCount(0);
 
-  const sidebar = page.getByRole("complementary", {
-    name: "デザインシステムの目次",
-  });
-  await expect(sidebar.getByRole("link", { name: "パターン", exact: true })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(sidebar.getByRole("link", { name: "記事ページ", exact: true })).toHaveAttribute(
-    "href",
-    "/design-system/patterns#article-reading",
-  );
-  await expect(sidebar.getByRole("button", { name: "パターンのセクションを開閉" })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-
   await expect(page.locator("#reading-model")).toBeVisible();
   await expect(page.locator("#reading-layout")).toBeVisible();
   await expect(page.locator("#reading-typography")).toBeVisible();
@@ -698,7 +770,10 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.locator("#figure-pattern figcaption")).toBeVisible();
   await expect(page.locator("#figure-pattern figcaption")).not.toContainText(/FIGURE \d+/);
   await expect(page.locator("#figure-pattern")).toContainText(
-    "Reading lane(8 / 9)の左端へ揃え、枠は画像より広げない",
+    "Reading lane(8 / 9)の左端へそろえる",
+  );
+  await expect(page.locator("#figure-pattern")).toContainText(
+    "枠は画像の幅に合わせ、画像より広げない",
   );
   const imageTrigger = page.locator("#figure-pattern").getByRole("link", { name: /画像を拡大/ });
   await imageTrigger.click();
