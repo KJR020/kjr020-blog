@@ -1,8 +1,12 @@
 /** @vitest-environment node */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handlePagesRequest } from "../../../worker/api/pages";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 function mockSuccessfulScrapboxFetch() {
   return vi.fn().mockResolvedValue(
@@ -54,68 +58,180 @@ function callHandler(args: ReturnType<typeof createArgs>) {
   return handlePagesRequest(args.request, args.env, args.exec, args.project);
 }
 
+/** 応答を返したあとに続く処理（共有キャッシュへの保存と取り直し）が終わるまで待つ。 */
+async function waitForBackground(args: ReturnType<typeof createArgs>) {
+  await Promise.all(args.exec.waitUntil.mock.calls.map(([task]: [Promise<unknown>]) => task));
+}
+
+/** 1人がAPIを呼び、応答のあとに続く処理まで終わらせる。 */
+async function visit() {
+  const args = createArgs("KJR020");
+  const response = await callHandler(args);
+  await waitForBackground(args);
+  return response;
+}
+
+function upstreamPages(title: string) {
+  return Response.json({
+    pages: [{ id: "p1", title, image: null, descriptions: [], updated: 1_700_000_000 }],
+  });
+}
+
+async function readTitles(response: Response) {
+  const pages: { title: string }[] = await response.json();
+  return pages.map((page) => page.title);
+}
+
+/**
+ * 保存した応答を取り出せるCache API。本番ドメインと同じく、取り出すときにmax-ageを4時間へ延ばす。
+ * 保存期間は再現しない。1日で消えることは`pnpm test:cache`で確かめる。
+ */
+function createMemoryCache() {
+  const entries = new Map<string, Response>();
+  return {
+    match: vi.fn(async (key: Request) => {
+      const cached = entries.get(key.url)?.clone();
+      cached?.headers.set("Cache-Control", "public, max-age=14400");
+      return cached;
+    }),
+    put: vi.fn(async (key: Request, response: Response) => {
+      entries.set(key.url, response);
+    }),
+  };
+}
+
 describe("GET /api/pages/:project", () => {
-  it("キャッシュHITでは上流に接続せず保存済みJSONを返す", async () => {
-    const cached = new Response(JSON.stringify([{ id: "cached" }]), {
-      headers: { "Cache-Control": "public, max-age=300, s-maxage=600" },
+  describe("共有キャッシュ", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
     });
-    const match = vi.fn().mockResolvedValue(cached);
-    const put = vi.fn();
-    vi.stubGlobal("caches", { default: { match, put } });
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const res = await callHandler(createArgs("KJR020"));
-    expect(await res.json()).toEqual([{ id: "cached" }]);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(put).not.toHaveBeenCalled();
+
+    it("一覧がない場合、上流から取得して返し、固定のキーで1日のあいだ保存する", async () => {
+      const cache = createMemoryCache();
+      vi.stubGlobal("caches", { default: cache });
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(upstreamPages("最初の一覧")));
+      const args = createArgs("KJR020", {
+        url: "https://preview.example.dev/api/pages/KJR020?limit=1&unknown=x",
+      });
+
+      const response = await callHandler(args);
+      await waitForBackground(args);
+
+      expect(response.status).toBe(200);
+      expect(await readTitles(response)).toEqual(["最初の一覧"]);
+      const [key, stored] = cache.put.mock.calls[0];
+      expect(key.url).toBe("https://preview.example.dev/api/pages/KJR020?limit=100");
+      expect(stored.headers.get("Cache-Control")).toBe("public, s-maxage=86400");
+      expect(args.exec.waitUntil).toHaveBeenCalledTimes(1);
+    });
+
+    it("取得から600秒たっていない一覧がある場合、上流へ接続せずに返す", async () => {
+      vi.stubGlobal("caches", { default: createMemoryCache() });
+      const fetchMock = vi.fn().mockResolvedValue(upstreamPages("最初の一覧"));
+      vi.stubGlobal("fetch", fetchMock);
+      await visit();
+      vi.advanceTimersByTime(599_000);
+
+      expect(await readTitles(await visit())).toEqual(["最初の一覧"]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("取得から600秒たった一覧がある場合、上流を待たずに返し、次からは取り直した一覧を返す", async () => {
+      vi.stubGlobal("caches", { default: createMemoryCache() });
+      let respond: (response: Response) => void = () => {};
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(upstreamPages("最初の一覧"))
+        .mockReturnValueOnce(
+          new Promise<Response>((resolve) => {
+            respond = resolve;
+          }),
+        );
+      vi.stubGlobal("fetch", fetchMock);
+      await visit();
+      vi.advanceTimersByTime(600_000);
+
+      const args = createArgs("KJR020");
+      const beforeUpstreamResponds = await callHandler(args);
+      expect(await readTitles(beforeUpstreamResponds)).toEqual(["最初の一覧"]);
+
+      respond(upstreamPages("取り直した一覧"));
+      await waitForBackground(args);
+      expect(await readTitles(await visit())).toEqual(["取り直した一覧"]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("取り直しに失敗した場合、保存済みの一覧を返し続け、失敗を記録する", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("caches", { default: createMemoryCache() });
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValueOnce(upstreamPages("最初の一覧"))
+          .mockImplementation(async () => new Response("Unauthorized", { status: 401 })),
+      );
+      await visit();
+      vi.advanceTimersByTime(600_000);
+
+      expect(await readTitles(await visit())).toEqual(["最初の一覧"]);
+      expect(await readTitles(await visit())).toEqual(["最初の一覧"]);
+      expect(JSON.parse(consoleError.mock.calls[0][0])).toMatchObject({
+        type: "auth_expired",
+        upstream_status: 401,
+      });
+    });
+
+    it.each([
+      { elapsedSeconds: 58 },
+      { elapsedSeconds: 10_800 },
+    ])("$elapsedSeconds秒前の一覧を返す場合、ブラウザには300秒の再利用期間と取得からの秒数を伝える", async ({
+      elapsedSeconds,
+    }) => {
+      vi.stubGlobal("caches", { default: createMemoryCache() });
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockImplementation(async () => upstreamPages("最初の一覧")),
+      );
+      await visit();
+      vi.advanceTimersByTime(elapsedSeconds * 1000);
+
+      expect(Object.fromEntries((await visit()).headers)).toEqual({
+        "content-type": "application/json",
+        "cache-control": "public, max-age=300",
+        age: String(elapsedSeconds),
+      });
+    });
+
+    it("読み取りに失敗した場合、上流から取得した一覧を返す", async () => {
+      vi.stubGlobal("caches", {
+        default: {
+          match: vi.fn().mockRejectedValue(new Error("cache unavailable")),
+          put: vi.fn().mockResolvedValue(undefined),
+        },
+      });
+      const fetchMock = mockSuccessfulScrapboxFetch();
+      vi.stubGlobal("fetch", fetchMock);
+
+      expect((await visit()).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("保存に失敗した場合も、上流から取得した一覧を返す", async () => {
+      vi.stubGlobal("caches", {
+        default: {
+          match: vi.fn().mockResolvedValue(undefined),
+          put: vi.fn().mockImplementation(() => {
+            throw new Error("write unavailable");
+          }),
+        },
+      });
+      vi.stubGlobal("fetch", mockSuccessfulScrapboxFetch());
+
+      expect((await visit()).status).toBe(200);
+    });
   });
 
-  it("キャッシュMISSでは固定キーに200レスポンスを保存する", async () => {
-    const match = vi.fn().mockResolvedValue(undefined);
-    const put = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal("caches", { default: { match, put } });
-    vi.stubGlobal("fetch", mockSuccessfulScrapboxFetch());
-    const args = createArgs("KJR020", {
-      url: "https://preview.example.dev/api/pages/KJR020?limit=1&unknown=x",
-    });
-    const res = await callHandler(args);
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300, s-maxage=600");
-    expect(match.mock.calls[0][0].url).toBe(
-      "https://preview.example.dev/api/pages/KJR020?limit=100",
-    );
-    expect(put.mock.calls[0][0].url).toBe("https://preview.example.dev/api/pages/KJR020?limit=100");
-    expect((await put.mock.calls[0][1].json())[0].id).toBe("p1");
-    expect(args.exec.waitUntil).toHaveBeenCalledTimes(1);
-  });
-
-  it("キャッシュ読み取り失敗時も上流データを返す", async () => {
-    vi.stubGlobal("caches", {
-      default: {
-        match: vi.fn().mockRejectedValue(new Error("cache unavailable")),
-        put: vi.fn().mockResolvedValue(undefined),
-      },
-    });
-    const fetchMock = mockSuccessfulScrapboxFetch();
-    vi.stubGlobal("fetch", fetchMock);
-    const res = await callHandler(createArgs("KJR020"));
-    expect(res.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("キャッシュ保存が同期的に失敗しても200を返す", async () => {
-    vi.stubGlobal("caches", {
-      default: {
-        match: vi.fn().mockResolvedValue(undefined),
-        put: vi.fn().mockImplementation(() => {
-          throw new Error("write unavailable");
-        }),
-      },
-    });
-    vi.stubGlobal("fetch", mockSuccessfulScrapboxFetch());
-    const res = await callHandler(createArgs("KJR020"));
-    expect(res.status).toBe(200);
-  });
   it("KJR020以外の有効なprojectを400で拒否し、上流へ接続しない", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -178,12 +294,12 @@ describe("GET /api/pages/:project", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("成功レスポンスはBrowser 300秒・共有キャッシュ600秒", async () => {
+  it("上流から取得した一覧を返す場合、ブラウザに300秒の再利用を許可する", async () => {
     vi.stubGlobal("fetch", mockSuccessfulScrapboxFetch());
     const args = createArgs("KJR020");
     const res = await callHandler(args);
     expect(res.status).toBe(200);
-    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300, s-maxage=600");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
   });
 
   it("許可済みOriginからでもCORSヘッダーを付与しない", async () => {
