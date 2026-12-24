@@ -12,6 +12,9 @@ export default defineConfig({
     "{testDir}/{testFileDir}/{testFileName}-snapshots/{projectName}/{arg}-{platform}{ext}",
   expect: {
     toHaveScreenshot: {
+      // 既定値の0.2では、背景を紙色から白へ変えるような画面全体の淡い色の変化を見逃す。
+      // 色差は紙色と白で約0.02、ダークの紙色と黒で約0.013なので、それより小さくする。
+      threshold: 0.01,
       maxDiffPixelRatio: 0.005,
       animations: "disabled",
       stylePath: "./tests/e2e/snapshot.css",
