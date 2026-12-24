@@ -252,6 +252,8 @@
     text-rendering: optimizeLegibility;
     /* 1行に入らない長いコード名やURLだけ、語の途中で折る */
     overflow-wrap: break-word;
+    /* 小書きの仮名と長音記号を行の先頭に置かない */
+    line-break: strict;
   }
 
   ::selection {

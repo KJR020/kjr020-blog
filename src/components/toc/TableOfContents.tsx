@@ -36,10 +36,11 @@ function TableOfContentsInner({
       {/* デスクトップ表示: スティッキーサイドバー */}
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
-          <h2 className="mb-4 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
+          <h2 className="mb-2 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
 
           <nav
-            className="max-h-[calc(100vh-11rem)] overflow-y-auto pl-8"
+            // 上下の余白と同じ幅だけ端を薄くし、長い目次が文字の途中で切れて見えないようにする
+            className="max-h-[calc(100vh-10.5rem)] overflow-y-auto pt-2 pb-4 pl-8 [mask-image:linear-gradient(transparent,#000_0.5rem,#000_calc(100%-1rem),transparent)]"
             aria-label="目次"
             data-toc-scroll-container="true"
           >

@@ -74,22 +74,28 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     <article class="min-w-0" data-pagefind-body>
       <header class="post-article-header grid-16">
         <div class="post-header-content min-w-0">
-          <p class="post-header-meta type-meta">
+          {/* 題名とタグは検索の対象に残し、抜粋には本文だけを出す。題名はPagefindがh1から読み取る */}
+          <p class="post-header-meta type-meta" data-pagefind-ignore>
             <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
           </p>
           <h1
             class="post-title type-heading"
+            data-pagefind-ignore
             style={`--title-width: ${estimateTitleWidth(post.data.title, 3)}`}
           >
             <PostTitle title={post.data.title} />
           </h1>
           {post.data.description && <p class="post-lead">{post.data.description}</p>}
-          <TagList tags={post.data.tags ?? []} size="md" />
+          {(post.data.tags?.length ?? 0) > 0 && (
+            <div data-pagefind-ignore data-pagefind-meta="tags">
+              <TagList tags={post.data.tags ?? []} size="md" />
+            </div>
+          )}
         </div>
       </header>
 
       {showsTableOfContents && (
-        <div class="post-mobile-toc lg:hidden">
+        <div class="post-mobile-toc lg:hidden" data-pagefind-ignore>
           <TableOfContents headings={headings} variant="mobile" client:load />
         </div>
       )}
@@ -117,7 +123,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
         {/* デスクトップ用目次（右側サイドバー） */}
         {showsTableOfContents && (
-          <aside class="post-desktop-toc hidden lg:block">
+          <aside class="post-desktop-toc hidden lg:block" data-pagefind-ignore>
             <TableOfContents
               headings={headings}
               variant="desktop"
@@ -410,6 +416,15 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose li {
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
+  }
+
+  /* 子の一覧を、次の項目より親の項目へ近づける */
+  .prose li > :is(ul, ol) {
+    margin-top: 0.25rem;
+  }
+
+  .prose li > p:has(+ :is(ul, ol)) {
+    margin-bottom: 0;
   }
 
   .prose li::marker {
