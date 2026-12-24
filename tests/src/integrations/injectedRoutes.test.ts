@@ -26,6 +26,7 @@ const designSystemPatterns = [
 const testFixturePatterns = [
   "/__test/home",
   "/__test/posts",
+  "/__test/tags/[tag]",
   "/__test/404",
   "/en/__test/home",
   "/en/__test/posts",
