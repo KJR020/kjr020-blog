@@ -29,7 +29,7 @@ Vueでは、コンポーネントの再利用するための仕組みが用意�
 それが、Child Componentです。
 子コンポーネントを作成して、親コンポーネントで使用することができます。
 
-実際のチュートリアルのコードを見てみます
+実際のチュートリアルのコードを見てみます。
 Composition APIとSFC(Single File Component)を前提としています。
 
 #### Child Componentの作成
