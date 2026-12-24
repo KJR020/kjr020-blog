@@ -427,9 +427,11 @@
   --padding-x: 1.272rem;
   --padding-y: 0.886rem;
   --border-radius: calc(var(--radius) - 1px);
+  --rlc-image-max: 116px;
+  --rlc-image-height: 116px;
 
   display: grid;
-  grid-template-columns: 1fr 116px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   width: 100%;
   margin-bottom: 1.25em;
@@ -446,12 +448,12 @@
 
 /*
  * 記事本文と確認用カタログの本文領域では、使える幅が置き場所で変わる。
- * そのため画像の大きさは、最も近いコンテナの幅で切り替える。
+ * そのため画像の幅の上限は、最も近いコンテナの幅で切り替える。
  * 28.5rem未満で幅220pxの画像を並べると、本文の列が画像の列より狭くなる。
  */
 @container (width >= 28.5rem) {
   .rlc-container {
-    grid-template-columns: 1fr 220px;
+    --rlc-image-max: 220px;
   }
 }
 
@@ -520,38 +522,30 @@
   white-space: nowrap;
 }
 
+/* 画像の列は、高さを揃えて幅を画像の縦横比に合わせる。縦長の表紙でも、左右に空きを作らず全体を収める */
 .rlc-image-container {
+  display: grid;
   grid-column: 2;
-  aspect-ratio: 1 / 1;
-}
-
-@container (width >= 28.5rem) {
-  .rlc-image-container {
-    aspect-ratio: 1.91 / 1;
-  }
+  align-items: center;
+  border-inline-start: 1px solid var(--border);
 }
 
 /* .prose img の width / height: auto との競合を避ける */
 .rlc-image,
 .prose .rlc-image {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  max-width: var(--rlc-image-max);
+  height: var(--rlc-image-height);
   margin: 0;
   object-fit: cover;
-}
-
-/* 横長の枠では、書籍の表紙のような縦長の画像も題字を切らずに収める */
-@container (width >= 28.5rem) {
-  .rlc-image,
-  .prose .rlc-image {
-    object-fit: contain;
-  }
 }
 
 /* OG画像なし時のフォールバック: ドメインアイコン表示 */
 .rlc-container:not(:has(.rlc-image-container))::after,
 .rlc-image-container:has(.rlc-image[src=""]) {
   grid-column: 2;
+  inline-size: var(--rlc-image-max);
+  min-block-size: var(--rlc-image-height);
   background-color: var(--muted);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238a8178' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
   background-position: center;
@@ -733,6 +727,21 @@
   .mobile-menu-item {
     animation: none;
   }
+}
+
+/* 字の左の空きを打ち消し、項目名の左端を罫線の左端へ揃える */
+.mobile-menu-link > span {
+  margin-inline-start: -0.067em;
+}
+
+/* 現在地は、Headerと同じく色と点で示す */
+.mobile-menu-link[aria-current="page"]::after {
+  inline-size: 8px;
+  block-size: 8px;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--brand);
+  content: "";
 }
 
 /* CommandPalette: 開くときに少し下から浮かび上がらせる */

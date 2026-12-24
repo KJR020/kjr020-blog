@@ -179,12 +179,11 @@ body[data-layout="specimen-book"] :where(a, button, input, summary):focus-visibl
   color: var(--foreground);
 }
 
-.sidebar-disclosure > span {
-  line-height: 1;
+.sidebar-disclosure-mark {
   transition: transform 180ms ease;
 }
 
-.sidebar-disclosure[aria-expanded="true"] > span {
+.sidebar-disclosure[aria-expanded="true"] > .sidebar-disclosure-mark {
   transform: rotate(90deg);
 }
 
@@ -1455,7 +1454,6 @@ ol.rule-list {
 
   .sidebar-toggle-mark {
     color: var(--muted-foreground);
-    font-family: var(--font-mono);
   }
 
   .design-system-sidebar[data-open="true"] .sidebar-toggle-mark {
@@ -1668,7 +1666,7 @@ ol.rule-list {
     transition-duration: 0s;
   }
 
-  .sidebar-disclosure > span {
+  .sidebar-disclosure-mark {
     transition-duration: 0s;
   }
 
