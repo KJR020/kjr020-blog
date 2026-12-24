@@ -25,7 +25,7 @@ interface Props {
 const { post, headingLevel = 3, dateFormat = "full" } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const locale = localeOf(Astro.url.pathname);
-const href = localizePath(`/posts/${post.id}`, locale);
+const href = localizePath(`/posts/${post.id}/`, locale);
 const visibleDate =
   dateFormat === "monthDay"
     ? formatPostMonthDay(post.data.date, locale)

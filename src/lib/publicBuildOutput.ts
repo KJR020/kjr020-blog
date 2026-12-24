@@ -188,7 +188,7 @@ export function findPublicBuildOutputProblems({
   const outputFiles = new Set(files);
 
   for (const { href } of designSystemPages) {
-    const file = `${href.slice(1)}/index.html`;
+    const file = `${href.slice(1)}index.html`;
     if (!outputFiles.has(file)) {
       problems.push(`${file}: デザインシステムのページが出力されていません`);
       continue;

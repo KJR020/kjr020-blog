@@ -16,10 +16,10 @@
 | ページ | 日本語版 | 英語版 |
 | --- | --- | --- |
 | ホーム | `/` | `/en/` |
-| 記事一覧 | `/posts` | `/en/posts` |
-| 記事 | `/posts/{記事ID}` | `/en/posts/{英語の記事ID}` |
-| タグ | `/tags/{タグ}` | `/en/tags/{英語のタグ}` |
-| プライバシーポリシー | `/privacy` | `/en/privacy` |
+| 記事一覧 | `/posts/` | `/en/posts/` |
+| 記事 | `/posts/{記事ID}/` | `/en/posts/{英語の記事ID}/` |
+| タグ | `/tags/{タグ}/` | `/en/tags/{英語のタグ}/` |
+| プライバシーポリシー | `/privacy/` | `/en/privacy/` |
 | RSS | `/rss.xml` | `/en/rss.xml` |
 | サイトのOGP | `/og-image.png` | `/en/og-image.png` |
 | 記事のOGP | `/og/posts/{記事ID}.png` | `/en/og/posts/{英語の記事ID}.png` |
@@ -35,11 +35,11 @@
 ```text
 content/posts/
 ├── database/
-│   ├── deadlock-dependency-graph.md             → /posts/database/deadlock-dependency-graph
-│   └── deadlock-dependency-graph.en.md          → /en/posts/database/deadlock-dependency-graph
+│   ├── deadlock-dependency-graph.md             → /posts/database/deadlock-dependency-graph/
+│   └── deadlock-dependency-graph.en.md          → /en/posts/database/deadlock-dependency-graph/
 └── aws/
     ├── IAM_Identity_Centerについて調べた.md
-    └── IAM_Identity_Centerについて調べた.en.md  → /en/posts/aws/what-is-iam-identity-center
+    └── IAM_Identity_Centerについて調べた.en.md  → /en/posts/aws/what-is-iam-identity-center/
 ```
 
 frontmatterには原文と同じ項目を使う。次の項目だけは扱いが異なる。

@@ -229,7 +229,7 @@ test("記事ページの仕様をパターンページに統合して表示す�
     page
       .getByRole("navigation", { name: "デザインシステム" })
       .getByRole("link", { name: "記事ページ", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#article-reading");
+  ).toHaveAttribute("href", "/design-system/patterns/#article-reading");
 });
 
 test("記事ページを記事要素ではなくページの型として分類する", async ({ page }) => {
@@ -253,7 +253,7 @@ test("記事ページを記事要素ではなくページの型として分類�
   const navigation = page.getByRole("navigation", { name: "デザインシステム" });
   await expect(navigation.getByRole("link", { name: "記事ページ", exact: true })).toHaveAttribute(
     "href",
-    "/design-system/patterns#article-reading",
+    "/design-system/patterns/#article-reading",
   );
   await expect(navigation.getByText("記事読書設計", { exact: true })).toHaveCount(0);
 });
@@ -362,16 +362,16 @@ test("サイドバーの章見出しから対応するフラグメントへ移�
   const navigation = page.getByRole("navigation", { name: "デザインシステム" });
   await expect(
     navigation.getByRole("link", { name: "3. 状態の体系", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#states");
+  ).toHaveAttribute("href", "/design-system/patterns/#states");
   await expect(
     navigation.getByRole("link", { name: "7. 記事コンテンツ", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#article");
+  ).toHaveAttribute("href", "/design-system/patterns/#article");
   await expect(
     navigation.getByRole("link", { name: "8. ページの型", exact: true }),
-  ).toHaveAttribute("href", "/design-system/patterns#pages");
+  ).toHaveAttribute("href", "/design-system/patterns/#pages");
 
   await navigation.getByRole("link", { name: "7. 記事コンテンツ", exact: true }).click();
-  await expect(page).toHaveURL(/\/design-system\/patterns#article$/);
+  await expect(page).toHaveURL(/\/design-system\/patterns\/#article$/);
   await expect(
     page.locator("#article").getByRole("heading", {
       level: 2,
@@ -407,7 +407,7 @@ test("現在のカテゴリだけを初期展開し、複数カテゴリを開�
 test("分割前のアンカーを新しいページへ引き継ぐ", async ({ page }) => {
   await page.goto("/design-system#typography");
 
-  await expect(page).toHaveURL(/\/design-system\/foundations#typography$/);
+  await expect(page).toHaveURL(/\/design-system\/foundations\/#typography$/);
   await expect(page.getByRole("heading", { level: 3, name: "1-3. 文字階層" })).toBeVisible();
 });
 
@@ -418,7 +418,7 @@ test("旧記事読書設計URLからパターン内の統合位置へ移動す�
   ]) {
     await page.goto(legacyUrl);
 
-    await expect(page).toHaveURL(/\/design-system\/patterns#article-reading$/);
+    await expect(page).toHaveURL(/\/design-system\/patterns\/#article-reading$/);
   }
 });
 
@@ -438,7 +438,7 @@ test("実装とつながったデザインシステムを表示する", async ({
   const header = page.getByRole("banner");
   await expect(header).toBeVisible();
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
-  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts");
+  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts/");
   await expect(header.getByRole("link", { name: "Design System" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -459,7 +459,7 @@ test("実装とつながったデザインシステムを表示する", async ({
   await expect(categoryNavigation.getByRole("link")).toHaveCount(5);
   await expect(categoryNavigation.getByRole("link", { name: /^基盤/ })).toHaveAttribute(
     "href",
-    "/design-system/foundations",
+    "/design-system/foundations/",
   );
   await expect(page.locator("#tokens")).toHaveCount(0);
 
@@ -583,7 +583,7 @@ test("デスクトップではセクションをサイドバーから移動で�
   );
   await expect(navigation.getByRole("link", { name: "カラー" })).toHaveAttribute(
     "href",
-    "/design-system/foundations#color",
+    "/design-system/foundations/#color",
   );
 
   await navigation.getByRole("link", { name: "パターン", exact: true }).click();
@@ -591,7 +591,7 @@ test("デスクトップではセクションをサイドバーから移動で�
     page
       .getByRole("navigation", { name: "デザインシステム" })
       .getByRole("link", { name: "記事ページ" }),
-  ).toHaveAttribute("href", "/design-system/patterns#article-reading");
+  ).toHaveAttribute("href", "/design-system/patterns/#article-reading");
 });
 
 test("サイドバーの現在位置は、Headerの現在地と同じ色にし、文字をsemiboldにする", async ({
@@ -653,10 +653,10 @@ test("サイドバーから記事ページの仕様へ移動できる", async ({
 
   await expect(articleReadingLink).toHaveAttribute(
     "href",
-    "/design-system/patterns#article-reading",
+    "/design-system/patterns/#article-reading",
   );
   await articleReadingLink.click();
-  await expect(page).toHaveURL(/\/design-system\/patterns#article-reading$/);
+  await expect(page).toHaveURL(/\/design-system\/patterns\/#article-reading$/);
   await expect(page.getByRole("heading", { level: 3, name: "8-3. 記事ページ" })).toBeVisible();
 });
 
@@ -688,7 +688,7 @@ test("Tag interactionの正規仕様を実装された標本とともに表示�
   const specification = page.locator('[data-specification="tag-interaction"]');
 
   await expect(page.getByRole("heading", { name: "Tag interaction" })).toBeVisible();
-  await expect(specification.locator('a[href="/tags/Astro"]')).toBeVisible();
+  await expect(specification.locator('a[href="/tags/Astro/"]')).toBeVisible();
   await expect(specification).toContainText("--foreground");
   await expect(specification).toContainText("--secondary");
   await expect(specification).toContainText("--duration-fast");
@@ -707,7 +707,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.locator(".book-intro > .draft-kicker")).toHaveCount(0);
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
-  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts");
+  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts/");
   await expect(header.getByRole("button", { name: /Search/ })).toBeVisible();
   await expect(header.getByRole("link", { name: /Cosense/ })).toHaveAttribute(
     "href",
@@ -730,7 +730,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   );
   await expect(sidebar.getByRole("link", { name: "記事ページ", exact: true })).toHaveAttribute(
     "href",
-    "/design-system/patterns#article-reading",
+    "/design-system/patterns/#article-reading",
   );
   await expect(sidebar.getByRole("button", { name: "パターンのセクションを開閉" })).toHaveAttribute(
     "aria-expanded",

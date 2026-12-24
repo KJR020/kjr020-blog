@@ -10,7 +10,7 @@ test("Headerには、英語のページがある移動先と、日本語版へ�
   await expect(navigation.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/en/");
   await expect(navigation.getByRole("link", { name: "Posts" })).toHaveAttribute(
     "href",
-    "/en/posts",
+    "/en/posts/",
   );
   await expect(navigation.getByRole("button", { name: /^Search/ })).toBeVisible();
 });
