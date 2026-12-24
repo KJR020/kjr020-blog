@@ -8,7 +8,7 @@ const locale = localeOf(Astro.url.pathname);
 const text = messages[locale].notFound;
 ---
 
-<BaseLayout title={text.title}>
+<BaseLayout title={text.title} footerMascot={false}>
   <div class="not-found shell">
     <!-- 「0」の位置にくりを立たせ、ページの代わりにくりがいる構図にする -->
     <div class="not-found__code type-display" aria-hidden="true">

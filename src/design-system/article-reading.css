@@ -5,7 +5,6 @@
 .object-card > span,
 .lane > span,
 .lane-header-content > span,
-.lane-character-area > span,
 .type-candidate header > span {
   margin: 0;
   color: var(--link);
@@ -156,20 +155,13 @@
 .lane-header {
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: minmax(0, 3fr) minmax(8rem, 1fr);
   min-block-size: 0;
 }
 
-.lane-header-content,
-.lane-character-area {
+.lane-header-content {
   display: grid;
   align-content: start;
   gap: var(--phi-neg2);
-}
-
-.lane-character-area {
-  padding-inline-start: var(--phi-0);
-  border-inline-start: 1px solid var(--border);
 }
 
 .lane-reading {
@@ -228,11 +220,9 @@
   align-items: start;
 }
 
+/* 見出しを横に並べると、本文が記事と同じ行長に届かないため、縦に積む */
 .type-candidate {
-  display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
   min-inline-size: 0;
-  column-gap: var(--phi-1);
   padding: var(--phi-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -252,7 +242,6 @@
 
 .type-candidate small {
   display: block;
-  grid-column: 2;
   padding-block-start: var(--phi-neg1);
   border-block-start: 1px solid var(--border);
   color: var(--muted-foreground);
@@ -279,32 +268,10 @@
   }
 }
 
-/* 29rem未満では、本文見本の列が見出しの列(12rem)より狭くなる。 */
-@container book (width < 29rem) {
-  .type-specimen,
-  .type-candidate {
-    grid-template-columns: 1fr;
-  }
-
-  .type-candidate small {
-    grid-column: auto;
-  }
-}
-
 /* 23rem未満では、読書行動の項目(コードを確認・コピーする)が1行に収まらない。 */
 @container book (width < 23rem) {
   .task-strip {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 63.999rem) {
-  .lane-header {
-    grid-template-columns: 1fr;
-  }
-
-  .lane-character-area {
-    display: none;
   }
 }
 
@@ -339,9 +306,5 @@
 
   .lane {
     min-block-size: auto;
-  }
-
-  .lane-header {
-    grid-template-columns: 1fr;
   }
 }

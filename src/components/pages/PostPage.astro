@@ -181,7 +181,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           category={giscusCategory}
           categoryId={giscusCategoryId}
           locale={locale}
-          client:only="react"
+          client:load
         />
       </div>
     </footer>
@@ -454,10 +454,10 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     text-decoration-color: currentColor;
   }
 
+  /* 幅は、ビルド時にHTMLへ書いた元の画像の幅に従う。autoにすると、読み込むまで場所が空かない */
   .prose img {
     max-width: 100%;
     height: auto;
-    width: auto;
   }
 
   .prose blockquote {
