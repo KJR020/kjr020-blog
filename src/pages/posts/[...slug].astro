@@ -311,7 +311,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose h2 {
     margin-top: var(--phi-3);
     margin-bottom: var(--phi-1);
-    font-size: var(--font-size-title2); /* φ = 1.618rem */
+    font-size: var(--text-article-section);
     line-height: var(--lh-tight); /* √φ = 1.272 */
     font-weight: var(--font-weight-section);
     font-family: var(--font-heading);
@@ -330,7 +330,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose h3 {
     margin-top: var(--phi-2);
     margin-bottom: var(--phi-neg1);
-    font-size: var(--font-size-title3); /* √φ = 1.272rem */
+    font-size: var(--text-article-subsection);
     line-height: var(--lh-tight); /* √φ = 1.272 */
     font-weight: var(--font-weight-subsection);
     font-family: var(--font-heading);
@@ -546,7 +546,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-pager {
     display: grid;
-    gap: var(--grid-gutter);
+    /* 著者の領域の罫線を上端に使い、線が続けて2本並ばないようにする */
+    margin-block-start: calc(var(--phi-2) * -1);
+    border-block-end: 1px solid var(--border-strong);
+  }
+
+  .post-pager__link + .post-pager__link {
+    border-block-start: 1px solid var(--border);
   }
 
   @media (min-width: 48rem) {
@@ -556,7 +562,17 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
     .post-pager__link--newer {
       grid-column: 2;
+      padding-inline-start: var(--phi-1);
+      border-inline-start: 1px solid var(--border);
       text-align: end;
+    }
+
+    .post-pager__link + .post-pager__link {
+      border-block-start: 0;
+    }
+
+    .post-pager__link--older {
+      padding-inline-end: var(--phi-1);
     }
   }
 
@@ -564,19 +580,9 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     display: grid;
     align-content: start;
     gap: var(--phi-neg2);
-    padding: var(--phi-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
+    padding-block: var(--phi-1);
     color: var(--foreground);
     text-decoration: none;
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
-  }
-
-  .post-pager__link:hover {
-    border-color: var(--foreground);
   }
 
   .post-pager__label {

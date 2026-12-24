@@ -93,7 +93,7 @@ const isActive = (href: string) => {
     z-index: 50;
     inline-size: 100%;
     border-block-end: 1px solid transparent;
-    font-family: var(--font-ui);
+    font-family: var(--font-heading);
     /* ページごとのbodyの行間を引き継ぐと、文字の高さがページ間でずれる */
     line-height: 1.5;
   }
@@ -156,8 +156,8 @@ const isActive = (href: string) => {
     gap: 0.618rem;
     color: var(--foreground);
     font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.02em;
     text-decoration: none;
   }
 
