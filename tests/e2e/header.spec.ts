@@ -278,3 +278,16 @@ test("モバイルメニューの現在地を、色だけでなく点でも示�
   expect(await dotSize("Posts")).toBeGreaterThan(0);
   expect(await dotSize("Home")).toBe(0);
 });
+
+test("スクロールを始めると、Headerの下に境界線を出す", async ({ page }) => {
+  await page.goto("/__test/article");
+  const edgeColor = () =>
+    page
+      .locator(".site-header")
+      .evaluate((header) => getComputedStyle(header, "::before").borderBottomColor);
+  const colorAtTop = await edgeColor();
+
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+
+  await expect.poll(edgeColor).not.toBe(colorAtTop);
+});

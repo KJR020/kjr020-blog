@@ -373,3 +373,19 @@ test("離れた位置へ一度に移動しても、目次は読んでいる節�
 
   await expect(toc.locator('[aria-current="location"]')).toHaveAttribute("href", `#${target}`);
 });
+
+test("読んだ割合を示す線を、スクロールに合わせて伸ばす", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(articlePath);
+  const progress = () =>
+    page
+      .locator(".reading-progress")
+      .evaluate((bar) => bar.getBoundingClientRect().width / document.documentElement.clientWidth);
+
+  await expect.poll(progress).toBeCloseTo(0, 1);
+
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  await expect.poll(progress).toBeCloseTo(1, 1);
+});

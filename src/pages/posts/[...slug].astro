@@ -230,7 +230,10 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
         block-size: 2px;
         background: var(--brand);
         transform-origin: 0 50%;
-        animation: reading-progress linear both;
+        /* animationの一括指定で書くと、ビルドの圧縮がanimation-timelineまで1つにまとめ、ブラウザが無効として捨てる */
+        animation-name: reading-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root block);
       }
     }
