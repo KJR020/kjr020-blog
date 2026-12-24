@@ -35,11 +35,11 @@ export type OgImageSourceOptions = {
   sansBoldFontPath: string;
 };
 
-/** globals.cssのLightの--paper、--ink、--ink-mutedと同じ色。Satoriがoklch()を解釈できないため16進数で持つ */
+/** globals.cssのLightの--paper、--ink、--ink-mutedと同じ色。CSSの変数をSatoriへ渡せないため、16進数で持つ */
 const COLORS = {
-  paper: "#fcf9f5",
-  ink: "#1d1712",
-  inkMuted: "#665f5a",
+  paper: "#ffffff",
+  ink: "#09090b",
+  inkMuted: "#696972",
 } as const;
 
 /** kuri.svgのviewBoxの縦横比 */

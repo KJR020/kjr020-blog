@@ -223,8 +223,8 @@
 }
 
 .article-image-dialog::backdrop {
-  /* 文字色から作るとDarkで幕が白くなるため、テーマによらず墨色にする。 */
-  background: oklch(16.8% 0.008 60 / 0.72);
+  /* 文字色から作るとDarkで幕が白くなるため、テーマによらず黒にする。 */
+  background: hsl(225 12% 7% / 0.72);
   backdrop-filter: blur(3px);
 }
 
