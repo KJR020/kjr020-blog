@@ -1,25 +1,12 @@
-import { expect, type Page, test } from "playwright/test";
+import { expect, test } from "playwright/test";
+import { openSiteNavigation } from "./helpers/siteNavigation";
 
-/** Headerの項目を並べた部分を返す。狭い画面では、先にメニューを開く。 */
-async function openSiteNavigation(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) < 768) {
-    const menuButton = page.getByRole("button", { name: "Open menu" });
-    // 表示された直後のボタンは、まだ操作を受け付けない
-    await page
-      .locator("astro-island:not([ssr])")
-      .filter({ has: menuButton })
-      .waitFor({ state: "attached" });
-    await menuButton.click();
-  }
-  return page.getByRole("navigation", { name: "Site" });
-}
-
-test("Headerには、英語のページがある移動先だけを並べる", async ({ page }) => {
+test("Headerには、英語のページがある移動先と、日本語版へのリンクだけを並べる", async ({ page }) => {
   await page.goto("/en/__test/home");
 
   const navigation = await openSiteNavigation(page);
 
-  await expect(navigation.getByRole("link")).toHaveText(["Home", "Posts"]);
+  await expect(navigation.getByRole("link")).toHaveText(["Home", "Posts", "日本語"]);
   await expect(navigation.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/en/");
   await expect(navigation.getByRole("link", { name: "Posts" })).toHaveAttribute(
     "href",

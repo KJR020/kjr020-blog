@@ -241,6 +241,13 @@ const scrapboxPages = [
         </ul>
       </li>
       <li>
+        <strong>言語の切り替え</strong>
+        <ul>
+          <li>最後の項目に、もう一方の言語へ移るリンクを置く</li>
+          <li>日本語版では「EN」、英語版では「日本語」と表示する</li>
+        </ul>
+      </li>
+      <li>
         <strong>英語版</strong>
         <ul>
           <li>移動先が日本語だけのDesign SystemとCosenseを出さない</li>
@@ -255,6 +262,7 @@ const scrapboxPages = [
         <a href="#global-navigation">Design System</a>
         <button type="button">Search <kbd>⌘K</kbd></button>
         <a href="#global-navigation">Cosense</a>
+        <a href="#global-navigation" hreflang="en" lang="en" aria-label="EN (English)">EN</a>
       </nav>
     </div>
     <SourceRow files={["src/components/Header.astro"]} />

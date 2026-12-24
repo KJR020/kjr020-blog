@@ -1562,8 +1562,8 @@ ol.rule-list {
 
 /* 次のコンテナクエリは、48rem未満の配置を上書きするため、48rem未満のメディアクエリより後に置く。 */
 
-/* 40.5rem未満では、見本のナビゲーション項目が1行に収まらず折り返す。 */
-@container book (width < 40.5rem) {
+/* 43.5rem未満では、見本のナビゲーション項目が1行に収まらず折り返す。 */
+@container book (width < 43.5rem) {
   .site-header-demo {
     align-items: start;
   }

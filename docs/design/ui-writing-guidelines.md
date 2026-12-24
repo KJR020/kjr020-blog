@@ -194,6 +194,7 @@ Pagefind、API、proxyなどの実装語は、記事本文や開発者向けロ�
 | 部品 | 基準 | 例 |
 | --- | --- | --- |
 | Navigation | 名詞または固定カテゴリ名 | `Posts`, `Search` |
+| Language switch | 移動先の言語の名前を、その言語で書く。略称を表示する場合は、略さない名前をAccessible nameに加える | `日本語`, `EN`(Accessible nameは`EN (English)`) |
 | Page title | 場所を示す名詞 | `Posts`, `Search` |
 | Section title | 内容を示すカテゴリ名。並び順を表す修飾語は付けない | `Posts`, `Notes` |
 | Section lead | 見出しだけで内容が分からない場合に、対象を一語で補う | `ブログ記事`, `Cosenseのメモ書き` |

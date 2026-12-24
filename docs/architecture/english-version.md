@@ -83,10 +83,19 @@ frontmatterには原文と同じ項目を使う。次の項目だけは扱いが
 | RSS | 英語の記事だけを配信する |
 | コメント | 日本語の記事とは別のスレッドを使う |
 
+## 言語の切り替え
+
+すべてのページのHeaderに、もう一方の言語へ移るリンクを出す。表示と並び順は[デザイン仕様](../design/design-system.md#header)に定義する。
+
+- 同じ内容のページがもう一方の言語にもある場合は、そのページへ移る
+  - ホーム、記事一覧、プライバシーポリシー、訳のある記事が当てはまる
+- ない場合は、もう一方の言語のホームへ移る
+  - タグ、404、訳のない記事、`/design-system`が当てはまる
+
 ## 検索エンジンへの案内
 
 - 同じ内容のページが両方の言語にある場合、両方のページの`<head>`に`hreflang`のリンクを出す
-  - ホーム、記事一覧、プライバシーポリシー、訳のある記事が当てはまる
+  - 当てはまるページは[言語の切り替え](#言語の切り替え)と同じとする
 - `x-default`には英語版を指定する
   - 日本語でも英語でもない言語の読者には、英語のほうが通じる見込みが高いため
 - sitemapには両方の言語のページのURLを載せる
@@ -97,6 +106,7 @@ frontmatterには原文と同じ項目を使う。次の項目だけは扱いが
 
 - [content.config.ts](../../src/content.config.ts) - 日本語と英語の記事のコレクション
 - [locale.ts](../../src/i18n/locale.ts) - 言語の判定とURLの変換
+- [Header.astro](../../src/components/Header.astro) - 言語を切り替えるリンク
 - [postTranslations.ts](../../src/lib/postTranslations.ts) - 原文との対応づけと公開の条件
 - [englishNotFoundPage.ts](../../src/integrations/englishNotFoundPage.ts) - 英語の404ページの移動
 - [publicBuildOutput.ts](../../src/lib/publicBuildOutput.ts) - 公開成果物の検査

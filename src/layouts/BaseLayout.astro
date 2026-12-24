@@ -51,7 +51,7 @@ const locale = localeOf(Astro.url.pathname);
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">
     <a href="#main" class="skip-link">{messages[locale].layout.skipLink}</a>
-    <Header />
+    <Header counterpartPath={counterpartPath} />
     <main id="main" class="relative flex-1">
       <slot />
     </main>

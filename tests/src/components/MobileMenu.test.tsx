@@ -127,6 +127,32 @@ describe("MobileMenu", () => {
     });
   });
 
+  describe("言語を切り替えるリンク", () => {
+    it("表示する文言を含む名前と、移動先の言語を支援技術に伝える", () => {
+      const navItems = [
+        { href: "/en/", label: "EN", accessibleName: "EN (English)", targetLocale: "en" as const },
+      ];
+      render(<MobileMenu navItems={navItems} currentPath="/" locale="ja" />);
+      fireEvent.click(screen.getByRole("button"));
+
+      const link = screen.getByRole("link", { name: "EN (English)" });
+      expect(link).toHaveTextContent(/^EN$/);
+      expect(link).toHaveAttribute("lang", "en");
+      expect(link).toHaveAttribute("hreflang", "en");
+    });
+
+    it("移動先のパスに現在のパスが前方一致しても、現在地にしない", () => {
+      const navItems = [
+        { href: "/en/", label: "Home" },
+        { href: "/", label: "日本語", targetLocale: "ja" as const },
+      ];
+      render(<MobileMenu navItems={navItems} currentPath="/en/" locale="en" />);
+      fireEvent.click(screen.getByRole("button"));
+
+      expect(screen.getByRole("link", { current: "page" })).toHaveAccessibleName("Home");
+    });
+  });
+
   describe("メニュー自動閉じ", () => {
     it("リンクをクリックするとメニューが閉じる", () => {
       render(<MobileMenu navItems={mockNavItems} locale="ja" />);
