@@ -112,35 +112,41 @@ function partition(phrases: string[], lineCount: number): string[][] {
   );
 }
 
-function getLongestLineLength(lines: string[]): number {
-  return Math.max(...lines.map(measureTitleLength));
-}
+type LineBreakCandidate = {
+  lines: string[];
+  lengths: number[];
+  longest: number;
+};
 
-function hasShortLastLine(lines: string[]): boolean {
-  return measureTitleLength(lines.at(-1) ?? "") < getLongestLineLength(lines) * MIN_LAST_LINE_RATIO;
+/** 改行の候補を、行数の少ない順、最も長い行が短い順に並べる */
+function listLineBreakCandidates(phrases: string[]): LineBreakCandidate[] {
+  const maxLineCount = Math.min(MAX_ARTICLE_TITLE_LINES, phrases.length);
+
+  return Array.from({ length: maxLineCount }, (_, index) => partition(phrases, index + 1)).flatMap(
+    (partitions) =>
+      partitions
+        .map((lines) => {
+          const lengths = lines.map(measureTitleLength);
+          return { lines, lengths, longest: Math.max(...lengths) };
+        })
+        .sort((left, right) => left.longest - right.longest),
+  );
 }
 
 function findLines(
-  phrases: string[],
+  candidates: LineBreakCandidate[],
   fontSize: number,
   { allowsShortLastLine }: { allowsShortLastLine: boolean },
 ): string[] | undefined {
-  for (let count = 1; count <= Math.min(MAX_ARTICLE_TITLE_LINES, phrases.length); count += 1) {
-    const [mostBalanced] = partition(phrases, count)
-      .filter(
-        (lines) =>
-          (allowsShortLastLine || !hasShortLastLine(lines)) &&
-          lines.every(
-            (line, index) =>
-              measureTitleLength(line) * fontSize <= getLineWidthLimit(index, fontSize),
-          ),
-      )
-      .sort((left, right) => getLongestLineLength(left) - getLongestLineLength(right));
+  const widthLimits = Array.from({ length: MAX_ARTICLE_TITLE_LINES }, (_, index) =>
+    getLineWidthLimit(index, fontSize),
+  );
 
-    if (mostBalanced) return mostBalanced;
-  }
-
-  return undefined;
+  return candidates.find(
+    ({ lengths, longest }) =>
+      (allowsShortLastLine || (lengths.at(-1) ?? 0) >= longest * MIN_LAST_LINE_RATIO) &&
+      lengths.every((length, index) => length * fontSize <= widthLimits[index]),
+  )?.lines;
 }
 
 /**
@@ -151,18 +157,18 @@ function findLines(
  * 文節で収まらない題名は、文字の間でも改行し、それでも収まらなければ文字を縮める。
  */
 export function createArticleTitleLayout(title: string): ArticleTitleLayout {
-  const phrases = splitIntoPhrases(title);
+  const phraseCandidates = listLineBreakCandidates(splitIntoPhrases(title));
 
   for (const allowsShortLastLine of [false, true]) {
     for (const fontSize of ARTICLE_TITLE_FONT_SIZES) {
-      const lines = findLines(phrases, fontSize, { allowsShortLastLine });
+      const lines = findLines(phraseCandidates, fontSize, { allowsShortLastLine });
       if (lines) return { fontSize, lines };
     }
   }
 
-  const characters = Array.from(title);
+  const characterCandidates = listLineBreakCandidates(Array.from(title));
   for (let fontSize = ARTICLE_TITLE_FONT_SIZES.at(-1) ?? 1; fontSize > 1; fontSize -= 1) {
-    const lines = findLines(characters, fontSize, { allowsShortLastLine: true });
+    const lines = findLines(characterCandidates, fontSize, { allowsShortLastLine: true });
     if (lines) return { fontSize, lines };
   }
 
