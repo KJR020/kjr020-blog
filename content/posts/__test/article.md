@@ -1,5 +1,5 @@
 ---
-title: "題名にidentifier_longer_than_the_screenを含む記事ページの表示と操作を検証する"
+title: "題名に`identifier_longer_than_the_screen`を含む記事ページの表示と操作を検証する"
 date: "2026-01-15T00:00:00+09:00"
 draft: true
 tags: [Testing, Astro]

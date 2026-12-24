@@ -238,9 +238,19 @@
 .article-image-dialog-panel {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-block-size: 92dvh;
   gap: var(--phi-neg1);
   padding: var(--phi-0);
+}
+
+.article-image-dialog-scroll {
+  display: grid;
+}
+
+.article-image-dialog-scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .article-image-dialog-panel img {
@@ -295,6 +305,31 @@
   .article-image-dialog {
     inline-size: calc(100vw - 1rem);
     max-block-size: calc(100dvh - 1rem);
+  }
+
+  /* 画像を動かして端まで見られるよう、閉じるボタンを画像に重ねない */
+  .article-image-dialog-panel {
+    grid-template-rows: minmax(0, 1fr) auto;
+    max-block-size: calc(100dvh - 1rem);
+    padding-block-start: calc(2.75rem + var(--phi-neg1) * 2);
+  }
+
+  /* 本文より大きく見せ、画面に入らない分は画像だけを動かして見る */
+  .article-image-dialog-scroll {
+    justify-content: safe center;
+    margin-inline: calc(var(--phi-0) * -1);
+    padding-inline: var(--phi-0);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .article-image-dialog-scroll img {
+    max-inline-size: 45rem;
+    max-block-size: none;
+  }
+
+  .article-image-dialog-scroll:focus-visible {
+    outline-offset: -2px;
   }
 }
 

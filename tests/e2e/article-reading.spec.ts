@@ -495,3 +495,100 @@ test("入れ子の箇条書きは、次の項目より親の項目の近くに�
     expect(parentToChild).toBeLessThan(childToNext);
   }
 });
+
+for (const viewport of [
+  { width: 375, height: 700 },
+  { width: 667, height: 375 },
+]) {
+  test(`幅${viewport.width}pxの拡大表示では、画像を縮めず、動かして端まで見られる`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(articlePath);
+    await page.getByRole("link", { name: "画像を拡大: テスト画像" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "画像を拡大表示" });
+    const image = dialog.getByRole("img");
+    await expect(image).toHaveJSProperty("naturalWidth", 500);
+    await expect(image).toHaveJSProperty("clientWidth", 500);
+
+    const edges = await dialog.getByRole("group", { name: "拡大した画像" }).evaluate((scroller) => {
+      const img = scroller.querySelector("img") as HTMLElement;
+      const panel = scroller.closest("dialog") as HTMLElement;
+      const close = panel.querySelector("button") as HTMLElement;
+      const start = img.getBoundingClientRect();
+      const area = scroller.getBoundingClientRect();
+      scroller.scrollTo({
+        left: scroller.scrollWidth,
+        top: scroller.scrollHeight,
+        behavior: "instant",
+      });
+      const end = img.getBoundingClientRect();
+      return {
+        left: start.left - area.left,
+        top: start.top - area.top,
+        right: area.right - end.right,
+        bottom: area.bottom - end.bottom,
+        closeToImageArea: area.top - close.getBoundingClientRect().bottom,
+        panelTop: panel.getBoundingClientRect().top,
+        panelBottom: window.innerHeight - panel.getBoundingClientRect().bottom,
+      };
+    });
+
+    // どの辺も、動かせば画面の中に収まる。閉じるボタンも画像に重ならない
+    for (const [edge, gap] of Object.entries(edges)) {
+      expect(gap, edge).toBeGreaterThanOrEqual(-0.5);
+    }
+  });
+}
+
+test("見出しから始まる記事では、最初の見出しの上に罫線を引かない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const borders = await page.locator(".article-reading-content").evaluate((content) => {
+    while (content.firstElementChild && content.firstElementChild.tagName !== "H2") {
+      content.firstElementChild.remove();
+    }
+    return [...content.querySelectorAll(":scope > h2")]
+      .slice(0, 2)
+      .map((heading) => getComputedStyle(heading).borderTopWidth);
+  });
+
+  expect(borders).toEqual(["0px", "1px"]);
+});
+
+test("記事の題名に、Markdownのコードを示す記号を表示しない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "identifier_longer_than_the_screen",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("`");
+  await expect(page).toHaveTitle(/^[^`]+$/);
+});
+
+for (const width of [768, 1440]) {
+  test(`幅${width}pxの画面で、記事の終わりを本文と同じ幅に収める`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(articlePath);
+
+    const box = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return { left, right };
+        });
+    const [text, author, pager] = await Promise.all([
+      box(".article-reading-content > p"),
+      box(".post-author"),
+      box(".post-pager"),
+    ]);
+
+    for (const end of [author, pager]) {
+      expect(end.left).toBeCloseTo(text.left, 0);
+      expect(end.right).toBeCloseTo(text.right, 0);
+    }
+  });
+}
