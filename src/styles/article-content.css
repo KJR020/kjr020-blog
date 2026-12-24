@@ -75,6 +75,12 @@
   overflow: visible;
 }
 
+/* 本文の段落の折り返し方を引き継がせない。Mermaidが1行に収めたラベルを折り返すと、
+   2行目が枠からはみ出す。 */
+.article-reading-content > .mermaid foreignObject p {
+  text-wrap: inherit;
+}
+
 .article-reading-content > .mermaid :is(.node, .classGroup, .actor-box) :is(rect, circle, ellipse, polygon, path),
 .article-reading-content > .mermaid rect.actor {
   fill: var(--card) !important;
@@ -303,14 +309,14 @@
     font-size: 1.0625rem;
     line-height: 2;
   }
+
+  .article-reading-content:lang(en) {
+    line-height: 1.75;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .article-image-trigger img {
     transition-duration: 0s;
-  }
-
-  .article-reading-content:lang(en) {
-    line-height: 1.75;
   }
 }

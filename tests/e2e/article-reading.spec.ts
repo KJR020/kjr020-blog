@@ -100,6 +100,26 @@ test("ダークテーマではダーク用のMermaid図を表示する", async (
   await expect(diagram.locator(".beoe-light svg")).toBeHidden();
 });
 
+test("Mermaid図のラベルを、折り返して枠からはみ出させない", async ({ page }) => {
+  // サイトの書体は図の寸法を測った書体より幅が広く、空白を含む英語のラベルは折り返しやすい
+  await page.goto("/en/posts/__test/article");
+  await page.evaluate(() => document.fonts.ready);
+
+  const labelFrames = page.locator(".article-reading-content > .mermaid .beoe-light foreignObject");
+  const overflowingLabels = await labelFrames.evaluateAll((frames) =>
+    frames
+      .filter((frame) => {
+        const label = frame.firstElementChild;
+        if (!label) return false;
+        return label.getBoundingClientRect().height > frame.getBoundingClientRect().height + 1;
+      })
+      .map((frame) => frame.textContent?.trim()),
+  );
+
+  await expect(labelFrames.filter({ hasText: "Markdown file" })).toHaveCount(1);
+  expect(overflowingLabels).toEqual([]);
+});
+
 test("Mermaid図を本文と同じReading laneへ揃える", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium");
   await page.goto(articlePath);
