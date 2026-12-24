@@ -139,7 +139,7 @@ pnpm exec wrangler dev --port 8788
 3. 更新された`*-linux.png`を確認する
 4. 意図した差分だけであることを確認してコミットする
 
-このコマンドは、CIと同じPlaywright Linuxコンテナを使います。Compose構成はE2EとVRTを対象とし、Astro開発サーバーを含みません。
+このコマンドは、差が許容範囲内の画像も含めて、基準画像をすべて撮り直します。CIと同じPlaywright Linuxコンテナを使います。Compose構成はE2EとVRTを対象とし、Astro開発サーバーを含みません。
 
 GitHub Actionsで更新する場合は、`CI` workflowを`update_snapshots=true`で手動実行します。
 
