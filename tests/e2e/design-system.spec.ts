@@ -2,7 +2,7 @@ import { expect, test } from "playwright/test";
 
 test("デザインシステムを6つのトップレベルページに分けて表示する", async ({ page }) => {
   const designSystemPages = [
-    { path: "/design-system", title: "KJR020's Blog デザインシステム", nav: "概要" },
+    { path: "/design-system", title: "Design System", nav: "概要" },
     { path: "/design-system/foundations", title: "基盤", nav: "基盤" },
     { path: "/design-system/components", title: "コンポーネント", nav: "コンポーネント" },
     { path: "/design-system/patterns", title: "パターン", nav: "パターン" },
@@ -379,7 +379,7 @@ test("実装とつながったデザインシステムを表示する", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "KJR020's Blog デザインシステム",
+      name: "Design System",
     }),
   ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,nofollow");
@@ -652,7 +652,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
 
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "パターン" })).toBeVisible();
-  await expect(page).toHaveTitle("パターン - KJR020's Blog デザインシステム");
+  await expect(page).toHaveTitle("パターン - KJR020's Blog Design System");
   await expect(page.locator("body")).not.toContainText("Working Draft");
   await expect(page.locator(".book-intro > .draft-kicker")).toHaveCount(0);
   const header = page.getByRole("banner");

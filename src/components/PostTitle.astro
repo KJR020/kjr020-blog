@@ -1,0 +1,12 @@
+---
+/** 記事の題名。「生成AI」のような語を途中で改行しない。 */
+import { splitTitle } from "@/lib/titleSegments";
+
+interface Props {
+  title: string;
+}
+
+const segments = splitTitle(Astro.props.title);
+---
+
+{segments.map(({ text, keepTogether }) => keepTogether ? <span class="whitespace-nowrap">{text}</span> : text)}

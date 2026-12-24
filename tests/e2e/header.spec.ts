@@ -144,3 +144,105 @@ test.describe("デスクトップビューポートでの表示", () => {
     await expect(page).toHaveURL(/\/posts/);
   });
 });
+
+for (const { width, reason } of [
+  { width: 768, reason: "⌘Kを表示しない幅" },
+  { width: 1280, reason: "⌘Kを表示する幅" },
+]) {
+  test(`検索ボタンの中身を、アイコンと文字の見える端で釣り合わせる: ${reason}`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "デスクトップのナビゲーションだけの表示");
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+
+    const gaps = await page.locator(".site-search").evaluate((button) => {
+      const outer = button.getBoundingClientRect();
+      const lens = button.querySelector("svg circle")?.getBoundingClientRect();
+      const handle = button.querySelector("svg path")?.getBoundingClientRect();
+      const shortcut = button.querySelector("kbd")?.getBoundingClientRect();
+      const label = document.createRange();
+      const labelNode = [...button.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      if (!lens || !handle || !labelNode) {
+        throw new Error("検索ボタンのアイコンかラベルがありません");
+      }
+      label.selectNodeContents(labelNode);
+      const labelBox = label.getBoundingClientRect();
+
+      return {
+        left: lens.left - outer.left,
+        between: labelBox.left - handle.right,
+        right: outer.right - labelBox.right,
+        shortcutRight: shortcut?.width ? outer.right - shortcut.right : undefined,
+        shortcutTop: shortcut?.width ? shortcut.top - outer.top : undefined,
+      };
+    });
+
+    // 形の大きさは線の太さを含まないため、1pxの差を許す
+    expect(Math.abs(gaps.left - 12)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.between - 8)).toBeLessThanOrEqual(1);
+    if (gaps.shortcutRight === undefined || gaps.shortcutTop === undefined) {
+      expect(Math.abs(gaps.right - 16)).toBeLessThanOrEqual(1);
+    } else {
+      expect(Math.abs(gaps.shortcutRight - gaps.shortcutTop)).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+test("テーマ切り替えのアイコンの右端を、内容の右端に揃える", async ({ page }) => {
+  await page.goto("/");
+
+  const icon = page.getByRole("button", { name: "テーマを切り替える" }).locator("svg").first();
+  await expect(icon).toBeAttached();
+  const difference = await icon.evaluate((element) => {
+    const footer = document.querySelector(".site-footer__legal");
+    if (!footer) throw new Error("Footerがありません");
+    return element.getBoundingClientRect().right - footer.getBoundingClientRect().right;
+  });
+
+  expect(Math.abs(difference)).toBeLessThanOrEqual(1);
+});
+
+test("狭い画面でも、検索欄のEscをダイアログの余白の内側に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/?search=open");
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const gaps = await dialog.evaluate((element) => {
+    const outer = element.getBoundingClientRect();
+    const icon = element.querySelector("svg")?.getBoundingClientRect();
+    const shortcut = element.querySelector("kbd")?.getBoundingClientRect();
+    if (!icon || !shortcut) throw new Error("検索欄のアイコンかEscがありません");
+    return { left: icon.left - outer.left, right: outer.right - shortcut.right };
+  });
+
+  expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+});
+
+test("Headerの面の後ろにある本文を、ぼかしの対象にする", async ({ page }) => {
+  await page.goto("/");
+
+  // 名前を付けた要素の内側では、外側の本文がぼかしの対象から外れる
+  const { backdropFilter, namedAncestors } = await page
+    .locator(".site-header")
+    .evaluate((header) => {
+      const namedAncestors: string[] = [];
+      for (let element: Element | null = header; element; element = element.parentElement) {
+        const name = getComputedStyle(element).viewTransitionName;
+        // ルート要素の既定の名前は、ページ全体を含むため影響しない
+        if (name !== "none" && element !== document.documentElement) {
+          namedAncestors.push(name);
+        }
+      }
+      return {
+        backdropFilter: getComputedStyle(header, "::before").backdropFilter,
+        namedAncestors,
+      };
+    });
+
+  expect(backdropFilter).toContain("blur");
+  expect(namedAncestors).toEqual([]);
+});

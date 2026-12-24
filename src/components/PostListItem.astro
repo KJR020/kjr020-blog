@@ -3,6 +3,7 @@
  * 記事一覧の1行。カードではなく罫線で区切った索引として並べる。
  * タイトルのリンクを行全体へ広げ、タグは前面に置いて別のリンクとして扱う。
  */
+import PostTitle from "@/components/PostTitle.astro";
 import TagList from "@/components/TagList.astro";
 import { formatPostDate, formatPostMonthDay } from "@/lib/postDate";
 
@@ -32,13 +33,13 @@ const visibleDate =
   <div class="post-row__body">
     <Heading class="post-row__title type-heading">
       <a href={href} class="post-row__link">
-        <span class="post-row__title-text">{post.data.title}</span>
+        <span class="post-row__title-text"><PostTitle title={post.data.title} /></span>
       </a>
     </Heading>
     <TagList tags={post.data.tags ?? []} />
   </div>
   <svg
-    class="post-row__arrow"
+    class="icon icon--lg post-row__arrow"
     aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width="20"
@@ -46,7 +47,6 @@ const visibleDate =
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.5"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
@@ -135,6 +135,9 @@ const visibleDate =
   .post-row__arrow {
     display: none;
     align-self: center;
+    justify-self: end;
+    /* 24×24のviewBoxで絵の右に5の空きがある。その分だけ外へ出し、絵の右端を罫線の右端へ揃える */
+    margin-inline-end: calc(-1.25rem * 5 / 24);
     color: var(--muted-foreground);
     transition:
       transform var(--duration-fast) var(--ease-move),

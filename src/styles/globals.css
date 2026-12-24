@@ -104,6 +104,8 @@
   --font-weight-body: 400;
   /* 欧文・数字の大見出し。見出しの階層とは別に、字間を詰めた面として見せる */
   --font-weight-display: 800;
+  /* Noto Sans JPの太いK・P・Nが、字の左に持つ空き。欧文の大見出しの左端を揃えるときに使う */
+  --cap-side-bearing: 0.089em;
 
   /*
    * Fluid scale: φの段の間を画面幅で補間する。
@@ -345,6 +347,7 @@
 }
 
 .section-heading__title {
+  margin-inline-start: calc(-1 * var(--cap-side-bearing));
   font-size: var(--font-size-title1);
   font-weight: var(--font-weight-section);
   letter-spacing: -0.03em;
@@ -389,6 +392,29 @@
 
 .arrow-link[data-external]:hover svg {
   transform: translate(2px, -2px);
+}
+
+/*
+ * 線画のアイコン。viewBoxが24×24のSVGに使う。
+ * stroke-widthはviewBoxの単位で、画面上の太さ × 24 ÷ 表示サイズとして求める。
+ */
+.icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  stroke-width: 2.25; /* 画面上で1.5px */
+}
+
+.icon--sm {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  stroke-width: 2.5; /* 画面上で1.25px */
+}
+
+.icon--lg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.8; /* 画面上で1.5px */
 }
 
 /* ========================================
@@ -530,6 +556,14 @@
   height: 100%;
   margin: 0;
   object-fit: cover;
+}
+
+/* 横長の枠では、書籍の表紙のような縦長の画像も題字を切らずに収める */
+@container (width >= 28.5rem) {
+  .rlc-image,
+  .prose .rlc-image {
+    object-fit: contain;
+  }
 }
 
 /* OG画像なし時のフォールバック: ドメインアイコン表示 */
@@ -686,9 +720,18 @@
   }
 }
 
-/* CommandPalette dialog backdrop */
-.command-palette-dialog::backdrop {
+/* 前面の面の背後に敷く幕。文字色から作るとDarkで白くなるため、テーマによらず墨色にする */
+.command-palette-dialog::backdrop,
+.mobile-menu-backdrop {
   background-color: oklch(16.8% 0.008 60 / 0.42);
+}
+
+.dark .command-palette-dialog::backdrop,
+.dark .mobile-menu-backdrop {
+  background-color: oklch(0% 0 0 / 0.55);
+}
+
+.command-palette-dialog::backdrop {
   backdrop-filter: blur(6px);
 }
 

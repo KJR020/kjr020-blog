@@ -3,12 +3,12 @@ import { expect, test } from "playwright/test";
 // ビルドした成果物で、公開したカタログのメタ情報と検索対象からの除外を確かめる。
 
 const catalogPages = [
-  { path: "/design-system", title: "KJR020's Blog デザインシステム" },
-  { path: "/design-system/foundations", title: "基盤 - KJR020's Blog デザインシステム" },
-  { path: "/design-system/components", title: "コンポーネント - KJR020's Blog デザインシステム" },
-  { path: "/design-system/patterns", title: "パターン - KJR020's Blog デザインシステム" },
-  { path: "/design-system/content", title: "コンテンツ - KJR020's Blog デザインシステム" },
-  { path: "/design-system/governance", title: "ガバナンス - KJR020's Blog デザインシステム" },
+  { path: "/design-system", title: "KJR020's Blog Design System" },
+  { path: "/design-system/foundations", title: "基盤 - KJR020's Blog Design System" },
+  { path: "/design-system/components", title: "コンポーネント - KJR020's Blog Design System" },
+  { path: "/design-system/patterns", title: "パターン - KJR020's Blog Design System" },
+  { path: "/design-system/content", title: "コンテンツ - KJR020's Blog Design System" },
+  { path: "/design-system/governance", title: "ガバナンス - KJR020's Blog Design System" },
 ] as const;
 
 for (const { path, title } of catalogPages) {

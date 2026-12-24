@@ -3,6 +3,14 @@
  * 各行に置く要素は1つだけなのでCSS Gridにはしない。Gridではmarginが相殺されず、
  * 段落間や見出しの前後が指定値の2倍に開いてしまう。
  */
+@property --article-reading-measure {
+  /* 長さとして登録し、本文の文字サイズで計算した値を子へ継承させる。
+     未登録では、文字サイズの違う見出しや脚注が、それぞれ別の幅になる。 */
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .article-reading-content {
   --article-reading-measure: 43ic;
   --article-reading-lane: calc(100% * 8 / 9);
@@ -12,6 +20,8 @@
   display: flow-root;
   font-size: 1rem;
   line-height: 1.9;
+  /* 行頭に長音と小書きの仮名を置かない */
+  line-break: strict;
 }
 
 .article-reading-content > * {
@@ -48,9 +58,82 @@
   margin-inline: auto;
 }
 
-.article-reading-content .beoe-dark,
-.dark .article-reading-content .beoe-light {
+/* MermaidはSVGの中にidで始まるスタイルを書き出すため、!importantで上書きする。 */
+.article-reading-content > .mermaid :is(svg, svg *) {
+  font-family: var(--font-heading) !important;
+}
+
+/* 図の寸法はビルド時の書体で決まる。書体の幅の差で文字の端が切れないようにする。 */
+.article-reading-content > .mermaid foreignObject {
+  overflow: visible;
+}
+
+.article-reading-content > .mermaid :is(.node, .classGroup, .actor-box) :is(rect, circle, ellipse, polygon, path),
+.article-reading-content > .mermaid rect.actor {
+  fill: var(--card) !important;
+  stroke: var(--foreground) !important;
+  stroke-width: 1px !important;
+}
+
+.article-reading-content > .mermaid :is(.flowchart-link, .relation, .messageLine0, .messageLine1) {
+  stroke: var(--foreground) !important;
+  stroke-width: 1px !important;
+}
+
+.article-reading-content > .mermaid :is(.marker, marker path, marker circle, .arrowheadPath) {
+  fill: var(--foreground) !important;
+  stroke: var(--foreground) !important;
+}
+
+.article-reading-content > .mermaid :is(.actor-line, .divider) {
+  stroke: var(--border-strong) !important;
+}
+
+.article-reading-content > .mermaid :is(.cluster rect, .loopLine, [aria-roledescription="sequence"] :is(polygon, rect:not(.actor))) {
+  fill: var(--secondary) !important;
+  stroke: var(--border-strong) !important;
+}
+
+/* クラス図の名前空間の枠は、要素自身に黒の!importantが付き上書きできないため、反転して見えるようにする。 */
+.dark .article-reading-content > .mermaid .classDiagram .cluster rect {
+  filter: invert(1);
+}
+
+.article-reading-content > .mermaid :is(.edgeLabel, .edgeLabel p, .labelBkg) {
+  background-color: var(--background) !important;
+}
+
+.article-reading-content > .mermaid .edgeLabel rect {
+  fill: var(--background) !important;
+}
+
+.article-reading-content > .mermaid :is(.label, .nodeLabel, .edgeLabel, .cluster-label) {
+  color: var(--foreground) !important;
+}
+
+.article-reading-content > .mermaid :is(text, tspan) {
+  fill: var(--foreground) !important;
+  stroke: none !important;
+}
+
+.article-reading-content .beoe-dark {
   display: none;
+}
+
+/*
+ * 矢じりのidはライト用とダーク用で同じになり、先にあるライト用が参照される。
+ * display: noneにすると矢じりも描かれないため、大きさをなくして隠し、矢じりだけを描画の対象に残す。
+ */
+.dark .article-reading-content .beoe-light {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.dark .article-reading-content .beoe-light marker * {
+  visibility: visible;
 }
 
 .dark .article-reading-content .beoe-dark {
@@ -140,7 +223,8 @@
 }
 
 .article-image-dialog::backdrop {
-  background: color-mix(in srgb, var(--foreground) 72%, transparent);
+  /* 文字色から作るとDarkで幕が白くなるため、テーマによらず墨色にする。 */
+  background: oklch(16.8% 0.008 60 / 0.72);
   backdrop-filter: blur(3px);
 }
 

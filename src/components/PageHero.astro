@@ -10,7 +10,7 @@ interface Props {
   description?: string;
   /** 見出しの上に置く分類名。Tagページの`Tag`など */
   eyebrow?: string;
-  /** 見出しをInstrument Serifで組む。日本語を含む見出しではfalseにする */
+  /** 見出しを欧文の大見出し(.type-display)で組む。日本語を含む見出しではfalseにする */
   display?: boolean;
   /** 下端の罫線の右端に、くりを立たせる */
   mascot?: boolean;
@@ -68,6 +68,11 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
   .page-hero__title {
     margin: 0;
     font-size: var(--text-page-title);
+  }
+
+  /* 先頭の欧文大文字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
+  .page-hero__title.type-display {
+    margin-inline-start: calc(-1 * var(--cap-side-bearing));
   }
 
   .page-hero__title.type-heading {

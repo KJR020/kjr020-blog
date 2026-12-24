@@ -226,6 +226,21 @@ describe("useScrollSpy", () => {
       expect(result.current.activeId).toBe("heading-3");
     });
 
+    it("末尾から先頭へ一度に戻ると、最初の見出しがactiveIdになる", () => {
+      const { result } = renderHook(() => useScrollSpy(headingIds));
+
+      mockScrollPosition(1200);
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+      mockScrollPosition(0);
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+
+      expect(result.current.activeId).toBe("heading-1");
+    });
+
     it("末尾まで2px以上残っているときはactiveIdを変えない", () => {
       mockScrollPosition(1198);
       const { result } = renderHook(() => useScrollSpy(headingIds));

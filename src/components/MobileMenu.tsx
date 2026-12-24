@@ -100,13 +100,13 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
       {isOpen && (
         <div
           aria-hidden="true"
-          className="mobile-menu-backdrop fixed inset-x-0 bottom-0 top-[var(--header-height)] z-40 bg-foreground/20 backdrop-blur-[2px]"
+          className="mobile-menu-backdrop fixed inset-x-0 bottom-0 top-[var(--header-height)] z-40"
         />
       )}
       {isOpen && (
         <nav
           aria-label="サイト"
-          className="mobile-menu-panel fixed inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-y border-border bg-background px-[var(--shell-pad)] pb-6"
+          className="mobile-menu-panel fixed inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-y border-border bg-popover px-[var(--shell-pad)] pb-6"
         >
           <ul className="flex flex-col">
             {navItems.map((item, index) => {
@@ -144,15 +144,14 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
                       {item.external && (
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
+                          width="20"
+                          height="20"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.75"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="self-center text-muted-foreground"
+                          className="icon icon--lg self-center text-muted-foreground"
                           aria-hidden="true"
                         >
                           <path d="M7 17 17 7" />
