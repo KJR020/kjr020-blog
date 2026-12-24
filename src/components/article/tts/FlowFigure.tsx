@@ -73,11 +73,19 @@ export function FlowFigure() {
       />
       <div className="figure-actions">
         <Button variant="outline" onClick={toggleRunning}>
-          {isRunning ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          {isRunning ? (
+            <Pause className="icon" aria-hidden="true" />
+          ) : (
+            <Play className="icon" aria-hidden="true" />
+          )}
           {isRunning ? "止める" : "流す"}
         </Button>
         <Button variant="outline" onClick={toggleAudio}>
-          {isPlayingAudio ? <Square aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+          {isPlayingAudio ? (
+            <Square className="icon" aria-hidden="true" />
+          ) : (
+            <Volume2 className="icon" aria-hidden="true" />
+          )}
           {isPlayingAudio ? "音を止める" : "この時点の音を聴く"}
         </Button>
       </div>
