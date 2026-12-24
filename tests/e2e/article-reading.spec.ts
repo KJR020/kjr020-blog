@@ -352,3 +352,24 @@ test("狭い画面でも、題名、章見出し、本文の順に大きさの�
   expect(title).toBeGreaterThanOrEqual(section * 1.3);
   expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
+
+test("離れた位置へ一度に移動しても、目次は読んでいる節を示す", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(articlePath);
+  const toc = page.locator("[data-toc-scroll-container]");
+  await expect(toc.getByRole("link").first()).toBeVisible();
+
+  const target = await page
+    .locator(".article-reading-content > h2")
+    .nth(1)
+    .evaluate((heading) => {
+      // 見出しが画面の外へ出た、節の途中へ移動する
+      window.scrollTo({
+        top: heading.getBoundingClientRect().bottom + window.scrollY + 40,
+        behavior: "instant",
+      });
+      return heading.id;
+    });
+
+  await expect(toc.locator('[aria-current="location"]')).toHaveAttribute("href", `#${target}`);
+});
