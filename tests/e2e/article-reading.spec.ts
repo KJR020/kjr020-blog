@@ -358,6 +358,10 @@ test("コード言語を表示し、コピー結果をテキストで通知す�
 test("狭い画面でも、題名、章見出し、本文の順に大きさの差を付ける", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(articlePath);
+  // fixtureの長い題名は縮むため、3行に収まる題名の大きさにして比べる
+  await page
+    .locator(".post-title")
+    .evaluate((element) => element.style.setProperty("--title-width", "1"));
 
   const [title, section, paragraph] = await Promise.all(
     [".post-title", ".article-reading-content > h2", ".article-reading-content > p"].map(

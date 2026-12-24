@@ -56,13 +56,14 @@ for (const { language, home, article, title } of [
     language: "英語",
     home: "/en/__test/home",
     article: "/en/posts/__test/article/",
-    title: "Checking that an article page renders and behaves consistently in browser tests",
+    title:
+      "Checking how an article page with identifier_longer_than_the_screen in its title renders and behaves",
   },
   {
     language: "日本語",
     home: "/__test/home",
     article: "/posts/__test/article/",
-    title: "ブラウザテストで記事ページの安定した表示と操作を検証する",
+    title: "題名にidentifier_longer_than_the_screenを含む記事ページの表示と操作を検証する",
   },
 ]) {
   test(`${language}のページで検索すると、${language}の記事だけが見つかる`, async ({ page }) => {

@@ -1,9 +1,9 @@
 ---
-title: "Checking that an article page renders and behaves consistently in browser tests"
+title: "Checking how an article page with identifier_longer_than_the_screen in its title renders and behaves"
 date: "2026-01-15T00:00:00+09:00"
 draft: true
 tags: [Testing, Astro]
-description: "A fixed fixture for the English article page"
+description: "A fixed fixture for checking how the English article page renders and behaves, independent of real posts"
 ---
 
 This is fixed text for checking the typography and behavior of an English article page in browser tests. It stays the same regardless of content updates.
