@@ -27,6 +27,7 @@ const DESIGN_SYSTEM_ROUTES: readonly RouteDefinition[] = [
 const TEST_FIXTURE_ROUTES: readonly RouteDefinition[] = [
   { pattern: "/__test/home", entrypoint: "../test-fixtures/pages/home.astro" },
   { pattern: "/__test/posts", entrypoint: "../test-fixtures/pages/posts.astro" },
+  { pattern: "/__test/tags/[tag]", entrypoint: "../test-fixtures/pages/tag.astro" },
   { pattern: "/__test/404", entrypoint: "../test-fixtures/pages/404.astro" },
 ];
 
