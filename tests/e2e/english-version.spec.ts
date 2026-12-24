@@ -64,6 +64,19 @@ test("英文に合わせた行の長さと行高で本文を組む", async ({ pa
   expect(typography.width).toBeLessThanOrEqual(expected.fontSize * 34 + 1);
 });
 
+test("広い画面では、英語の説明も本文と同じ幅に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/en/posts/__test/article");
+
+  const widthOf = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().width);
+
+  expect(await widthOf(".post-lead")).toBeCloseTo(await widthOf(".article-reading-content > p"), 0);
+});
+
 for (const { language, home, article, title } of [
   {
     language: "英語",
