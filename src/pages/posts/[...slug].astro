@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import ImageLightbox from "@/components/article/ImageLightbox.astro";
 import { Comments } from "@/components/Comments";
+import PostTitle from "@/components/PostTitle.astro";
 import { ReadAloud } from "@/components/read-aloud";
 import TagList from "@/components/TagList.astro";
 import type { HeadingItem } from "@/components/toc";
@@ -78,7 +79,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           <h1
             class="post-title type-heading"
           >
-            {post.data.title}
+            <PostTitle title={post.data.title} />
           </h1>
           {post.data.description && <p class="post-lead">{post.data.description}</p>}
           <TagList tags={post.data.tags ?? []} size="md" />
@@ -145,8 +146,28 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
                 class:list={["post-pager__link", `post-pager__link--${item.direction}`]}
                 rel={item.direction === "older" ? "prev" : "next"}
               >
-                <span class="post-pager__label type-meta">{item.label}</span>
-                <span class="post-pager__title type-heading">{item.post.data.title}</span>
+                <span class="post-pager__label type-meta">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    {item.direction === "older" ? (
+                      <path d="M19 12H5m6 6-6-6 6-6" />
+                    ) : (
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    )}
+                  </svg>
+                  {item.label}
+                </span>
+                <span class="post-pager__title type-heading"><PostTitle title={item.post.data.title} /></span>
               </a>
             ))}
           </nav>
@@ -300,13 +321,14 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose h2 {
     margin-top: var(--phi-3);
     margin-bottom: var(--phi-1);
-    font-size: var(--font-size-title2); /* φ = 1.618rem */
+    font-size: var(--text-article-section);
     line-height: var(--lh-tight); /* √φ = 1.272 */
     font-weight: var(--font-weight-section);
     font-family: var(--font-heading);
     font-feature-settings: "palt";
     letter-spacing: 0.01em;
     text-wrap: balance;
+    word-break: auto-phrase;
   }
 
   /* 本文の大見出しの上に区切り線を引く。脚注の見出しは対象外 */
@@ -318,12 +340,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose h3 {
     margin-top: var(--phi-2);
     margin-bottom: var(--phi-neg1);
-    font-size: var(--font-size-title3); /* √φ = 1.272rem */
+    font-size: var(--text-article-subsection);
     line-height: var(--lh-tight); /* √φ = 1.272 */
     font-weight: var(--font-weight-subsection);
     font-family: var(--font-heading);
     font-feature-settings: "palt";
     letter-spacing: 0.01em;
+    word-break: auto-phrase;
   }
 
   .prose h4 {
@@ -336,6 +359,11 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   /* 見出しと直後の内容を、段落どうしより近づけて1つのまとまりに見せる */
   .prose.article-reading-content :is(h2, h3) + :is(p, ul, ol) {
     margin-top: 0;
+  }
+
+  /* 最後の行に1〜2字だけが残るのを避ける */
+  .prose :is(p, li) {
+    text-wrap: pretty;
   }
 
   .prose p {
@@ -382,7 +410,9 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   /* インラインコード */
   .prose :not(pre) > code {
-    padding: 0.15em 0.4em;
+    /* 枠が前後の和文に触れて見えないよう、外側にも間を空ける */
+    margin-inline: 0.2em;
+    padding: 0.15em 0.35em;
     border: 1px solid var(--border);
     border-radius: 0.3rem;
     background-color: var(--secondary);
@@ -418,6 +448,15 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     border-left: 2px solid var(--foreground);
     color: var(--foreground-soft);
     font-style: normal;
+  }
+
+  /* 縦線の長さを文章に揃える */
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
   }
 
   .prose hr {
@@ -519,7 +558,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-pager {
     display: grid;
-    gap: var(--grid-gutter);
+    /* 著者の領域の罫線を上端に使い、線が続けて2本並ばないようにする */
+    margin-block-start: calc(var(--phi-2) * -1);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .post-pager__link + .post-pager__link {
+    border-block-start: 1px solid var(--border);
   }
 
   @media (min-width: 48rem) {
@@ -529,7 +574,17 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
     .post-pager__link--newer {
       grid-column: 2;
+      padding-inline-start: var(--phi-1);
+      border-inline-start: 1px solid var(--border);
       text-align: end;
+    }
+
+    .post-pager__link + .post-pager__link {
+      border-block-start: 0;
+    }
+
+    .post-pager__link--older {
+      padding-inline-end: var(--phi-1);
     }
   }
 
@@ -537,31 +592,30 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     display: grid;
     align-content: start;
     gap: var(--phi-neg2);
-    padding: var(--phi-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
+    padding-block: var(--phi-1);
     color: var(--foreground);
     text-decoration: none;
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
   }
 
-  .post-pager__link:hover {
-    border-color: var(--foreground);
+  .post-pager__label {
+    display: flex;
+    align-items: center;
+    gap: var(--phi-neg2);
+    /* 矢印の絵の端を、下のタイトルの端へ揃える */
+    margin-inline-start: calc(-1rem * 5 / 24);
   }
 
-  .post-pager__label::before {
-    content: "← ";
+  .post-pager__link--newer .post-pager__label {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin-inline-start: 0;
   }
 
-  .post-pager__link--newer .post-pager__label::before {
-    content: "";
-  }
-
-  .post-pager__link--newer .post-pager__label::after {
-    content: " →";
+  @media (min-width: 48rem) {
+    .post-pager__link--newer .post-pager__label {
+      justify-content: flex-start;
+      margin-inline-end: calc(-1rem * 5 / 24);
+    }
   }
 
   .post-pager__title {

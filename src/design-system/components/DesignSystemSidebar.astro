@@ -33,7 +33,20 @@ const navigationPages = designSystemPages.map((page) => ({
     data-sidebar-toggle
   >
     <span>ページとセクション</span>
-    <span class="sidebar-toggle-mark" aria-hidden="true">⌄</span>
+    <svg
+      class="icon sidebar-toggle-mark"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   </button>
 
   <div class="sidebar-panel" id="design-system-sidebar-panel" data-sidebar-panel>
@@ -73,7 +86,20 @@ const navigationPages = designSystemPages.map((page) => ({
                   aria-controls={`sidebar-sections-${page.id}`}
                   data-sidebar-disclosure
                 >
-                  <span aria-hidden="true">›</span>
+                  <svg
+                    class="icon sidebar-disclosure-mark"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
                 </button>
               )}
             </div>

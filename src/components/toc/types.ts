@@ -8,14 +8,6 @@ export interface HeadingItem {
   level: 2 | 3;
 }
 
-/** useScrollSpyのオプション */
-export interface UseScrollSpyOptions {
-  /** Observerのrootマージン（ヘッダー高さ考慮） */
-  rootMargin?: string;
-  /** 検出閾値 */
-  threshold?: number | number[];
-}
-
 /** useScrollSpyの戻り値 */
 export interface UseScrollSpyReturn {
   /** 現在アクティブな見出しのID */

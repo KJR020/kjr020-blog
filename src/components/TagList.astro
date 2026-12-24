@@ -70,7 +70,7 @@ const { tags, size = "sm", label = "タグ" } = Astro.props;
     transition: color var(--duration-fast) var(--ease-out);
   }
 
-  /* 青はリンクの印に取っておき、Tagは墨色の輪郭と面の濃さで反応する */
+  /* 青はリンクの印に取っておき、Tagは黒の輪郭と面の濃さで反応する */
   .tag-link:is(:hover, :focus-visible) {
     border-color: var(--foreground);
     background-color: var(--secondary);

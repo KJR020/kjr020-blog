@@ -153,7 +153,7 @@ describe("generateOgImage", () => {
       .toBuffer();
     const { channels } = await sharp(mascotArea).stats();
 
-    // 紙色だけなら平均は約249になる。くりの黒い体が大半を占める
+    // 背景の白だけなら平均は255になる。くりの黒い体が大半を占める
     expect(channels[0].mean).toBeLessThan(150);
   });
 

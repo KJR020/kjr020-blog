@@ -10,7 +10,7 @@ interface Props {
   description?: string;
   /** 見出しの上に置く分類名。Tagページの`Tag`など */
   eyebrow?: string;
-  /** 見出しをInstrument Serifで組む。日本語を含む見出しではfalseにする */
+  /** 見出しを欧文の大見出し(.type-display)で組む。日本語を含む見出しではfalseにする */
   display?: boolean;
   /** 下端の罫線の右端に、くりを立たせる */
   mascot?: boolean;
@@ -22,7 +22,7 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
 <header class="page-hero shell">
   <div class="page-hero__content">
     {eyebrow && <p class="page-hero__eyebrow type-meta">{eyebrow}</p>}
-    <h1 class:list={["page-hero__title", display ? "type-display" : "type-heading"]}>
+    <h1 class:list={["page-hero__title", display ? "type-display" : "type-heading", title.startsWith("#") && "page-hero__title--hash"]}>
       <span class="page-hero__title-mask"><span class="animate-rise-in">{title}</span></span>
     </h1>
     {description && <p class="page-hero__description">{description}</p>}
@@ -68,6 +68,16 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
   .page-hero__title {
     margin: 0;
     font-size: var(--text-page-title);
+  }
+
+  /* 先頭の欧文大文字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
+  .page-hero__title.type-display {
+    margin-inline-start: calc(-1 * var(--cap-side-bearing));
+  }
+
+  /* #の左の空きは、K・P・Nより狭い */
+  .page-hero__title--hash {
+    --cap-side-bearing: 0.04em;
   }
 
   .page-hero__title.type-heading {

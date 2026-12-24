@@ -1,6 +1,7 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 import PostListItem from "@/components/PostListItem.astro";
+import PostTitle from "@/components/PostTitle.astro";
 import { ScrapboxCardList } from "@/components/scrapbox";
 import type { ScrapboxPageData } from "@/components/scrapbox/types";
 import TagList from "@/components/TagList.astro";
@@ -52,15 +53,14 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
           posts.length > LATEST_POST_COUNT && (
             <a href="/posts" class="arrow-link">
               すべての記事
-              <svg
+              <svg class="icon"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
@@ -86,7 +86,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
                 href={`/posts/${featuredPost.id}`}
                 class="feature__link"
               >
-                <span class="feature__title-text">{featuredPost.data.title}</span>
+                <span class="feature__title-text"><PostTitle title={featuredPost.data.title} /></span>
               </a>
             </h3>
             {featuredPost.excerpt && <p class="feature__excerpt">{featuredPost.excerpt}</p>}
@@ -122,15 +122,14 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
         data-external
       >
         すべて見る
-        <svg
+        <svg class="icon icon--sm"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
-          width="13"
-          height="13"
+          width="12"
+          height="12"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
@@ -153,7 +152,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
     flex-wrap: wrap;
     column-gap: 0.22em;
     margin: 0;
-    margin-inline-start: -0.04em;
+    margin-inline-start: calc(-1 * var(--cap-side-bearing));
     font-size: var(--text-wordmark);
     line-height: 1;
   }
@@ -262,6 +261,11 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
     align-items: flex-end;
   }
 
+  /* 矢印の絵の右端を、下の罫線の右端へ揃える */
+  .home-section-head .arrow-link svg {
+    margin-inline-end: calc(-1rem * 5 / 24);
+  }
+
   .home-aside__more {
     margin-block-start: var(--phi-1);
   }
@@ -289,7 +293,7 @@ const [homeDescriptionLead, homeDescriptionDetail] = HOME_DESCRIPTION_LINES;
     content: "/";
   }
 
-  /* 面で囲まず、墨の文字だけで示す。日付と同じ行に並ぶ索引の見出しとして扱う */
+  /* 面で囲まず、文字色だけで示す。日付と同じ行に並ぶ索引の見出しとして扱う */
   .feature__badge {
     color: var(--foreground);
     font-weight: 700;
