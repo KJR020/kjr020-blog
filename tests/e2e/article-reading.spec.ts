@@ -393,3 +393,26 @@ test("読んだ割合を示す線を、スクロールに合わせて伸ばす",
   );
   await expect.poll(progress).toBeCloseTo(1, 1);
 });
+
+test("記事ヘッダーの日付、説明、タグは、罫線より題名の近くに置く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".post-article-header").evaluate((header) => {
+    const [date, title, lead, tags] = [
+      ".post-header-meta",
+      ".post-title",
+      ".post-lead",
+      ".tag-list",
+    ].map((selector) => (header.querySelector(selector) as Element).getBoundingClientRect());
+    return {
+      dateToTitle: title.top - date.bottom,
+      titleToLead: lead.top - title.bottom,
+      leadToTags: tags.top - lead.bottom,
+      tagsToRule: header.getBoundingClientRect().bottom - tags.bottom,
+    };
+  });
+
+  expect(gaps.dateToTitle).toBeLessThan(gaps.titleToLead);
+  expect(gaps.leadToTags).toBeCloseTo(gaps.titleToLead, 0);
+  expect(gaps.leadToTags).toBeLessThan(gaps.tagsToRule);
+});
