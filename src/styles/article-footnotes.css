@@ -108,7 +108,8 @@
 .prose .footnote-preview {
   position: absolute;
   inset-block-end: calc(100% + 0.65rem);
-  inset-inline-start: 50%;
+  /* 画面の外へ出る分は、footnotes.tsが計算して戻す */
+  inset-inline-start: calc(50% + var(--footnote-preview-shift, 0px));
   z-index: 20;
   visibility: hidden;
   width: min(22rem, calc(100vw - 2rem));
