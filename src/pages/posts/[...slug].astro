@@ -184,6 +184,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
         mountDuplexFigures(duplexFigures),
       );
     }
+    const ttsFigures = document.querySelectorAll<HTMLElement>("[data-tts-figure]");
+    if (ttsFigures.length > 0) {
+      void import("@/components/article/tts").then(({ mountTtsFigures }) =>
+        mountTtsFigures(ttsFigures),
+      );
+    }
   }
 
   // DOMContentLoadedで確実に実行

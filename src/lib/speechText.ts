@@ -9,6 +9,11 @@ const READINGS: readonly (readonly [RegExp, string])[] = [
   [/\bKyutai\b/g, "キュータイ"],
   [/\bAzure\b/g, "アジュール"],
   [/\bSyncLLM\b/g, "シンクエルエルエム"],
+  [/\bVALL-E\b/g, "ヴァリー"],
+  [/\bFireRedTTS\b/g, "ファイアレッドティーティーエス"],
+  [/夢前黎/g, "ゆめさきれい"],
+  [/−(?=\d)/g, "マイナス"],
+  [/−/g, "引く"],
 ];
 
 /** 画面の文を、音声合成へ渡す文に直す。 */

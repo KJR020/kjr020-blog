@@ -1,0 +1,101 @@
+/* TTSの記事で使う、操作できる図 */
+
+/* ---------- つまみ ---------- */
+.tts-slider {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--phi-neg3) var(--phi-0);
+}
+
+.tts-slider label {
+  font-weight: var(--font-weight-label);
+}
+
+.tts-slider span {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.tts-slider input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tts-slider input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+
+/* ---------- 雑音から声へ ---------- */
+.tts-spectrogram {
+  aspect-ratio: 16 / 5;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  /* 画面に近づくまで、中の画像を読み込まない */
+  content-visibility: auto;
+}
+
+/* 画像は、21コマを縦に並べたもの。明るいところほど音が強い。テーマの文字色で塗る */
+.tts-spectrogram::before {
+  display: block;
+  block-size: 100%;
+  background: var(--foreground);
+  mask-image: url("/images/posts/tts-finetuning-vs-reference-audio/flow-frames.webp");
+  mask-mode: luminance;
+  mask-position: 0 calc(var(--tts-frame) * 100% / 20);
+  mask-repeat: no-repeat;
+  mask-size: 100% 2100%;
+  content: "";
+}
+
+/* ---------- 見本の効きの強さ ---------- */
+.tts-guidance {
+  --tts-color: var(--foreground);
+
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.tts-guidance [data-kind="without"] {
+  --tts-color: var(--muted-foreground);
+}
+
+.tts-guidance :is([data-kind="with"], .tts-guidance-effect, circle:not([data-kind])) {
+  --tts-color: var(--callout-danger);
+}
+
+.tts-guidance :is(text, path, circle) {
+  fill: var(--tts-color);
+}
+
+.tts-guidance text {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-label);
+}
+
+.tts-guidance line {
+  stroke: var(--tts-color);
+  stroke-width: 2;
+}
+
+.tts-guidance [data-kind="guided"] line {
+  stroke-width: 3.5;
+}
+
+.tts-guidance .tts-guidance-effect {
+  stroke-dasharray: 5 5;
+}
+
+/* 図を縮めても文字を読めるよう、大きくする */
+@container (max-width: 36rem) {
+  .tts-guidance text {
+    font-size: 1.5rem;
+  }
+}
