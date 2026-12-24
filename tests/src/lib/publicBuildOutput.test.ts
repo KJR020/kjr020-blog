@@ -12,9 +12,13 @@ const catalogFiles = [
 ];
 
 const catalogHtml =
-  '<!DOCTYPE html><html><head><title>基盤</title><meta name="robots" content="noindex,nofollow"></head><body><main>標本</main></body></html>';
+  '<!DOCTYPE html><html lang="ja"><head><title>基盤</title><meta name="robots" content="noindex,nofollow"></head><body><main>標本</main></body></html>';
 
-const articleHtml = "<html><body><article data-pagefind-body>本文</article></body></html>";
+const articleHtml =
+  '<html lang="ja"><body><article data-pagefind-body>本文</article></body></html>';
+
+const japaneseHtml = '<html lang="ja"></html>';
+const englishHtml = '<html lang="en"></html>';
 
 const sitemap =
   '<?xml version="1.0"?><urlset><url><loc>https://kjr020.dev/</loc></url><url><loc>https://kjr020.dev/posts/</loc></url></urlset>';
@@ -24,11 +28,14 @@ const rss =
 
 function buildOutput(overrides: Record<string, string | undefined> = {}) {
   const contents: Record<string, string | undefined> = {
-    "index.html": "<html></html>",
+    "index.html": japaneseHtml,
+    "posts/index.html": japaneseHtml,
     "posts/hello/index.html": articleHtml,
+    "en/404.html": englishHtml,
     "sitemap-index.xml": "<sitemapindex></sitemapindex>",
     "sitemap-0.xml": sitemap,
     "rss.xml": rss,
+    "en/rss.xml": "<rss><channel><link>https://kjr020.dev/</link></channel></rss>",
     ...Object.fromEntries(catalogFiles.map((file) => [file, catalogHtml])),
     ...overrides,
   };
@@ -55,6 +62,11 @@ function problemsOf(
     allowsTestFixtures,
     requiresComments,
   });
+}
+
+/** `hreflang`のリンクだけを持つページを作る。リンク先は言語ごとに1つずつ渡す。 */
+function htmlWithAlternates(lang: "ja" | "en", hrefs: { ja: string; en: string }) {
+  return `<html lang="${lang}"><head><link rel="alternate" hreflang="ja" href="${hrefs.ja}"><link rel="alternate" hreflang="en" href="${hrefs.en}"></head></html>`;
 }
 
 /** Astroが`client:load`のCommentsを出力するときの`<astro-island>`を模す。 */
@@ -99,7 +111,7 @@ describe("findPublicBuildOutputProblems", () => {
         ],
         ["noneを指定している", '<meta name="robots" content="none">'],
       ])("%s 場合もnoindexとnofollowが有効なら報告しない", (_, meta) => {
-        const html = `<html><head>${meta}</head></html>`;
+        const html = `<html lang="ja"><head>${meta}</head></html>`;
 
         expect(problemsOf({ "design-system/foundations/index.html": html })).toEqual([]);
       });
@@ -117,7 +129,7 @@ describe("findPublicBuildOutputProblems", () => {
           '<meta name="googlebot-news" content="noindex,nofollow">',
         ],
       ])("%s ページを報告する", (_, meta) => {
-        const html = `<html><head><title>基盤</title>${meta}</head></html>`;
+        const html = `<html lang="ja"><head><title>基盤</title>${meta}</head></html>`;
 
         expect(problemsOf({ "design-system/foundations/index.html": html })).toEqual([
           "design-system/foundations/index.html: noindex,nofollowが指定されていません",
@@ -135,7 +147,7 @@ describe("findPublicBuildOutputProblems", () => {
       });
 
       it("コメントの中にだけdata-pagefind-bodyがあれば、ないものとして報告する", () => {
-        const html = "<html><body><!-- <article data-pagefind-body> --></body></html>";
+        const html = '<html lang="ja"><body><!-- <article data-pagefind-body> --></body></html>';
 
         expect(problemsOf({ "posts/hello/index.html": html })).toEqual([
           "data-pagefind-bodyを持つページがないため、Pagefindがカタログも索引します",
@@ -144,31 +156,97 @@ describe("findPublicBuildOutputProblems", () => {
 
       it("どのページにもdata-pagefind-bodyがなければ報告する", () => {
         // Pagefindは、data-pagefind-bodyが1つもないとすべてのページを索引する
-        expect(problemsOf({ "posts/hello/index.html": "<html><body>本文</body></html>" })).toEqual([
+        expect(problemsOf({ "posts/hello/index.html": japaneseHtml })).toEqual([
           "data-pagefind-bodyを持つページがないため、Pagefindがカタログも索引します",
         ]);
       });
     });
   });
 
+  describe("英語版", () => {
+    it.each([
+      { file: "en/404.html", problem: "英語の404ページが出力されていません" },
+      { file: "en/rss.xml", problem: "RSSが出力されていません" },
+    ])("$file が出力されていなければ報告する", ({ file, problem }) => {
+      expect(problemsOf({ [file]: undefined })).toEqual([`${file}: ${problem}`]);
+    });
+
+    it.each([
+      { file: "posts/index.html", html: englishHtml, lang: "ja" },
+      { file: "en/index.html", html: japaneseHtml, lang: "en" },
+      { file: "en/index.html", html: "<html></html>", lang: "en" },
+    ])("$file が $html の場合、langが$langではないことを報告する", ({ file, html, lang }) => {
+      expect(problemsOf({ [file]: html })).toEqual([`${file}: langが${lang}ではありません`]);
+    });
+
+    it("別のURLへ転送するだけのページは、langがなくても報告しない", () => {
+      const html =
+        '<!doctype html><title>Redirecting to: /</title><meta http-equiv="refresh" content="0;url=/">';
+
+      expect(problemsOf({ "search/index.html": html })).toEqual([]);
+    });
+  });
+
+  describe("hreflang", () => {
+    const pair = {
+      ja: "https://kjr020.dev/posts/iam%E3%81%A8%E3%81%AF/",
+      en: "https://kjr020.dev/en/posts/what-is-iam/",
+    };
+
+    it("対になる2つのページが同じリンクを持てば報告しない", () => {
+      expect(
+        problemsOf({
+          "posts/iamとは/index.html": htmlWithAlternates("ja", pair),
+          "en/posts/what-is-iam/index.html": htmlWithAlternates("en", pair),
+        }),
+      ).toEqual([]);
+    });
+
+    it("リンク先のページが出力されていなければ報告する", () => {
+      expect(problemsOf({ "posts/iamとは/index.html": htmlWithAlternates("ja", pair) })).toEqual([
+        "posts/iamとは/index.html: hreflangのリンク先が出力されていません(en/posts/what-is-iam/index.html)",
+      ]);
+    });
+
+    it("リンク先のページが同じリンクを持たなければ報告する", () => {
+      expect(
+        problemsOf({
+          "posts/iamとは/index.html": htmlWithAlternates("ja", pair),
+          "en/posts/what-is-iam/index.html": englishHtml,
+        }),
+      ).toEqual([
+        "posts/iamとは/index.html: hreflangのリンク先に同じリンクがありません(en/posts/what-is-iam/index.html)",
+      ]);
+    });
+
+    it("自分自身へのリンクがなければ報告する", () => {
+      expect(
+        problemsOf({
+          "posts/iamとは/index.html": htmlWithAlternates("ja", pair),
+          "en/posts/what-is-iam/index.html": htmlWithAlternates("en", pair),
+          "posts/index.html": htmlWithAlternates("ja", pair),
+        }),
+      ).toEqual(["posts/index.html: hreflangに自分自身へのリンクがありません"]);
+    });
+  });
+
   describe("テスト用fixture", () => {
     it.each([
-      "__test/home/index.html",
-      "posts/__test/article/index.html",
-    ])("通常のビルドに %s があれば報告する", (file) => {
-      expect(problemsOf({ [file]: "<html></html>" })).toEqual([
-        `${file}: テスト用fixtureが出力されています`,
-      ]);
+      { file: "__test/home/index.html", html: japaneseHtml },
+      { file: "posts/__test/article/index.html", html: japaneseHtml },
+      { file: "en/__test/home/index.html", html: englishHtml },
+    ])("通常のビルドに $file があれば報告する", ({ file, html }) => {
+      expect(problemsOf({ [file]: html })).toEqual([`${file}: テスト用fixtureが出力されています`]);
     });
 
     it("fixtureを許可したテストビルドでは報告しない", () => {
       expect(
-        problemsOf({ "__test/home/index.html": "<html></html>" }, { allowsTestFixtures: true }),
+        problemsOf({ "__test/home/index.html": japaneseHtml }, { allowsTestFixtures: true }),
       ).toEqual([]);
     });
 
     it("名前に__testを含むだけのページは報告しない", () => {
-      expect(problemsOf({ "posts/about__test/index.html": "<html></html>" })).toEqual([]);
+      expect(problemsOf({ "posts/about__test/index.html": japaneseHtml })).toEqual([]);
     });
   });
 
@@ -248,6 +326,34 @@ describe("findPublicBuildOutputProblems", () => {
     it("記事本文からカタログへリンクしているだけなら報告しない", () => {
       // 既定のRSSは、本文のdescriptionにカタログへのリンクを含んでいる
       expect(problemsOf()).toEqual([]);
+    });
+
+    it.each([
+      {
+        file: "sitemap-0.xml",
+        content: "<urlset><url><loc>https://kjr020.dev/en/404/</loc></url></urlset>",
+        url: "https://kjr020.dev/en/404/",
+      },
+      {
+        file: "en/rss.xml",
+        content: "<rss><item><link>https://kjr020.dev/en/posts/hello</link></item></rss>",
+        url: "https://kjr020.dev/en/posts/hello",
+      },
+    ])("$file に、出力されていないページのURLがあれば報告する", ({ file, content, url }) => {
+      expect(problemsOf({ [file]: content })).toEqual([
+        `${file}: 出力されていないページのURLが含まれています(${url})`,
+      ]);
+    });
+
+    it("URLの&が&amp;と書かれていても、ページが出力されていれば報告しない", () => {
+      const withAmpersand = sitemap.replace(
+        "</urlset>",
+        "<url><loc>https://kjr020.dev/tags/R&amp;D/</loc></url></urlset>",
+      );
+
+      expect(
+        problemsOf({ "sitemap-0.xml": withAmpersand, "tags/R&D/index.html": japaneseHtml }),
+      ).toEqual([]);
     });
 
     it("sitemapが出力されていなければ報告する", () => {

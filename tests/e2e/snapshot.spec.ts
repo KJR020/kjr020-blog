@@ -10,6 +10,9 @@ const fixturePages: PageConfig[] = [
   { route: "/__test/home", name: "index", hasIslands: true },
   { route: "/__test/posts", name: "posts", hasIslands: true },
   { route: "/__test/404", name: "404", hasIslands: true },
+  { route: "/en/__test/home", name: "en-index", hasIslands: true },
+  { route: "/en/__test/posts", name: "en-posts", hasIslands: true },
+  { route: "/en/__test/404", name: "en-404", hasIslands: true },
 ];
 
 const themes = ["light", "dark"] as const;

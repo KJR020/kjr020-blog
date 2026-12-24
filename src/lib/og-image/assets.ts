@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { OgImageSourceOptions } from "./template";
 
-type OgImageAssetPaths = Pick<OgImageSourceOptions, "mascotPath" | "sansBoldFontPath">;
+export type OgImageAssetPaths = Pick<OgImageSourceOptions, "mascotPath" | "sansBoldFontPath">;
 
 /**
  * OGP画像の生成に使う素材のパスを、プロジェクトルートを基準に解決する。

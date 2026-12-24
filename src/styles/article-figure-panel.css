@@ -1,0 +1,40 @@
+/* 記事の中の操作できる図に共通する、枠・操作・説明 */
+.article-figure:has(.figure-panel) {
+  inline-size: 100%;
+}
+
+.figure-panel {
+  display: grid;
+  gap: var(--phi-0);
+  padding: var(--phi-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: var(--font-size-small);
+  line-height: var(--lh-body);
+}
+
+/* 記事本文の余白(.prose)を打ち消す。CSSの読み込み順に左右されないよう、詳細度を上げる */
+.article-reading-content .figure-panel :is(p, ol, li, dl, dt, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+}
+
+.figure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--phi-neg1);
+}
+
+.figure-actions button {
+  min-block-size: 2.75rem;
+}
+
+.figure-panel .figure-status {
+  font-weight: var(--font-weight-label);
+}
+
+.figure-panel .figure-note {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+}

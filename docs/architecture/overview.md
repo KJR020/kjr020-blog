@@ -52,7 +52,7 @@ graph TB
 
 | 領域 | 主な責務 | 実行タイミング |
 | --- | --- | --- |
-| `content/posts/` | 記事本文とfrontmatter | 編集時 |
+| `content/posts/` | 日本語の記事と、英語に訳した記事(`*.en.md`)の本文とfrontmatter | 編集時 |
 | `src/pages/` | ページ、RSS、記事別OGPのルーティング | ビルド時 |
 | `src/layouts/` | 共通HTML、OGP、JSON-LD、サイト全体の枠組み | ビルド時 |
 | `src/components/` | Astroの静的UIとReactの対話的UI | ビルド時／ブラウザ |
@@ -99,6 +99,7 @@ Astro Content CollectionsはMarkdownのfrontmatterを型検証する。Remarkと
 | モバイルメニュー・テーマ切替・目次 | ブラウザ | なし |
 | コメント | ブラウザ | Giscus / GitHub Discussions |
 | 記事の読み上げ | 音声の生成はビルド時、再生はブラウザ | Hugging Face(ビルド時の音声モデルの取得) |
+| 記事内の音声 | ブラウザ | なし |
 | 記事内の操作できる図 | ブラウザ | なし |
 | Cosenseカード | ブラウザ＋Cosense API Proxy | Cosense API |
 
@@ -111,9 +112,11 @@ Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換す
 - ブラウザで合成する方式は採らない。読者が最初に約10MBの音声モデルを読み込み、合成の負荷も端末にかかるため
 - ファイル名は、読み上げる文のハッシュ値から決める。ビルドとブラウザが同じ計算をするため、段落と音声の対応表を持たない
 - 作った音声は`node_modules/.astro/read-aloud/`に残し、変わっていない段落は作り直さない
+  - GitHub Actionsではこのディレクトリを実行をまたいで引き継ぐ。依存パッケージか生成処理が変わったら、すべて作り直す
 - ビルド時にHugging Faceから音声モデルを取得できないと、ビルドは失敗する。モデルの版とハッシュ値は、chibi-runtimeのリリースごとに固定されている
 - 開発サーバーとテストビルドでは音声を作らない。再生は`pnpm build`の後に`pnpm preview`で確かめる
-- ブラウザは、段落の音声をすべて読み込んでから`Blob`のURLで再生する。Workers Static AssetsはRangeリクエストに対応しておらず、`audio`要素で直接読み込むとSafariで再生できないおそれがあるため
+
+記事の読み上げと記事内の音声は、ファイル全体を読み込んでから`Blob`のURLで再生する。Workers Static AssetsはRangeリクエストに対応しておらず、`audio`要素で直接読み込むとSafariで再生できないおそれがあるためである。JavaScriptが動作しない環境では、記事内の音声を`audio`要素が直接読み込む。
 
 ## 設計上の判断
 
@@ -128,6 +131,10 @@ Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換す
 ### React IslandsをStrict Modeで描画する
 
 開発時に、純粋でない描画と、effectの停止の書き漏れを表に出す。Astroに設定がないため、アイランドとして読み込む部品は`withStrictMode`で包んだものをexportする。検査されない範囲と判断の詳細は[ADR 0007](adr/0007-render-react-islands-in-strict-mode.md)に記録する。
+
+### 英語版を日本語版と同じ部品で作る
+
+英語版は`/en/`の下に置き、英語に訳した記事だけを出す。`src/pages/en/`のページは`src/components/pages/`の部品を日本語版と共有する。ページの言語はURLのパスの最初の階層で決める。範囲と原稿の書き方は[英語版](english-version.md)、判断の詳細は[ADR 0008](adr/0008-publish-english-version-under-en.md)に記録する。
 
 ### 秘密情報をCosense API Proxyへ隔離する
 
