@@ -12,6 +12,7 @@ import { formatPostDate } from "@/lib/postDate";
 import { assertPostsRendered, createPublishedPostStaticPaths } from "@/lib/postRoutes";
 import { isPublishedPost, sortPostsByNewest } from "@/lib/posts";
 import { HOME_DESCRIPTION_LINES, SITE_NAME } from "@/lib/siteCopy";
+import { estimateTitleWidth } from "@/lib/titleWidth";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
@@ -78,6 +79,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           </p>
           <h1
             class="post-title type-heading"
+            style={`--title-width: ${estimateTitleWidth(post.data.title, 3)}`}
           >
             <PostTitle title={post.data.title} />
           </h1>
@@ -261,6 +263,9 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-header-content {
     display: grid;
+    container-type: inline-size;
+    /* 題名の長い文節に合わせて列が広がり、説明文まで画面の外へ出るのを防ぐ */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--phi-1);
   }
 
@@ -285,7 +290,14 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-title {
     margin: 0;
-    font-size: var(--text-article-title);
+    /* 3行に収まる大きさまで縮める。--title-widthは、3行に分けたときの最も長い行の幅(em) */
+    font-size: clamp(
+      var(--text-article-title-min),
+      100cqi / var(--title-width),
+      var(--text-article-title)
+    );
+    /* 最小の大きさでも1行に入らない語だけ、途中で改行する */
+    overflow-wrap: anywhere;
     font-weight: var(--font-weight-page-title);
     line-height: var(--lh-tight);
   }
