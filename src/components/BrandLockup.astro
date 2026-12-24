@@ -1,0 +1,42 @@
+---
+/**
+ * 著者の写真とブログ名を組み合わせた、ブランドの印。
+ * 大きさは周りの文字サイズに比例する。ブログ名が名前を担うため、写真は装飾として扱う。
+ *
+ * 写真とブログ名の間の改行は空白として描かれ、間隔が広がるため、1行に続けて書く。
+ */
+---
+
+<span class="brand-lockup"><img class="brand-lockup__photo" src="/images/kuri_photo.png" alt="" width="500" height="500" />KJR020's Blog</span>
+
+<style>
+  .brand-lockup {
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /*
+   * 写真の中心を、大文字の高さの中央に合わせる。文字は行の中央より下に描かれるため、
+   * 行の中央で揃えると写真だけが高く見える。0.745emは、太いNoto Sans JPの大文字の高さ
+   */
+  .brand-lockup__photo {
+    --photo-size: 1.75em;
+    display: inline-block;
+    inline-size: var(--photo-size);
+    block-size: var(--photo-size);
+    /* 先頭のKの左の空きを差し引き、見える間隔を0.618emにする */
+    margin-inline-end: calc(0.618em - var(--cap-side-bearing));
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border);
+    vertical-align: calc((0.745em - var(--photo-size)) / 2);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) .brand-lockup__photo {
+      transform: rotate(-6deg) scale(1.06);
+    }
+  }
+</style>

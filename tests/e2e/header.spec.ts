@@ -1,4 +1,4 @@
-import { expect, test } from "playwright/test";
+import { expect, type Page, test } from "playwright/test";
 
 test.describe("モバイルビューポートでのメニュー動作", () => {
   test.use({ viewport: { width: 375, height: 667 } });
@@ -190,6 +190,104 @@ for (const { width, reason } of [
     }
   });
 }
+
+/** Headerの写真と文字について、位置と、文字の下端、大文字の高さを測る */
+function measureHeader(page: Page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) throw new Error("文字の寸法を測れません");
+
+    const measureText = (selector: string) => {
+      const element = document.querySelector(selector);
+      const node = [...(element?.childNodes ?? [])].find(
+        (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+      );
+      if (!element || !node) throw new Error(`${selector}に文字がありません`);
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const { actualBoundingBoxAscent, fontBoundingBoxAscent, fontBoundingBoxDescent } =
+        context.measureText("H");
+      const halfLeading = (box.height - fontBoundingBoxAscent - fontBoundingBoxDescent) / 2;
+      return {
+        left: box.left,
+        baseline: box.top + halfLeading + fontBoundingBoxAscent,
+        capHeight: actualBoundingBoxAscent,
+      };
+    };
+
+    const probe = document.createElement("div");
+    probe.className = "shell grid-16";
+    probe.innerHTML = "<i></i>".repeat(16);
+    document.body.append(probe);
+    const columns = [...probe.children].map((column) => column.getBoundingClientRect());
+    probe.remove();
+
+    const photo = document.querySelector(".site-brand img")?.getBoundingClientRect();
+    const searchBox = document.querySelector(".site-search")?.getBoundingClientRect();
+    if (!photo || !searchBox) throw new Error("写真か検索がありません");
+
+    return {
+      columns: {
+        first: columns[0].left,
+        fifth: columns[4].left,
+        thirteenth: columns[12].left,
+        fifteenthEnd: columns[14].right,
+      },
+      brandName: measureText(".site-brand > span"),
+      photo: photo.toJSON() as DOMRect,
+      navigation: measureText(".site-nav__link"),
+      search: { ...measureText(".site-search"), box: searchBox.toJSON() as DOMRect },
+    };
+  });
+}
+
+test("Wideでは、写真を1列目、移動先を5列目、検索を13〜15列に置く", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "デスクトップのナビゲーションだけの表示");
+
+  for (const width of [1024, 1440, 2000]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const { columns, photo, navigation, search } = await measureHeader(page);
+
+    expect(Math.abs(photo.left - columns.first), `${width}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(navigation.left - columns.fifth), `${width}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(search.box.left - columns.thirteenth), `${width}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(search.box.right - columns.fifteenthEnd), `${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("ブログ名、移動先、検索を、文字の下端で揃える", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "デスクトップのナビゲーションだけの表示");
+
+  for (const width of [768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const { brandName, navigation, search } = await measureHeader(page);
+
+    const bottoms = [brandName.baseline, navigation.baseline, search.baseline];
+    expect(Math.max(...bottoms) - Math.min(...bottoms), `${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("著者の写真を28pxでブログ名の前に置き、中心を大文字の高さの中央に合わせる", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const { brandName, photo } = await measureHeader(page);
+
+  expect(photo.width).toBeCloseTo(28, 1);
+  expect(photo.height).toBeCloseTo(28, 1);
+  expect(photo.right).toBeLessThan(brandName.left);
+
+  // 行の中央で揃えると、写真の中心は約1px高くなる
+  const photoCenter = photo.top + photo.height / 2;
+  const capCenter = brandName.baseline - brandName.capHeight / 2;
+  expect(Math.abs(photoCenter - capCenter)).toBeLessThanOrEqual(0.5);
+});
 
 test("テーマ切り替えのアイコンの右端を、内容の右端に揃える", async ({ page }) => {
   await page.goto("/");
