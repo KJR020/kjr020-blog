@@ -67,4 +67,30 @@ describe("TOCList", () => {
     });
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
+
+  it("現在位置の項目が目次の下端のぼかしに重なる場合、ぼかしの手前まで送る", async () => {
+    const { container, rerender } = render(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="" />
+      </div>,
+    );
+    const scrollContainer = container.firstElementChild as HTMLElement;
+    const secondItem = container.querySelector('a[href="#second"]')?.parentElement;
+    if (!secondItem) throw new Error("second item not found");
+
+    const scrollBy = vi.fn();
+    Object.defineProperty(scrollContainer, "scrollBy", { configurable: true, value: scrollBy });
+    vi.spyOn(scrollContainer, "getBoundingClientRect").mockReturnValue(createRect(0, 100));
+    vi.spyOn(secondItem, "getBoundingClientRect").mockReturnValue(createRect(60, 80));
+
+    rerender(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="second" />
+      </div>,
+    );
+
+    await waitFor(() => {
+      expect(scrollBy).toHaveBeenCalledWith({ behavior: "smooth", top: 28 });
+    });
+  });
 });

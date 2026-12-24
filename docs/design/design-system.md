@@ -144,6 +144,7 @@ Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(N
 | 状態 | 操作中、取得中、現在地、選択を区別し、同じ状態には部品が変わっても同じ表現を使う。読者が、いま何が起きていて、何を操作できるかを判断できるようにするため |
 | 影 | 面の区切りには使わない。Dialog・Popover・Menuなど、本文の前面に重なる面にだけ`--shadow-overlay`を付ける。罫線だけでは、本文との重なりを示せないため |
 | 幕 | DialogとMenuの背後に敷く幕は、テーマによらず黒にする。文字色から作ると、Darkで背後の本文が明るくなり、前後関係が逆に見えるため |
+| スクロールバー | スクロールするすべての領域で、細い灰色のつまみだけを表示し、つまみが通る溝は塗らない。本文より目立たせず、スクロールしないページの右端に空の溝を見せないため。つまみ(`--scrollbar-thumb`)は、背景とのコントラスト3:1以上を保つ。例外は[目次](#ヘッダーと目次)だけとする |
 | 記事一覧 | カードではなく、日付・タイトル・Tagを罫線で区切った索引の行として並べる。行全体を記事へのリンクにする |
 | Cosenseのメモ | 記事一覧と同じ索引の行にし、更新日・タイトル・説明を並べる。タイトルは記事一覧より小さくし、補助情報であることを示す |
 | 日付 | 日本時間で`2026年3月21日`と表記する。年の見出しの下では`3月21日`と年を省く |
@@ -494,6 +495,13 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 
 Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に保つ。
 
+Wideで目次が画面の高さに収まらないときは、目次の中だけをスクロールする。
+
+- 目次にはスクロールバーを表示しない
+  - 画面の右端で、ページのスクロールバーと2本並ぶため
+- 下に続きがあるあいだは、目次の下端をぼかす。最後までスクロールすると、ぼかしを消す
+- 現在位置の項目は、ぼかしに重ならない位置に表示する
+
 ### タイトル
 
 記事タイトル、h2、h3の大きさは、画面幅で補間する。狭い画面でも、題名、章、節の順に大きさの差が分かるようにする。表の記事タイトルの値は、題名が3行に収まるときの大きさとする。
@@ -527,7 +535,7 @@ Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に�
 
 ### 関連実装
 
-[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 
