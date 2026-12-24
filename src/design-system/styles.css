@@ -85,7 +85,6 @@ body[data-layout="specimen-book"] :where(a, button, input, summary):focus-visibl
   block-size: calc(100dvh - var(--book-header-height));
   overflow-y: auto;
   border-inline-end: 1px solid var(--border);
-  scrollbar-width: thin;
 }
 
 .sidebar-toggle {

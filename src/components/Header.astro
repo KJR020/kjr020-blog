@@ -158,6 +158,8 @@ const isActive = (href: string) => {
   .site-brand {
     display: inline-flex;
     align-items: center;
+    /* 丸い写真は、枠を内容の左端に揃えると触れるのが一点だけになり、題名より内側に見えるため、外へ出す */
+    margin-inline-start: -2px;
     gap: 0.618rem;
     color: var(--foreground);
     font-size: 1rem;
@@ -190,8 +192,11 @@ const isActive = (href: string) => {
     grid-template-columns: auto 2.5rem;
     align-items: center;
     gap: var(--phi-neg2);
-    /* 右端は押せる範囲ではなくアイコンの絵で揃える。ボタン(2.5rem)とアイコン(1.25rem)の差の半分だけ外へ出す */
-    margin-inline-end: calc((2.5rem - 1.25rem) / -2);
+    /*
+     * 右端は押せる範囲やSVGの枠ではなく、アイコンの絵で揃える。
+     * ボタン(2.5rem)とアイコン(1.25rem)の差の半分に、太陽の絵が枠より内側にある1pxを足して外へ出す
+     */
+    margin-inline-end: calc((2.5rem - 1.25rem) / -2 - 1px);
   }
 
   .site-nav {

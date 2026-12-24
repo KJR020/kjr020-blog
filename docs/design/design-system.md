@@ -144,6 +144,7 @@ Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(N
 | 状態 | 操作中、取得中、現在地、選択を区別し、同じ状態には部品が変わっても同じ表現を使う。読者が、いま何が起きていて、何を操作できるかを判断できるようにするため |
 | 影 | 面の区切りには使わない。Dialog・Popover・Menuなど、本文の前面に重なる面にだけ`--shadow-overlay`を付ける。罫線だけでは、本文との重なりを示せないため |
 | 幕 | DialogとMenuの背後に敷く幕は、テーマによらず黒にする。文字色から作ると、Darkで背後の本文が明るくなり、前後関係が逆に見えるため |
+| スクロールバー | スクロールするすべての領域で、細い灰色のつまみだけを表示し、つまみが通る溝は塗らない。本文より目立たせず、スクロールしないページの右端に空の溝を見せないため。つまみ(`--scrollbar-thumb`)は、背景とのコントラスト3:1以上を保つ。例外は[目次](#ヘッダーと目次)だけとする。ブラウザがバーの両端に描く矢印は、標準のCSSでは消せないため残す |
 | 記事一覧 | カードではなく、日付・タイトル・Tagを罫線で区切った索引の行として並べる。行全体を記事へのリンクにする |
 | Cosenseのメモ | 記事一覧と同じ索引の行にし、更新日・タイトル・説明を並べる。タイトルは記事一覧より小さくし、補助情報であることを示す |
 | 日付 | 日本時間で`2026年3月21日`と表記する。年の見出しの下では`3月21日`と年を省く |
@@ -173,14 +174,17 @@ Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(N
   - 左右を同じ余白にすると、枠の中に余白を持つアイコンの側が広く空き、文字が片側へ寄って見えるため
   - Headerの検索ボタンは、見える端で測って左12px・間8px・右16pxにする。`⌘K`を表示する幅では、右の余白を`⌘K`の上下の隙間に合わせる
 - 端に置くアイコンは、押せる範囲やSVGの枠ではなく、アイコンの絵で端を揃える
-- 欧文の大見出しは、枠ではなく字の左端を罫線の左端に揃える
-  - Noto Sans JPの太い`K`・`P`・`N`は字の左に0.089emの空きを持ち、枠を揃えると字が右へずれて見えるため
+  - Headerの左端の写真だけは、罫線の左端より2px外へ出す。丸い形は左端の一点しか線に触れず、枠を揃えると題名より内側に見えるため
+- 欧文の大見出しと、記事とTagの題名は、枠ではなく字の左端を罫線の左端に揃える
+  - 字は左に空きを持ち、枠を揃えると字が右へずれて見えるため。Noto Sans JPの太い`K`・`P`・`N`の空きは0.089emで、`A`・`V`にはほとんどない
+  - 記事とTagの題名は、先頭の字の空きの分だけ、題名全体を左へ出す
+  - 左の空きが0.1emより広い`『`や`ト`などで始まる題名は、動かさない。合わせると、2行目が罫線より左へ大きく出るため
 - 入れ子の角丸は、内側の半径を「外側の半径 − 隙間」にする
   - 曲線の間隔が一定になり、隙間が均等に見えるため
 
 ### 関連実装
 
-[globals.css](../../src/styles/globals.css)、[PostListItem.astro](../../src/components/PostListItem.astro)、[PageHero.astro](../../src/components/PageHero.astro)
+[globals.css](../../src/styles/globals.css)、[PostListItem.astro](../../src/components/PostListItem.astro)、[PageHero.astro](../../src/components/PageHero.astro)、[titleOutdent.ts](../../src/lib/titleOutdent.ts)
 
 ## モーション
 
@@ -494,6 +498,15 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 
 Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に保つ。
 
+Wideで目次が画面の高さに収まらないときは、目次の中だけをスクロールする。
+
+- 目次にはスクロールバーを表示しない
+  - 画面の右端で、ページのスクロールバーと2本並ぶため
+- 目次の上下の端は、続きがある側をぼかす
+  - 下端は最大3remをぼかし、最後までスクロールすると、ぼかしを消す。スクロールバーの代わりに、続きがあることを示すため
+  - 上端は0.5remをぼかす。上へ送った項目が、文字の途中で切れて見えないようにするため
+- 現在位置の項目は、ぼかしに重ならない位置に表示する
+
 ### タイトル
 
 記事タイトル、h2、h3の大きさは、画面幅で補間する。狭い画面でも、題名、章、節の順に大きさの差が分かるようにする。表の記事タイトルの値は、題名が3行に収まるときの大きさとする。
@@ -528,7 +541,7 @@ Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に�
 
 ### 関連実装
 
-[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 
