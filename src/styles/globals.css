@@ -304,31 +304,37 @@
    Typographic primitives
    ======================================== */
 
-/* 日本語の見出しはプロポーショナル字詰めで締める。本文には適用しない */
-.type-heading {
-  font-family: var(--font-heading);
-  font-feature-settings: "palt";
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-  /* 日本語の文節の途中で改行しない（対応ブラウザのみ） */
-  word-break: auto-phrase;
-  /* 長い語の幅でflexやgridの列が広がらないよう、最小幅の計算でも折れるものとして扱わせる */
-  overflow-wrap: anywhere;
-}
+/*
+ * 部品の指定が必ず勝つよう、層に入れる。層の外に置くと詳細度が並び、
+ * CSSの読み込み順で勝敗が決まるため、開発サーバーとビルド後で見た目が変わる。
+ */
+@layer components {
+  /* 日本語の見出しはプロポーショナル字詰めで締める。本文には適用しない */
+  .type-heading {
+    font-family: var(--font-heading);
+    font-feature-settings: "palt";
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    /* 日本語の文節の途中で改行しない（対応ブラウザのみ） */
+    word-break: auto-phrase;
+    /* 長い語の幅でflexやgridの列が広がらないよう、最小幅の計算でも折れるものとして扱わせる */
+    overflow-wrap: anywhere;
+  }
 
-/* 欧文・数字の大見出し。字間を詰め、太いウェイトで面として見せる */
-.type-display {
-  font-family: var(--font-heading);
-  font-weight: var(--font-weight-display);
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
+  /* 欧文・数字の大見出し。字間を詰め、太いウェイトで面として見せる */
+  .type-display {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
 
-.type-meta {
-  color: var(--muted-foreground);
-  font-size: var(--font-size-caption);
-  font-variant-numeric: tabular-nums;
+  .type-meta {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* セクション見出しの欧文ラベルと、日本語の補足を1組で示す */

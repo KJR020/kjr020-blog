@@ -357,6 +357,17 @@ test("狭い画面でも、題名、章見出し、本文の順に大きさの�
   expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
 
+// 開発サーバーとビルド後ではCSSの読み込み順が変わり、共通クラスの太さが勝つことがあった
+test("題名と章見出しを、仕様で決めた太さで表示する", async ({ page }) => {
+  await page.goto(articlePath);
+
+  await expect(page.locator(".post-title")).toHaveCSS("font-weight", "900");
+  await expect(page.locator(".article-reading-content > h2").first()).toHaveCSS(
+    "font-weight",
+    "800",
+  );
+});
+
 test("離れた位置へ一度に移動しても、目次は読んでいる節を示す", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(articlePath);
