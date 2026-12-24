@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReadAloud } from "@/components/read-aloud";
+import { takeOverPlayback } from "@/lib/audioPlayback";
 
 const loadSpeech = vi.fn<(text: string) => Promise<string>>();
 const revokeObjectURL = vi.fn();
@@ -113,6 +114,31 @@ describe("ReadAloud", () => {
 
     press("読み上げの速さ 1倍");
     expect(audio.playbackRate).toBe(1.25);
+  });
+
+  it("ページ内の別の音声が始まると一時停止し、同じ段落から再開できる", async () => {
+    render(<ReadAloud />);
+    press("記事を読み上げる");
+    await screen.findByRole("button", { name: "一時停止" });
+
+    act(() => takeOverPlayback(() => {}));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(activeText()).toBe("見出し");
+
+    press("再生");
+    await screen.findByRole("button", { name: "一時停止" });
+    expect(activeText()).toBe("見出し");
+  });
+
+  it("読み込み中にページ内の別の音声が始まると、読み上げを終える", () => {
+    loadSpeech.mockReturnValue(new Promise(() => {}));
+    render(<ReadAloud />);
+    press("記事を読み上げる");
+
+    act(() => takeOverPlayback(() => {}));
+
+    expect(screen.getByRole("button", { name: "記事を読み上げる" })).toBeEnabled();
+    expect(activeText()).toBeUndefined();
   });
 
   it("音声を用意できないときは、読み上げできないことを示す", async () => {

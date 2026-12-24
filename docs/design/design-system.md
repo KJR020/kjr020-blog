@@ -385,6 +385,15 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 - YouTubeは`youtube-nocookie.com`から読み込み、自動再生しない。`loading="lazy"`を付け、画面に近づくまで読み込まない
 - `figcaption`に出典のリンクを置く。動画を表示できない環境でも、元の動画を開けるようにする
 
+### 音声の埋め込み
+
+聴き比べなど、音声そのものが説明の対象になる場合に、`figure.article-audio`で埋め込む。1つの`figure`に音声を1つ置く。
+
+- ブラウザ標準の操作部を、本文と同じ幅で表示する
+- `figcaption`を操作部の上に置き、再生する前に何の音声か分かるようにする。同じ文言を`audio`の`aria-label`にも付ける
+- 自動再生しない。`preload="none"`を付け、画面に近づくまで読み込まない
+- ページ内で同時に鳴る音声は1つにする。再生を始めると、ほかの埋め込み音声、操作できる図の音声、記事の読み上げは止まる
+
 ### 操作できる図
 
 文章と静止画だけでは伝わりにくい仕組みに限り、図を操作できるようにする。
@@ -446,7 +455,7 @@ Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に�
 
 ### 関連実装
 
-[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 

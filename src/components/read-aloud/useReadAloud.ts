@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { takeOverPlayback, unlockAudio } from "@/lib/audioPlayback";
 import { collectReadableBlocks, type ReadableBlock } from "@/lib/readableBlocks";
 import { loadSpeech } from "./loadSpeech";
 
@@ -16,8 +17,6 @@ type Session = {
 };
 
 const ACTIVE_CLASS = "read-aloud-active";
-/** 0.05秒の無音（8kHz、8ビット、モノラルのWAV） */
-const SILENCE = `data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA${"gICA".repeat(133)}`;
 
 /** 記事本文の音声を先頭から順に読み込み、読んでいる段落を示しながら再生する。 */
 export function useReadAloud(articleSelector: string) {
@@ -47,6 +46,19 @@ export function useReadAloud(articleSelector: string) {
 
   useEffect(() => stop, [stop]);
 
+  /** ほかの音声が始まったときに、読み上げを止める */
+  const interrupt = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+    // 段落の音声を読み込んでいる間は、再開する位置がないため終える
+    if (session.playingIndex === null) {
+      stop();
+      return;
+    }
+    session.audio.pause();
+    setStatus("paused");
+  }, [stop]);
+
   const playAt = useCallback(
     async (index: number) => {
       const session = sessionRef.current;
@@ -56,6 +68,7 @@ export function useReadAloud(articleSelector: string) {
         return;
       }
 
+      takeOverPlayback(interrupt);
       const request = ++requestRef.current;
       session.audio.pause();
       session.playingIndex = null;
@@ -78,7 +91,7 @@ export function useReadAloud(articleSelector: string) {
         if (request === requestRef.current) setStatus("error");
       }
     },
-    [stop],
+    [interrupt, stop],
   );
 
   const start = useCallback(() => {
@@ -113,9 +126,10 @@ export function useReadAloud(articleSelector: string) {
       audio.pause();
       setStatus("paused");
     } else if (status === "paused") {
+      takeOverPlayback(interrupt);
       void audio.play().then(() => setStatus("playing"));
     }
-  }, [status]);
+  }, [interrupt, status]);
 
   const changeRate = useCallback((nextRate: number) => {
     rateRef.current = nextRate;
@@ -152,14 +166,4 @@ function markActive(blocks: readonly ReadableBlock[], index: number): void {
 function isInViewport(element: Element): boolean {
   const { top, bottom } = element.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
-}
-
-/**
- * 押した直後に無音を再生し、音声を読み込んだ後の再生を許可させる。
- *
- * Safariは、操作から時間が経ってからの再生を止めるため。
- */
-function unlockAudio(audio: HTMLAudioElement): void {
-  audio.src = SILENCE;
-  audio.play().catch(() => {});
 }
