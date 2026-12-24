@@ -13,6 +13,7 @@ const colorTokens = [
   { name: "--muted-foreground", label: "Muted foreground", role: "補助情報" },
   { name: "--border", label: "Border / Input", role: "領域の境界" },
   { name: "--destructive", label: "Destructive", role: "破壊的な操作とエラー" },
+  { name: "--scrollbar-thumb", label: "Scrollbar thumb", role: "スクロールバーのつまみ" },
 ] as const;
 
 const calloutTokens = [
@@ -182,6 +183,11 @@ const shows = (section: FoundationSection) => sections.includes(section);
             </ul>
           </li>
           <li>赤は、破壊的な操作とエラーに使う</li>
+          <li>スクロールバーは、細い灰色のつまみだけを表示し、つまみが通る溝は塗らない
+            <ul>
+              <li>本文より目立たせないため</li>
+            </ul>
+          </li>
           <li>Calloutの4色は、記事内のCalloutだけに使う</li>
         </ul>
       </li>
