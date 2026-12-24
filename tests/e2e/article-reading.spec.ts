@@ -177,6 +177,8 @@ test("モバイルでは記事ヘッダー直後に折りたたみ目次を表�
 
   await expect(mobileToc).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  // ボタンはSSRで先に表示されるため、ハイドレーション前に押すと開閉が反映されない
+  await expect(mobileToc.locator("astro-island:not([ssr])")).toBeAttached();
   await trigger.click();
   await expect(mobileToc.getByRole("navigation", { name: "目次" })).toBeVisible();
   await expect(mobileToc.getByRole("button", { name: "目次を閉じる" })).toHaveAttribute(
@@ -331,4 +333,22 @@ test("コード言語を表示し、コピー結果をテキストで通知す�
 
   await expect(code.locator('[aria-live="polite"]')).toHaveText("コードをコピーしました");
   await expect(copyButton).toHaveAttribute("aria-label", "コピーしました");
+});
+
+test("狭い画面でも、題名、章見出し、本文の順に大きさの差を付ける", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(articlePath);
+
+  const [title, section, paragraph] = await Promise.all(
+    [".post-title", ".article-reading-content > h2", ".article-reading-content > p"].map(
+      (selector) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+    ),
+  );
+
+  expect(title).toBeGreaterThanOrEqual(section * 1.3);
+  expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
