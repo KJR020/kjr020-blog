@@ -15,28 +15,33 @@ export function TOCList({
 }: TOCListProps) {
   const activeRef = useRef<HTMLLIElement>(null);
 
-  // アクティブ項目が変わったら、TOCサイドバー内で見える位置にスクロール
+  // アクティブ項目か画面の高さが変わったら、TOCサイドバー内で見える位置にスクロール
   useEffect(() => {
-    if (!activeId || !activeRef.current) return;
+    const item = activeRef.current;
+    const scrollContainer = item?.closest<HTMLElement>("[data-toc-scroll-container]");
+    if (!activeId || !item || !scrollContainer) return;
 
-    const scrollContainer = activeRef.current.closest<HTMLElement>("[data-toc-scroll-container]");
-    if (!scrollContainer) return;
+    const keepItemVisible = () => {
+      const itemRect = item.getBoundingClientRect();
+      const containerRect = scrollContainer.getBoundingClientRect();
+      // 下端のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ手前を下端とみなす
+      const fadeHeight = Number.parseFloat(getComputedStyle(scrollContainer).scrollPaddingBottom);
+      const visibleBottom = containerRect.bottom - (fadeHeight || 0);
+      const offset =
+        itemRect.top < containerRect.top
+          ? itemRect.top - containerRect.top
+          : itemRect.bottom > visibleBottom
+            ? itemRect.bottom - visibleBottom
+            : 0;
 
-    const itemRect = activeRef.current.getBoundingClientRect();
-    const containerRect = scrollContainer.getBoundingClientRect();
-    // 下端のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ手前を下端とみなす
-    const fadeHeight = Number.parseFloat(getComputedStyle(scrollContainer).scrollPaddingBottom);
-    const visibleBottom = containerRect.bottom - (fadeHeight || 0);
-    const offset =
-      itemRect.top < containerRect.top
-        ? itemRect.top - containerRect.top
-        : itemRect.bottom > visibleBottom
-          ? itemRect.bottom - visibleBottom
-          : 0;
+      if (offset !== 0) {
+        scrollContainer.scrollBy({ behavior: "smooth", top: offset });
+      }
+    };
 
-    if (offset !== 0) {
-      scrollContainer.scrollBy({ behavior: "smooth", top: offset });
-    }
+    keepItemVisible();
+    window.addEventListener("resize", keepItemVisible);
+    return () => window.removeEventListener("resize", keepItemVisible);
   }, [activeId]);
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();

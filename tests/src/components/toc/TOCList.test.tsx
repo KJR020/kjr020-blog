@@ -93,4 +93,31 @@ describe("TOCList", () => {
       expect(scrollBy).toHaveBeenCalledWith({ behavior: "smooth", top: 28 });
     });
   });
+
+  it("画面の高さが縮んで現在位置の項目がぼかしに重なった場合、ぼかしの手前まで送る", () => {
+    const { container, rerender } = render(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="" />
+      </div>,
+    );
+    const scrollContainer = container.firstElementChild as HTMLElement;
+    const secondItem = container.querySelector('a[href="#second"]')?.parentElement;
+    if (!secondItem) throw new Error("second item not found");
+
+    const scrollBy = vi.fn();
+    Object.defineProperty(scrollContainer, "scrollBy", { configurable: true, value: scrollBy });
+    const containerRect = vi.spyOn(scrollContainer, "getBoundingClientRect");
+    containerRect.mockReturnValue(createRect(0, 100));
+    vi.spyOn(secondItem, "getBoundingClientRect").mockReturnValue(createRect(32, 52));
+    rerender(
+      <div data-toc-scroll-container="true" style={{ scrollPaddingBottom: 48 }}>
+        <TOCList headings={headings} activeId="second" />
+      </div>,
+    );
+
+    containerRect.mockReturnValue(createRect(0, 80));
+    window.dispatchEvent(new Event("resize"));
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 20 });
+  });
 });
