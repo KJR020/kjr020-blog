@@ -12,3 +12,4 @@
 - [PR作成ガイドを原則・標準構成・パターンに分ける](0006-split-pr-guide-into-principles-structure-and-patterns.md) - 3層の役割と、パターンの条件を説明しづらい点で決める理由
 - [React IslandsをStrict Modeで描画する](0007-render-react-islands-in-strict-mode.md) - 部品の側で包む理由と、ハイドレーションで検査されない範囲
 - [Headerと確認用カタログを共通の列に乗せる](0009-align-header-and-catalog-to-shared-grid.md) - Headerの列の割り当て、目次の位置、ブランドの印の比較
+- [共有キャッシュの古い一覧を先に返す](0010-serve-stale-notes-while-refreshing.md) - Notesを待たせずに出すための、返す期間と実装方法の比較

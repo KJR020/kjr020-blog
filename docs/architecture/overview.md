@@ -105,7 +105,7 @@ Astro Content CollectionsはMarkdownのfrontmatterを型検証する。Remarkと
 
 Cosense連携では、ブラウザが同一オリジンの`/api/pages/:project`を呼び出す。Cosense API Proxyはプロジェクト名を検証する。検証後、Cloudflare Workersの`SCRAPBOX_SID`を使ってCosense APIへ接続する。
 
-Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換する。成功レスポンスはブラウザで300秒、Cloudflare Cache APIで600秒キャッシュする。エラーレスポンスは保存しない。別オリジンのブラウザJavaScriptからの読み取りは許可しない。詳細は[Cosense API Proxy](cosense-api-proxy.md)に定義する。
+Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換する。成功レスポンスはブラウザで300秒、Cloudflare Cache APIで1日キャッシュする。取得から600秒以上たったレスポンスは、読者へ返した後に取り直す。エラーレスポンスは保存しない。別オリジンのブラウザJavaScriptからの読み取りは許可しない。詳細は[Cosense API Proxy](cosense-api-proxy.md)に定義する。
 
 記事の読み上げは、frontmatterの`readAloud: true`で記事ごとに有効にする。ビルドの最後に[chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)で段落ごとのMP3を作り、`/read-aloud/`から配信する。本文を直すと次のビルドで音声も変わるため、録音を管理しなくてよい。
 
