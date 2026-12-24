@@ -1,6 +1,17 @@
 const FOOTNOTE_REFERENCE_SELECTOR = ".prose [data-footnote-ref]";
 const FOOTNOTE_BACK_REFERENCE_SELECTOR = ".prose [data-footnote-backref]";
 
+const VIEWPORT_MARGIN = 16;
+
+/** 参照の中央に置くと画面の外へ出るプレビューを、画面の余白まで横にずらす。 */
+function keepPreviewInViewport(preview: HTMLElement): void {
+  preview.style.removeProperty("--footnote-preview-shift");
+  const { left, width } = preview.getBoundingClientRect();
+  const rightmost = document.documentElement.clientWidth - VIEWPORT_MARGIN - width;
+  const target = Math.max(VIEWPORT_MARGIN, Math.min(left, rightmost));
+  preview.style.setProperty("--footnote-preview-shift", `${target - left}px`);
+}
+
 /**
  * GFM脚注へ参照プレビューと正確な復帰位置を追加する。
  */
@@ -38,6 +49,9 @@ export function enhanceFootnotes(root: ParentNode = document): void {
           preview.setAttribute("role", "tooltip");
           preview.textContent = previewText;
           wrapper.appendChild(preview);
+          for (const type of ["pointerenter", "focusin"]) {
+            wrapper.addEventListener(type, () => keepPreviewInViewport(preview));
+          }
 
           const describedBy = new Set(
             (reference.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean),

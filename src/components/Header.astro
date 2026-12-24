@@ -34,15 +34,14 @@ const isActive = (href: string) => {
         {navItems.map((item) =>
           item.action === "search" ? (
             <button type="button" data-command-palette-trigger class="site-search">
-              <svg
+              <svg class="icon"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
@@ -62,15 +61,14 @@ const isActive = (href: string) => {
             >
               {item.label}
               {item.external && (
-                <svg
+                <svg class="icon icon--sm"
                   aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
-                  width="11"
-                  height="11"
+                  width="12"
+                  height="12"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 >
@@ -95,13 +93,15 @@ const isActive = (href: string) => {
     z-index: 50;
     inline-size: 100%;
     border-block-end: 1px solid transparent;
-    font-family: var(--font-ui);
-    view-transition-name: site-header;
+    font-family: var(--font-heading);
+    /* ページごとのbodyの行間を引き継ぐと、文字の高さがページ間でずれる */
+    line-height: 1.5;
   }
 
   /*
    * iOS Safariはステータスバーの裏にもページを描くため、ヘッダーの面を上へはみ出させて覆う。
-   * 下端はヘッダーの透明な境界線と重ね、本文がぼかされずに透ける隙間を作らない。
+   * 下端はヘッダーの透明な境界線と重ね、本文が見える隙間を作らない。
+   * 本文の文字がヘッダーの文字と重なって読みにくくならないよう、半透明の面の後ろをぼかす。
    * 負のz-indexの面はヘッダー自身の境界線より上に描かれるため、見える境界線はこの面に持たせる
    */
   .site-header::before {
@@ -110,13 +110,16 @@ const isActive = (href: string) => {
     inset-block: -6rem -1px;
     inset-inline: 0;
     border-block-end: 1px solid transparent;
-    background: color-mix(in oklch, var(--background) 82%, transparent);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    background: color-mix(in oklab, var(--background) 80%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+    backdrop-filter: saturate(1.4) blur(16px);
     content: "";
   }
 
-  /* スクロールを始めたら境界線を出す。非対応ブラウザでは常に表示する */
+  /*
+   * スクロールを始めたら境界線を出す。非対応ブラウザでは常に表示する。
+   * animationの一括指定で書くと、ビルドの圧縮がanimation-timelineまで1つにまとめ、ブラウザが無効として捨てる
+   */
   @supports not (animation-timeline: scroll()) {
     .site-header::before {
       border-block-end-color: var(--border);
@@ -125,7 +128,9 @@ const isActive = (href: string) => {
 
   @supports (animation-timeline: scroll()) {
     .site-header::before {
-      animation: header-edge linear both;
+      animation-name: header-edge;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root block);
       animation-range: 0 64px;
     }
@@ -143,6 +148,11 @@ const isActive = (href: string) => {
     align-items: center;
     justify-content: space-between;
     gap: var(--phi-0);
+    /*
+     * .site-headerに付けると、面のぼかしがヘッダーの中だけを対象にし、本文がぼけなくなる
+     * （名前を付けた要素はbackdrop rootになる）
+     */
+    view-transition-name: site-header;
   }
 
   .site-brand {
@@ -151,8 +161,8 @@ const isActive = (href: string) => {
     gap: 0.618rem;
     color: var(--foreground);
     font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.02em;
     text-decoration: none;
   }
 
@@ -175,6 +185,8 @@ const isActive = (href: string) => {
     display: flex;
     align-items: center;
     gap: var(--phi-neg2);
+    /* 右端は押せる範囲ではなくアイコンの絵で揃える。ボタン(2.5rem)とアイコン(1.25rem)の差の半分だけ外へ出す */
+    margin-inline-end: calc((2.5rem - 1.25rem) / -2);
   }
 
   .site-nav {
@@ -231,9 +243,13 @@ const isActive = (href: string) => {
     display: inline-flex;
     block-size: 2.25rem;
     align-items: center;
-    gap: 0.5rem;
+    /*
+     * 虫眼鏡の絵は枠より約2px内側にある。輪郭線の1pxも含めて、
+     * 見える余白を「左12px・間8px・右16px」にする
+     */
+    gap: 0.375rem;
     margin-inline: 0.382rem;
-    padding-inline: 0.75rem 0.382rem;
+    padding-inline: 0.5625rem 0.9375rem;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--card);
@@ -259,7 +275,7 @@ const isActive = (href: string) => {
     margin-inline-start: 0.5rem;
     padding-inline: 0.45rem;
     border-radius: 999px;
-    background: var(--secondary);
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
     color: var(--muted-foreground);
     font-size: 0.6875rem;
   }
@@ -267,6 +283,11 @@ const isActive = (href: string) => {
   @media (min-width: 60rem) {
     .site-search__kbd {
       display: inline-flex;
+    }
+
+    /* ⌘Kの上下の隙間（輪郭線の1pxを含む）と、右の隙間を揃える */
+    .site-search {
+      padding-inline-end: calc((2.25rem - 1.5rem) / 2 - 1px);
     }
   }
 </style>

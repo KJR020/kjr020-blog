@@ -2,7 +2,7 @@ import { expect, test } from "playwright/test";
 
 test("デザインシステムを6つのトップレベルページに分けて表示する", async ({ page }) => {
   const designSystemPages = [
-    { path: "/design-system", title: "KJR020's Blog デザインシステム", nav: "概要" },
+    { path: "/design-system", title: "Design System", nav: "概要" },
     { path: "/design-system/foundations", title: "基盤", nav: "基盤" },
     { path: "/design-system/components", title: "コンポーネント", nav: "コンポーネント" },
     { path: "/design-system/patterns", title: "パターン", nav: "パターン" },
@@ -426,7 +426,7 @@ test("実装とつながったデザインシステムを表示する", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "KJR020's Blog デザインシステム",
+      name: "Design System",
     }),
   ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,nofollow");
@@ -486,7 +486,7 @@ test("モーションの標本は、くり専用の値をKuri.astroから読ん�
   expect(rootValue).toBe("");
 });
 
-test("共通ヘッダーはページに関わらずsystem sansを使う", async ({ page }) => {
+test("共通ヘッダーはページに関わらず本文と同じ書体を使う", async ({ page }) => {
   await page.goto("/design-system");
   const designSystemFont = await page
     .getByRole("banner")
@@ -498,7 +498,7 @@ test("共通ヘッダーはページに関わらずsystem sansを使う", async 
     .evaluate((element) => getComputedStyle(element).fontFamily);
 
   expect(designSystemFont).toBe(blogFont);
-  expect(blogFont).toContain("ui-sans-serif");
+  expect(blogFont).toContain("Noto Sans JP");
 });
 
 test("ヘッダー・本文・コードで合意したフォントを使い分ける", async ({ page }) => {
@@ -511,7 +511,7 @@ test("ヘッダー・本文・コードで合意したフォントを使い分�
     .locator("body")
     .evaluate((element) => getComputedStyle(element).fontFamily);
 
-  expect(headerFont).toContain("ui-sans-serif");
+  expect(headerFont).toBe(bodyFont);
   expect(bodyFont).toContain("Noto Sans JP");
   await expect(
     page.locator(
@@ -552,10 +552,7 @@ test("ヘッダー・本文・コードで合意したフォントを使い分�
 
   await page.goto("/design-system/foundations#typography");
   const typographyDescription = page.locator("#typography > .rule-list");
-  await expect(typographyDescription).toContainText("本文と見出しには、Noto Sans JPを使う");
-  await expect(typographyDescription).toContainText(
-    "Headerのナビゲーションには、system sansを使う",
-  );
+  await expect(typographyDescription).toContainText("Header、本文、見出しには、Noto Sans JPを使う");
   await expect(typographyDescription).toContainText("コードとトークン名には、JetBrains Monoを使う");
   const codeFont = await page
     .locator("#typography code")
@@ -701,7 +698,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
 
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "パターン" })).toBeVisible();
-  await expect(page).toHaveTitle("パターン - KJR020's Blog デザインシステム");
+  await expect(page).toHaveTitle("パターン - KJR020's Blog Design System");
   await expect(page.locator("body")).not.toContainText("Working Draft");
   await expect(page.locator(".book-intro > .draft-kicker")).toHaveCount(0);
   const header = page.getByRole("banner");

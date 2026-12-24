@@ -223,8 +223,11 @@ const shows = (section: FoundationSection) => sections.includes(section);
       <li>
         <strong>書体</strong>
         <ul>
-          <li>本文と見出しには、Noto Sans JPを使う</li>
-          <li>Headerのナビゲーションには、system sansを使う</li>
+          <li>Header、本文、見出しには、Noto Sans JPを使う
+            <ul>
+              <li>同じブログ名が、Headerと大見出しで異なる字形にならないようにするため</li>
+            </ul>
+          </li>
           <li>コードとトークン名には、JetBrains Monoを使う</li>
         </ul>
       </li>
@@ -647,7 +650,7 @@ const shows = (section: FoundationSection) => sections.includes(section);
           <tr><td>全ページ</td><td>左右の内側余白。画面幅に合わせて16〜40pxに補間する</td><td><code>--shell-pad</code></td></tr>
           <tr><td>Privacy Policy</td><td>シェル幅を保ち、本文の行長を抑える</td><td>主領域の列数とmax-inline-size</td></tr>
           <tr><td>検索</td><td>シェルとは独立した重なり領域</td><td>Command Paletteの実装</td></tr>
-          <tr><td>確認用カタログ</td><td>独自のシェルにSidebarと本文を並べる。56rem未満ではSidebarを本文の上に折りたたむ</td><td><code>.book-shell</code></td></tr>
+          <tr><td>確認用カタログ</td><td>シェル幅を保ち、Sidebarと本文を並べる。56rem未満ではSidebarを本文の上に折りたたむ</td><td><code>.book-shell</code></td></tr>
         </tbody>
       </table>
     </div>

@@ -6,19 +6,19 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 
-import * as ogImageModule from "@/lib/og-image";
 import {
+  ARTICLE_TITLE_FONT_SIZES,
   createArticleTitleLayout,
-  createOgImageSvg,
+  createOgImagePng,
   generateOgImage,
+  measureTitleLength,
   OG_IMAGE_COPY,
+  OG_IMAGE_LAYOUT,
   OG_IMAGE_SIZE,
   resolveOgImageAssetPaths,
 } from "@/lib/og-image";
 
 const temporaryDirectories: string[] = [];
-const ogAssetDirectory = join(process.cwd(), "src", "assets", "og");
-const ogImageSourcePath = join(process.cwd(), "src", "lib", "og-image", "template.tsx");
 
 async function createTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), "kjr020-og-image-"));
@@ -32,239 +32,150 @@ afterEach(async () => {
   );
 });
 
-describe("OG image content", () => {
-  it("organizes the OGP implementation by responsibility", () => {
-    const ogImageDirectory = join(process.cwd(), "src", "lib", "og-image");
-    const expectedFiles = ["generate.ts", "index.ts", "layout.ts", "template.tsx"];
-
-    expect(expectedFiles.every((fileName) => existsSync(join(ogImageDirectory, fileName)))).toBe(
-      true,
-    );
-  });
-
-  it("derives the spacing ladder from the golden ratio", () => {
-    const spacing = (
-      ogImageModule as typeof ogImageModule & {
-        OG_IMAGE_SPACING?: Record<string, number>;
-      }
-    ).OG_IMAGE_SPACING;
-
-    expect(spacing).toBeDefined();
-
-    const values = Object.values(spacing ?? {});
-    expect(values).toEqual([14, 22, 36, 58, 93, 151]);
-
-    for (let index = 1; index < values.length; index += 1) {
-      expect(values[index] / values[index - 1]).toBeCloseTo(1.618, 1);
-    }
-  });
-
-  it("uses the current home page copy without the legacy technology list", () => {
-    expect(OG_IMAGE_COPY).toEqual({
-      title: "KJR020's Blog",
-      description: "とあるWebエンジニアのブログ。",
-      url: "kjr020.dev",
-    });
-
-    expect(JSON.stringify(OG_IMAGE_COPY)).not.toContain("Astro");
-    expect(JSON.stringify(OG_IMAGE_COPY)).not.toContain("Knowledge Graph");
-  });
-
-  it("shares the home page description source with the OGP template", async () => {
+describe("OG_IMAGE_COPY", () => {
+  it("ホームと同じブログ名と紹介文を使う", async () => {
     const homePageSource = await readFile(
       join(process.cwd(), "src", "components", "pages", "HomePage.astro"),
       "utf8",
     );
 
+    expect(OG_IMAGE_COPY).toEqual({
+      title: "KJR020's Blog",
+      description: "とあるWebエンジニアのブログ。",
+      url: "kjr020.dev",
+    });
     expect(homePageSource).toContain('import { HOME_DESCRIPTION_LINES } from "@/lib/siteCopy";');
-    expect(homePageSource).not.toContain("とあるWebエンジニアのブログ。");
-    expect(homePageSource).not.toContain("調べたこと、やってみたことを書いています。");
   });
+});
 
-  it("uses a brand, headline, separator, metadata, and mascot hierarchy", async () => {
-    const source = await readFile(ogImageSourcePath, "utf8");
-    const roles = ["brand", "headline", "subheadline", "separator", "metadata", "mascot"];
-    const rolePositions = roles.map((role) => source.indexOf(`data-og-role="${role}"`));
-
-    expect(rolePositions.every((position) => position >= 0)).toBe(true);
-    expect(rolePositions).toEqual([...rolePositions].sort((left, right) => left - right));
-    expect(source).toContain('content.kind === "article"');
-    expect(source).toContain(": headline}");
-    expect(source).toContain("{subheadline}");
-    expect(source).toContain("{publishedDate}");
-    expect(source).toContain("const headline = isArticle ? content.title : OG_IMAGE_COPY.title;");
-    expect(source).toContain(
-      "const subheadline = isArticle ? undefined : OG_IMAGE_COPY.description;",
-    );
-
-    const urlStart = source.indexOf('data-og-role="url"');
-    const urlEnd = source.indexOf("{siteUrl}", urlStart);
-    const urlMarkup = source.slice(urlStart, urlEnd);
-
-    expect(urlMarkup).not.toContain("background:");
-    expect(urlMarkup).not.toContain("border:");
-    expect(urlMarkup).not.toContain("borderRadius:");
-    expect(urlMarkup).not.toContain("padding:");
-    expect(urlMarkup).toContain('fontFamily: "Noto Sans JP"');
-    expect(urlMarkup).not.toContain('fontFamily: "JetBrains Mono"');
-  });
-
-  it("aligns the main OGP layout anchors to an 8px grid", () => {
-    const layout = (
-      ogImageModule as typeof ogImageModule & {
-        OG_IMAGE_LAYOUT?: Record<string, number>;
-      }
-    ).OG_IMAGE_LAYOUT;
-
-    expect(layout).toBeDefined();
-    expect(layout).toEqual({
-      articleBrandTop: 128,
-      articleHeadlineTop: 168,
-      articleRightInset: 56,
-      articleSeparatorTop: 400,
-      cardMargin: 32,
-      contentLeft: 96,
-      mascotWidth: 256,
-      siteHeadlineTop: 128,
-      siteSeparatorTop: 408,
+describe("createArticleTitleLayout", () => {
+  it("1行に収まる題名は、最も大きい文字で1行に置く", () => {
+    expect(createArticleTitleLayout("Reactのstate管理")).toEqual({
+      fontSize: ARTICLE_TITLE_FONT_SIZES[0],
+      lines: ["Reactのstate管理"],
     });
+  });
 
-    for (const value of Object.values(layout ?? {})) {
-      expect(value % 8).toBe(0);
+  it.each([
+    {
+      reason: "カタカナ語",
+      title: "Pythonのgraphlibでトポロジカルソートを試す",
+      lines: ["Pythonのgraphlibで", "トポロジカルソートを試す"],
+    },
+    {
+      reason: "複合動詞",
+      title: "HTMLモックを保存し直したら要素が増殖した",
+      lines: ["HTMLモックを保存し直したら", "要素が増殖した"],
+    },
+    {
+      reason: "引用した書名",
+      title: "AI時代にUX設計を学ぶため、『The Elements of User Experience』を読んだ",
+      lines: ["AI時代にUX設計を学ぶため、", "『The Elements of User Experience』を読んだ"],
+    },
+  ])("$reasonの途中で改行しない", ({ title, lines }) => {
+    expect(createArticleTitleLayout(title).lines).toEqual(lines);
+  });
+
+  it.each([
+    "『The Elements of User Experience』を読んだら、生成AIで作った画面の「なんか違う」を整理する手がかりになった",
+    "漢字列挙".repeat(20),
+    "a".repeat(200),
+  ])("長い題名も欠落させず、3行以内で本文の幅に収める: %s", (title) => {
+    const { fontSize, lines } = createArticleTitleLayout(title);
+
+    expect(lines.length).toBeLessThanOrEqual(3);
+    expect(lines.join("")).toBe(title);
+    for (const line of lines) {
+      expect(measureTitleLength(line) * fontSize).toBeLessThanOrEqual(
+        OG_IMAGE_SIZE.width - OG_IMAGE_LAYOUT.contentInset * 2,
+      );
     }
   });
 
-  it("resolves preview-only layout overrides without mutating the template defaults", () => {
-    const resolveOgImageLayout = (
-      ogImageModule as typeof ogImageModule & {
-        resolveOgImageLayout?: (overrides?: Record<string, number>) => Record<string, number>;
-      }
-    ).resolveOgImageLayout;
-
-    expect(resolveOgImageLayout).toBeDefined();
-
-    const defaults = resolveOgImageLayout?.();
-    const preview = resolveOgImageLayout?.({
-      articleBrandTop: 136,
-      articleHeadlineTop: 129,
-      articleRightInset: 286,
-      cardMargin: 36,
-      siteHeadlineTop: 151,
-    });
-
-    expect(preview).toMatchObject({
-      articleBrandTop: 136,
-      articleHeadlineTop: 129,
-      articleRightInset: 286,
-      cardMargin: 36,
-      siteHeadlineTop: 151,
-    });
-    expect(resolveOgImageLayout?.()).toEqual(defaults);
-  });
-
-  it("keeps a quoted work title and its trailing phrase together on one line", () => {
-    const createArticleTitleLayout = (
-      ogImageModule as typeof ogImageModule & {
-        createArticleTitleLayout?: (title: string) => {
-          fontSize: number;
-          lines: string[];
-        };
-      }
-    ).createArticleTitleLayout;
-
-    expect(createArticleTitleLayout).toBeDefined();
-
-    const layout = createArticleTitleLayout?.(
-      "AI時代にUX設計を学ぶため、『The Elements of User Experience』を読んだ",
+  it("くりの横に来る行は、くりの手前で終わる", () => {
+    const { fontSize, lines } = createArticleTitleLayout(
+      "業務フローを整理せずテーブル設計をしようとして失敗した話",
     );
+    const mascotLeft =
+      OG_IMAGE_SIZE.width - OG_IMAGE_LAYOUT.mascotRight - OG_IMAGE_LAYOUT.mascotWidth;
 
-    expect(layout?.lines).toEqual([
-      "AI時代にUX設計を学ぶため、",
-      "『The Elements of User Experience』を読んだ",
-    ]);
-    expect(layout?.fontSize).toBe(42);
-  });
-
-  it("splits a long unquoted title into lines that fit the available width", () => {
-    const title = "業務フローを整理せずテーブル設計をしようとして失敗した話";
-    const availableWidth = 984;
-    const layout = createArticleTitleLayout(title, availableWidth);
-
-    expect(layout.lines.length).toBeGreaterThan(1);
-    expect(layout.lines.length).toBeLessThanOrEqual(3);
-    expect(layout.lines.join("")).toBe(title);
-
-    for (const line of layout.lines) {
-      expect(Array.from(line).length * layout.fontSize).toBeLessThanOrEqual(availableWidth);
-    }
+    expect(lines).toHaveLength(3);
+    expect(OG_IMAGE_LAYOUT.contentInset + measureTitleLength(lines[2]) * fontSize).toBeLessThan(
+      mascotLeft,
+    );
   });
 });
 
 describe("resolveOgImageAssetPaths", () => {
   it("プロジェクトルートを基準に、実在する素材のパスを返す", () => {
-    const { photoPath, sansBoldFontPath } = resolveOgImageAssetPaths();
+    const { mascotPath, sansBoldFontPath } = resolveOgImageAssetPaths();
 
-    expect(photoPath).toBe(join(ogAssetDirectory, "kuri-cutout.png"));
-    expect(sansBoldFontPath).toBe(join(ogAssetDirectory, "NotoSansJP-Bold.otf"));
-    expect(existsSync(photoPath)).toBe(true);
+    expect(existsSync(mascotPath)).toBe(true);
     expect(existsSync(sansBoldFontPath)).toBe(true);
   });
 
   it("指定したプロジェクトルートを基準にする", () => {
-    expect(resolveOgImageAssetPaths("/repo").photoPath).toBe(
-      join("/repo", "src", "assets", "og", "kuri-cutout.png"),
+    expect(resolveOgImageAssetPaths("/repo").mascotPath).toBe(
+      join("/repo", "public", "images", "kuri.svg"),
     );
   });
 });
 
 describe("generateOgImage", () => {
-  it("renders distinct site and article variants from the shared template", async () => {
-    const sourceOptions = {
-      photoPath: join(ogAssetDirectory, "kuri-cutout.png"),
-      sansBoldFontPath: join(ogAssetDirectory, "NotoSansJP-Bold.otf"),
-    };
-    const articleOptions = {
-      ...sourceOptions,
-      content: {
-        kind: "article" as const,
-        publishedAt: new Date("2026-08-26T00:00:00+09:00"),
-        title: "AI時代にUX設計を学ぶため、『The Elements of User Experience』を読んだ",
-        url: "kjr020.dev",
-      },
-    };
-
-    const [siteSvg, articleSvg] = await Promise.all([
-      createOgImageSvg(sourceOptions),
-      createOgImageSvg(articleOptions),
+  it("サイト用と記事用で異なる画像を作る", async () => {
+    const [site, article] = await Promise.all([
+      createOgImagePng(resolveOgImageAssetPaths()),
+      createOgImagePng({
+        ...resolveOgImageAssetPaths(),
+        content: {
+          kind: "article",
+          publishedAt: new Date("2026-08-26T00:00:00+09:00"),
+          title: "Reactのstate管理",
+          url: "kjr020.dev",
+        },
+      }),
     ]);
 
-    expect(articleSvg).not.toBe(siteSvg);
+    expect(article.equals(site)).toBe(false);
   });
 
-  it("generates a deterministic 1200 by 630 PNG", async () => {
+  it("罫線の上に、くりを描画する", async () => {
+    const png = await createOgImagePng(resolveOgImageAssetPaths());
+    const { groundTop, mascotRight, mascotVisibleHeight, mascotWidth } = OG_IMAGE_LAYOUT;
+    const mascotArea = await sharp(png)
+      .extract({
+        left: OG_IMAGE_SIZE.width - mascotRight - mascotWidth,
+        top: groundTop - mascotVisibleHeight,
+        width: mascotWidth,
+        height: mascotVisibleHeight,
+      })
+      .greyscale()
+      .toBuffer();
+    const { channels } = await sharp(mascotArea).stats();
+
+    // 背景の白だけなら平均は255になる。くりの黒い体が大半を占める
+    expect(channels[0].mean).toBeLessThan(150);
+  });
+
+  it("同じ入力から、同じ1200×630のPNGを作る", async () => {
     const temporaryDirectory = await createTemporaryDirectory();
-    const firstOutputPath = join(temporaryDirectory, "first.png");
-    const secondOutputPath = join(temporaryDirectory, "second.png");
-    const options = {
-      photoPath: join(ogAssetDirectory, "kuri-cutout.png"),
-      sansBoldFontPath: join(ogAssetDirectory, "NotoSansJP-Bold.otf"),
-    };
+    const outputPaths = ["first.png", "second.png"].map((name) => join(temporaryDirectory, name));
 
-    await generateOgImage({ ...options, outputPath: firstOutputPath });
-    await generateOgImage({ ...options, outputPath: secondOutputPath });
+    for (const outputPath of outputPaths) {
+      await generateOgImage({ ...resolveOgImageAssetPaths(), outputPath });
+    }
 
-    const metadata = await sharp(firstOutputPath).metadata();
-    const [firstImage, secondImage] = await Promise.all([
-      readFile(firstOutputPath),
-      readFile(secondOutputPath),
-    ]);
+    const [firstImage, secondImage] = await Promise.all(outputPaths.map((file) => readFile(file)));
 
-    expect(OG_IMAGE_SIZE).toEqual({ width: 1200, height: 630 });
-    expect(metadata).toMatchObject({ format: "png", width: 1200, height: 630 });
+    expect(await sharp(firstImage).metadata()).toMatchObject({
+      format: "png",
+      width: 1200,
+      height: 630,
+    });
     expect(firstImage.equals(secondImage)).toBe(true);
   });
 
-  it("is connected to the project prebuild command", async () => {
+  it("ビルドの前処理から呼ばれる", async () => {
     const [packageJsonSource, prebuildSource] = await Promise.all([
       readFile(join(process.cwd(), "package.json"), "utf8"),
       readFile(join(process.cwd(), "scripts", "prepare-public-build.ts"), "utf8"),

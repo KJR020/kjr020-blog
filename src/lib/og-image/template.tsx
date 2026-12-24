@@ -1,21 +1,15 @@
 import { readFile } from "node:fs/promises";
 
-import satori, { type Font } from "satori";
+import satori from "satori";
 import sharp from "sharp";
 
 import { formatPostDate } from "../postDate";
 import { HOME_DESCRIPTION_LINES, SITE_NAME } from "../siteCopy";
 import {
-  BASE_FONT_SIZE,
+  ARTICLE_TITLE_LINE_HEIGHT,
   createArticleTitleLayout,
-  DISPLAY_FONT_SIZE,
+  OG_IMAGE_LAYOUT,
   OG_IMAGE_SIZE,
-  OG_IMAGE_SPACING,
-  type OgImageLayoutOverrides,
-  PHI,
-  PHI_EIGHTH_STEP,
-  PHI_HALF_STEP,
-  resolveOgImageLayout,
 } from "./layout";
 
 export const OG_IMAGE_COPY = {
@@ -37,240 +31,187 @@ export type OgImageContent =
 
 export type OgImageSourceOptions = {
   content?: OgImageContent;
-  layout?: OgImageLayoutOverrides;
-  photoPath: string;
+  mascotPath: string;
   sansBoldFontPath: string;
 };
 
-const SITE_OG_IMAGE_CONTENT: OgImageContent = { kind: "site" };
+/** globals.cssのLightの--paper、--ink、--ink-mutedと同じ色。CSSの変数をSatoriへ渡せないため、16進数で持つ */
+const COLORS = {
+  paper: "#ffffff",
+  ink: "#09090b",
+  inkMuted: "#696972",
+} as const;
 
-function createFonts(sansBoldFont: Buffer): Font[] {
-  return [{ name: "Noto Sans JP", data: sansBoldFont, weight: 700, style: "normal" }];
+/** kuri.svgのviewBoxの縦横比 */
+const MASCOT_ASPECT_RATIO = 499 / 437;
+
+/** 全角の始めかぎ括弧は字面が右半分に寄るため、行頭では左へ出して題名の左端を揃える */
+const OPENING_BRACKET_OFFSET = "-0.5em";
+
+function Headline({ content }: { content: OgImageContent }) {
+  const { articleTitleTop, brandTop, contentInset, siteDescriptionTop, siteTitleTop } =
+    OG_IMAGE_LAYOUT;
+
+  if (content.kind === "site") {
+    return (
+      <div style={{ display: "flex" }}>
+        <div
+          style={{
+            fontSize: 124,
+            left: contentInset,
+            letterSpacing: "-0.035em",
+            lineHeight: 1,
+            position: "absolute",
+            top: siteTitleTop,
+          }}
+        >
+          {OG_IMAGE_COPY.title}
+        </div>
+        <div
+          style={{
+            color: COLORS.inkMuted,
+            fontSize: 32,
+            left: contentInset,
+            lineHeight: 1,
+            position: "absolute",
+            top: siteDescriptionTop,
+          }}
+        >
+          {OG_IMAGE_COPY.description}
+        </div>
+      </div>
+    );
+  }
+
+  const { fontSize, lines } = createArticleTitleLayout(content.title);
+
+  return (
+    <div style={{ display: "flex" }}>
+      <div
+        style={{
+          fontSize: 30,
+          left: contentInset,
+          letterSpacing: "-0.01em",
+          lineHeight: 1,
+          position: "absolute",
+          top: brandTop,
+        }}
+      >
+        {OG_IMAGE_COPY.title}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          fontSize,
+          left: contentInset,
+          letterSpacing: "-0.01em",
+          lineHeight: ARTICLE_TITLE_LINE_HEIGHT,
+          position: "absolute",
+          top: articleTitleTop,
+        }}
+      >
+        {lines.map((line) => (
+          <div
+            key={line}
+            style={{
+              display: "flex",
+              marginLeft: /^[『「]/.test(line) ? OPENING_BRACKET_OFFSET : 0,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {line}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export async function createOgImageSvg({
-  content = SITE_OG_IMAGE_CONTENT,
-  layout: layoutOverrides,
-  photoPath,
+  content = { kind: "site" },
+  mascotPath,
   sansBoldFontPath,
 }: OgImageSourceOptions): Promise<string> {
-  const [photo, sansBoldFont] = await Promise.all([
-    readFile(photoPath),
+  const [mascot, sansBoldFont] = await Promise.all([
+    readFile(mascotPath),
     readFile(sansBoldFontPath),
   ]);
-  const photoDataUrl = `data:image/png;base64,${photo.toString("base64")}`;
-  const isArticle = content.kind === "article";
-  const brand = isArticle ? OG_IMAGE_COPY.title : undefined;
-  const headline = isArticle ? content.title : OG_IMAGE_COPY.title;
-  const subheadline = isArticle ? undefined : OG_IMAGE_COPY.description;
-  const publishedDate = isArticle ? formatPostDate(content.publishedAt) : undefined;
-  const siteUrl = isArticle ? content.url : OG_IMAGE_COPY.url;
-  const layout = resolveOgImageLayout(layoutOverrides);
-  const cardWidth = OG_IMAGE_SIZE.width - layout.cardMargin * 2;
-  const cardHeight = OG_IMAGE_SIZE.height - layout.cardMargin * 2;
-  const mascotWidth = layout.mascotWidth;
-  const mascotHeight = Math.round(mascotWidth / PHI_EIGHTH_STEP);
-  const siteHeadlineWidth =
-    cardWidth - layout.contentLeft - OG_IMAGE_SPACING.lg - mascotWidth - OG_IMAGE_SPACING.md;
-  const articleHeadlineWidth = cardWidth - layout.contentLeft - layout.articleRightInset;
-  const articleTitleLayout = isArticle
-    ? createArticleTitleLayout(content.title, articleHeadlineWidth)
-    : undefined;
-  const headlineFontSize = articleTitleLayout?.fontSize ?? DISPLAY_FONT_SIZE;
-  const headlineWidth = isArticle ? articleHeadlineWidth : siteHeadlineWidth;
-  const siteSubheadlineTop =
-    layout.siteHeadlineTop + Math.round(DISPLAY_FONT_SIZE * PHI_HALF_STEP) + OG_IMAGE_SPACING.sm;
-  const metadataFontSize = Math.round(BASE_FONT_SIZE * PHI_HALF_STEP);
-  const separatorTop = isArticle ? layout.articleSeparatorTop : layout.siteSeparatorTop;
-  const metadataTop = separatorTop + OG_IMAGE_SPACING.md;
+  const { contentInset, groundTop, mascotRight, mascotVisibleHeight, mascotWidth, metadataTop } =
+    OG_IMAGE_LAYOUT;
+  const metadata =
+    content.kind === "article"
+      ? [formatPostDate(content.publishedAt), content.url]
+      : [OG_IMAGE_COPY.url];
 
   return satori(
     <div
+      lang="ja-JP"
       style={{
-        alignItems: "center",
-        background: "#f8fafc",
+        background: COLORS.paper,
+        color: COLORS.ink,
         display: "flex",
+        fontFamily: "Noto Sans JP",
+        fontWeight: 700,
         height: "100%",
-        justifyContent: "center",
+        position: "relative",
         width: "100%",
       }}
     >
+      <Headline content={content} />
+
+      {/* 罫線から下を切り取り、くりが罫線の下から顔を出しているように見せる */}
       <div
         style={{
-          background: "#ffffff",
-          border: "2px solid #e2e8f0",
-          borderRadius: OG_IMAGE_SPACING.sm,
-          boxShadow: `0 ${OG_IMAGE_SPACING.sm}px ${OG_IMAGE_SPACING.xl}px rgba(15, 23, 42, 0.08)`,
           display: "flex",
-          height: cardHeight,
+          height: mascotVisibleHeight,
           overflow: "hidden",
-          position: "relative",
-          width: cardWidth,
+          position: "absolute",
+          right: mascotRight,
+          top: groundTop - mascotVisibleHeight,
+          width: mascotWidth,
         }}
       >
-        <div
-          style={{
-            background: "#2563eb",
-            borderRadius: OG_IMAGE_SPACING.xs,
-            display: "flex",
-            height: cardHeight - OG_IMAGE_SPACING.lg * 2,
-            left: OG_IMAGE_SPACING.md,
-            position: "absolute",
-            top: OG_IMAGE_SPACING.lg,
-            width: Math.round(OG_IMAGE_SPACING.xs / PHI_HALF_STEP),
-          }}
-        />
-
-        {brand && (
-          <div
-            data-og-role="brand"
-            style={{
-              color: "#2563eb",
-              display: "flex",
-              fontFamily: "Noto Sans JP",
-              fontSize: Math.round(BASE_FONT_SIZE * PHI),
-              fontWeight: 700,
-              left: layout.contentLeft,
-              letterSpacing: "-0.02em",
-              lineHeight: PHI_HALF_STEP,
-              position: "absolute",
-              top: layout.articleBrandTop,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {brand}
-          </div>
-        )}
-
-        <div
-          data-og-role="headline"
-          lang="ja-JP"
-          style={{
-            color: "#0f172a",
-            display: "flex",
-            flexDirection:
-              articleTitleLayout && articleTitleLayout.lines.length > 1 ? "column" : "row",
-            fontFamily: "Noto Sans JP",
-            fontSize: headlineFontSize,
-            fontWeight: 700,
-            height:
-              separatorTop -
-              (isArticle ? layout.articleHeadlineTop : layout.siteHeadlineTop) -
-              OG_IMAGE_SPACING.md,
-            left: layout.contentLeft,
-            letterSpacing: "-0.022em",
-            lineHeight: PHI_HALF_STEP,
-            overflow: "hidden",
-            position: "absolute",
-            top: isArticle ? layout.articleHeadlineTop : layout.siteHeadlineTop,
-            width: headlineWidth,
-          }}
-        >
-          {articleTitleLayout && articleTitleLayout.lines.length > 1
-            ? articleTitleLayout.lines.map((line) => (
-                <div key={line} style={{ display: "flex", whiteSpace: "nowrap" }}>
-                  {line}
-                </div>
-              ))
-            : headline}
-        </div>
-
-        {subheadline && (
-          <div
-            data-og-role="subheadline"
-            lang="ja-JP"
-            style={{
-              color: "#475569",
-              display: "flex",
-              fontFamily: "Noto Sans JP",
-              fontSize: Math.round(BASE_FONT_SIZE * PHI),
-              fontWeight: 700,
-              left: layout.contentLeft,
-              lineHeight: PHI_HALF_STEP,
-              position: "absolute",
-              top: siteSubheadlineTop,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {subheadline}
-          </div>
-        )}
-
-        <div
-          data-og-role="separator"
-          style={{
-            background: "#e2e8f0",
-            display: "flex",
-            height: 2,
-            left: layout.contentLeft,
-            position: "absolute",
-            top: separatorTop,
-            width: siteHeadlineWidth,
-          }}
-        />
-
-        <div
-          data-og-role="metadata"
-          style={{
-            alignItems: "center",
-            color: "#64748b",
-            display: "flex",
-            fontFamily: "Noto Sans JP",
-            fontSize: metadataFontSize,
-            fontWeight: 700,
-            left: layout.contentLeft,
-            lineHeight: PHI_HALF_STEP,
-            position: "absolute",
-            top: metadataTop,
-          }}
-        >
-          {publishedDate && (
-            <>
-              <div style={{ display: "flex", whiteSpace: "nowrap" }}>{publishedDate}</div>
-              <div
-                style={{
-                  background: "#e2e8f0",
-                  display: "flex",
-                  height: OG_IMAGE_SPACING.md,
-                  margin: `0 ${OG_IMAGE_SPACING.md}px`,
-                  width: 2,
-                }}
-              />
-            </>
-          )}
-          <div
-            data-og-role="url"
-            style={{
-              color: "#2563eb",
-              display: "flex",
-              fontFamily: "Noto Sans JP",
-              fontSize: metadataFontSize,
-              fontWeight: 700,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {siteUrl}
-          </div>
-        </div>
-
         <img
           alt=""
-          data-og-role="mascot"
-          height={mascotHeight}
-          src={photoDataUrl}
-          style={{
-            bottom: OG_IMAGE_SPACING.md,
-            objectFit: "contain",
-            position: "absolute",
-            right: OG_IMAGE_SPACING.lg,
-          }}
+          height={Math.round(mascotWidth * MASCOT_ASPECT_RATIO)}
+          src={`data:image/svg+xml;base64,${mascot.toString("base64")}`}
           width={mascotWidth}
         />
+      </div>
+
+      <div
+        style={{
+          background: COLORS.ink,
+          height: 3,
+          left: contentInset,
+          position: "absolute",
+          right: contentInset,
+          top: groundTop,
+        }}
+      />
+
+      <div
+        style={{
+          color: COLORS.inkMuted,
+          display: "flex",
+          fontSize: 26,
+          justifyContent: "space-between",
+          left: contentInset,
+          lineHeight: 1,
+          position: "absolute",
+          right: contentInset,
+          top: metadataTop,
+        }}
+      >
+        {metadata.map((text) => (
+          <div key={text}>{text}</div>
+        ))}
       </div>
     </div>,
     {
       ...OG_IMAGE_SIZE,
-      fonts: createFonts(sansBoldFont),
+      fonts: [{ name: "Noto Sans JP", data: sansBoldFont, weight: 700, style: "normal" }],
       pointScaleFactor: 2,
     },
   );

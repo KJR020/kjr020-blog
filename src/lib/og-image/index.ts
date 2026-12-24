@@ -1,13 +1,12 @@
 export { resolveOgImageAssetPaths } from "./assets";
 export { type GenerateOgImageOptions, generateOgImage } from "./generate";
 export {
+  ARTICLE_TITLE_FONT_SIZES,
+  type ArticleTitleLayout,
   createArticleTitleLayout,
+  measureTitleLength,
   OG_IMAGE_LAYOUT,
   OG_IMAGE_SIZE,
-  OG_IMAGE_SPACING,
-  type OgImageLayoutOverrides,
-  type ResolvedOgImageLayout,
-  resolveOgImageLayout,
 } from "./layout";
 export {
   createOgImagePng,

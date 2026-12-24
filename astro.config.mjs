@@ -11,14 +11,16 @@ import remarkLinkCard from "remark-link-card";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
+import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
+import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
 const calloutIcons = {
-  note: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
-  tip: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m6.34 7.34 2.83 2.83"/><path d="M2 12h4"/><path d="m6.34 16.66 2.83-2.83"/><path d="M12 18v4"/><path d="m17.66 16.66-2.83-2.83"/><path d="M22 12h-4"/><path d="m17.66 7.34-2.83 2.83"/></svg>',
-  warning: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-  danger: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+  note: '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  tip: '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m6.34 7.34 2.83 2.83"/><path d="M2 12h4"/><path d="m6.34 16.66 2.83-2.83"/><path d="M12 18v4"/><path d="m17.66 16.66-2.83-2.83"/><path d="M22 12h-4"/><path d="m17.66 7.34-2.83 2.83"/></svg>',
+  warning: '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  danger: '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
 };
 
 /**
@@ -35,6 +37,8 @@ export function createRemarkPlugins({ linkCardFetchMode }) {
           calloutIcons[callout.type] || calloutIcons.note,
       },
     ],
+    // 補足の囲みは1行目の改行で題名と本文を分けるため、その後に実行する
+    remarkJoinJapaneseLines,
   ];
 
   if (linkCardFetchMode === "live") {
@@ -81,6 +85,8 @@ export default defineConfig({
     sitemap({ filter: (page) => !isDesignSystemPage(page) }),
     pagefind(),
     injectedRoutes(),
+    // 音声モデルを外部から取得するため、外部へ接続しないテストビルドでは作らない
+    readAloudAudio({ enabled: linkCardFetchMode === "live" }),
   ],
   vite: {
     plugins: [tailwindcss()],

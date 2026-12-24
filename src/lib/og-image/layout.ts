@@ -1,186 +1,176 @@
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
-export const PHI = 1.618;
-export const PHI_HALF_STEP = Math.sqrt(PHI);
-const PHI_QUARTER_STEP = Math.sqrt(PHI_HALF_STEP);
-export const PHI_EIGHTH_STEP = Math.sqrt(PHI_QUARTER_STEP);
-const BASE_SPACE = Math.round(OG_IMAGE_SIZE.height / PHI ** 7);
-export const BASE_FONT_SIZE = 16;
+const PHI = 1.618;
+const DISPLAY_FONT_SIZE = Math.round(16 * PHI ** 3);
+const PHI_QUARTER_STEP = PHI ** 0.25;
 
-export const OG_IMAGE_SPACING = {
-  xs: Math.round(BASE_SPACE / PHI),
-  sm: BASE_SPACE,
-  md: Math.round(BASE_SPACE * PHI),
-  lg: Math.round(BASE_SPACE * PHI ** 2),
-  xl: Math.round(BASE_SPACE * PHI ** 3),
-  "2xl": Math.round(BASE_SPACE * PHI ** 4),
-} as const;
-
-export const DISPLAY_FONT_SIZE = Math.round(BASE_FONT_SIZE * PHI ** 3);
-const ARTICLE_TITLE_FONT_SIZES = [
-  DISPLAY_FONT_SIZE,
-  Math.round(DISPLAY_FONT_SIZE / PHI_QUARTER_STEP),
-  Math.round(DISPLAY_FONT_SIZE / PHI_QUARTER_STEP ** 2),
-  Math.round(DISPLAY_FONT_SIZE / PHI_QUARTER_STEP ** 3),
-  Math.round(DISPLAY_FONT_SIZE / PHI_QUARTER_STEP ** 4),
-] as const;
+/** 記事タイトルの文字サイズ。大きい順に試し、収まる最初の値を使う */
+export const ARTICLE_TITLE_FONT_SIZES = [0, 1, 2, 3, 4].map((step) =>
+  Math.round(DISPLAY_FONT_SIZE / PHI_QUARTER_STEP ** step),
+);
 const MAX_ARTICLE_TITLE_LINES = 3;
 
+export const ARTICLE_TITLE_LINE_HEIGHT = 1.32;
+
+/** Canvasの左上を原点とする配置。単位はpx */
 export const OG_IMAGE_LAYOUT = {
-  articleBrandTop: 128,
-  articleHeadlineTop: 168,
-  articleRightInset: 56,
-  articleSeparatorTop: 400,
-  cardMargin: 32,
-  contentLeft: 96,
-  mascotWidth: 256,
-  siteHeadlineTop: 128,
-  siteSeparatorTop: 408,
+  contentInset: 72,
+  brandTop: 72,
+  articleTitleTop: 128,
+  siteTitleTop: 112,
+  siteDescriptionTop: 272,
+  /** くりが顔を出す罫線の位置 */
+  groundTop: 512,
+  metadataTop: 544,
+  mascotRight: 112,
+  mascotWidth: 288,
+  /** 罫線より上に見せる、くりの高さ。目の下端までを必ず含める */
+  mascotVisibleHeight: 184,
 } as const;
 
-export type ResolvedOgImageLayout = {
-  [Key in keyof typeof OG_IMAGE_LAYOUT]: number;
-};
+/** 最後の行に必要な長さ。最も長い行に対する比率で表す */
+const MIN_LAST_LINE_RATIO = 1 / 3;
 
-export type OgImageLayoutOverrides = Partial<ResolvedOgImageLayout>;
-
-export function resolveOgImageLayout(
-  overrides: OgImageLayoutOverrides = {},
-): ResolvedOgImageLayout {
-  return {
-    ...OG_IMAGE_LAYOUT,
-    ...overrides,
-  };
-}
+/** くりの周りに空ける距離 */
+const MASCOT_CLEARANCE = { block: 16, inline: 32 } as const;
+/** 行の下端から文字の下端までの空き。行の高さと字面の差で、文字サイズに比例する */
+const LINE_BOTTOM_SPACE_EM = 0.12;
 
 export type ArticleTitleLayout = {
   fontSize: number;
   lines: string[];
 };
 
-const QUOTE_PAIRS = [
-  ["『", "』"],
-  ["「", "」"],
-] as const;
+const QUOTE_PATTERN = /『[^』]*』|「[^」]*」/g;
+const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
 
-function measureTitleLength(title: string): number {
-  return Array.from(title).reduce((length, character) => {
-    return length + (/^[\u0020-\u007e]$/.test(character) ? 0.56 : 1);
-  }, 0);
-}
-
-function getArticleTitleFontSize(title: string): number {
-  const length = measureTitleLength(title);
-
-  if (length <= 18) return ARTICLE_TITLE_FONT_SIZES[0];
-  if (length <= 28) return ARTICLE_TITLE_FONT_SIZES[1];
-  if (length <= 38) return ARTICLE_TITLE_FONT_SIZES[2];
-  if (length <= 48) return ARTICLE_TITLE_FONT_SIZES[3];
-  return ARTICLE_TITLE_FONT_SIZES[4];
-}
-
-function findQuotedTitleParts(title: string): string[] | undefined {
-  for (const [openingQuote, closingQuote] of QUOTE_PAIRS) {
-    const openingIndex = title.indexOf(openingQuote);
-    const closingIndex = title.indexOf(closingQuote, openingIndex + openingQuote.length);
-
-    if (openingIndex <= 0 || closingIndex < 0) continue;
-
-    const prefix = title.slice(0, openingIndex).trim();
-    const quotedTitleWithSuffix = title.slice(openingIndex).trim();
-
-    if (prefix && quotedTitleWithSuffix) return [prefix, quotedTitleWithSuffix];
-  }
-
-  return undefined;
-}
-
-function getLargestFittingTitleFontSize(lines: string[], availableWidth: number): number {
-  const longestLineLength = Math.max(...lines.map(measureTitleLength));
-
-  return (
-    ARTICLE_TITLE_FONT_SIZES.find((fontSize) => longestLineLength * fontSize <= availableWidth) ??
-    Math.max(1, Math.floor(availableWidth / longestLineLength))
+/** 全角を1、半角を0.56とした文字列の幅 */
+export function measureTitleLength(title: string): number {
+  return Array.from(title).reduce(
+    (length, character) => length + (/^[\u0020-\u007e]$/.test(character) ? 0.56 : 1),
+    0,
   );
 }
 
-function splitTitleIntoBalancedLines(title: string, lineCount: number): string[] {
-  const characters = Array.from(title);
-  const lines: string[] = [];
-  let characterIndex = 0;
+/** 改行してよい位置で題名を区切る */
+export function splitIntoPhrases(title: string): string[] {
+  const quotes = [...title.matchAll(QUOTE_PATTERN)].map((match) => ({
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+  const phrases: string[] = [];
+  let phraseStart = 0;
 
-  for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
-    const remainingLines = lineCount - lineIndex;
-    const remainingTitle = characters.slice(characterIndex).join("");
-    const targetLineLength = measureTitleLength(remainingTitle) / remainingLines;
-    let currentLine = "";
+  for (const { index } of segmenter.segment(title)) {
+    const previous = title.charAt(index - 1);
+    const next = title.charAt(index);
+    const isInsideQuote = quotes.some(({ start, end }) => start < index && index < end);
+    // 助詞や送り仮名の後を文節の切れ目とみなす。単語の境目だけでは「ト|ポ|ロジカル」のように切れるため
+    // 「し」の直後は「保存し直す」のような複合動詞が多いため除く
+    const followsPhrase = /[\p{Script=Hiragana}、。」』\s]/u.test(previous) && previous !== "し";
+    const startsPhrase = /[^\p{Script=Hiragana}ー、。」』）)\s]/u.test(next);
 
-    while (characterIndex < characters.length) {
-      const character = characters[characterIndex];
-      const candidateLine = currentLine + character;
-      const remainingCharacters = characters.length - characterIndex - 1;
-
-      if (
-        currentLine &&
-        measureTitleLength(candidateLine) > targetLineLength &&
-        remainingCharacters >= remainingLines - 1
-      ) {
-        break;
-      }
-
-      currentLine = candidateLine;
-      characterIndex += 1;
+    if (index > phraseStart && !isInsideQuote && followsPhrase && startsPhrase) {
+      phrases.push(title.slice(phraseStart, index));
+      phraseStart = index;
     }
-
-    lines.push(currentLine);
   }
+  phrases.push(title.slice(phraseStart));
 
-  return lines;
+  return phrases;
 }
 
-export function createArticleTitleLayout(
-  title: string,
-  availableWidth?: number,
-): ArticleTitleLayout {
-  const cardWidth = OG_IMAGE_SIZE.width - OG_IMAGE_LAYOUT.cardMargin * 2;
-  const resolvedAvailableWidth =
-    availableWidth ?? cardWidth - OG_IMAGE_LAYOUT.contentLeft - OG_IMAGE_LAYOUT.articleRightInset;
-  const semanticLines = findQuotedTitleParts(title);
+function getLineWidthLimit(lineIndex: number, fontSize: number): number {
+  const {
+    articleTitleTop,
+    contentInset,
+    groundTop,
+    mascotRight,
+    mascotVisibleHeight,
+    mascotWidth,
+  } = OG_IMAGE_LAYOUT;
+  const textBottom =
+    articleTitleTop +
+    (lineIndex + 1) * fontSize * ARTICLE_TITLE_LINE_HEIGHT -
+    fontSize * LINE_BOTTOM_SPACE_EM;
+  const isBesideMascot = textBottom + MASCOT_CLEARANCE.block > groundTop - mascotVisibleHeight;
+  const right = isBesideMascot ? mascotRight + mascotWidth + MASCOT_CLEARANCE.inline : contentInset;
 
-  if (!semanticLines) {
-    const singleLineFontSize = getArticleTitleFontSize(title);
+  return OG_IMAGE_SIZE.width - contentInset - right;
+}
 
-    if (measureTitleLength(title) * singleLineFontSize <= resolvedAvailableWidth) {
-      return {
-        fontSize: singleLineFontSize,
-        lines: [title],
-      };
+/** 文節の列を、指定した行数へ分ける全通り */
+function partition(phrases: string[], lineCount: number): string[][] {
+  if (lineCount === 1) return [[phrases.join("").trim()]];
+
+  return Array.from({ length: phrases.length - lineCount + 1 }, (_, index) => index + 1).flatMap(
+    (end) =>
+      partition(phrases.slice(end), lineCount - 1).map((rest) => [
+        phrases.slice(0, end).join("").trim(),
+        ...rest,
+      ]),
+  );
+}
+
+type LineBreakCandidate = {
+  lines: string[];
+  lengths: number[];
+  longest: number;
+};
+
+/** 改行の候補を、行数の少ない順、最も長い行が短い順に並べる */
+function listLineBreakCandidates(phrases: string[]): LineBreakCandidate[] {
+  const maxLineCount = Math.min(MAX_ARTICLE_TITLE_LINES, phrases.length);
+
+  return Array.from({ length: maxLineCount }, (_, index) => partition(phrases, index + 1)).flatMap(
+    (partitions) =>
+      partitions
+        .map((lines) => {
+          const lengths = lines.map(measureTitleLength);
+          return { lines, lengths, longest: Math.max(...lengths) };
+        })
+        .sort((left, right) => left.longest - right.longest),
+  );
+}
+
+function findLines(
+  candidates: LineBreakCandidate[],
+  fontSize: number,
+  { allowsShortLastLine }: { allowsShortLastLine: boolean },
+): string[] | undefined {
+  const widthLimits = Array.from({ length: MAX_ARTICLE_TITLE_LINES }, (_, index) =>
+    getLineWidthLimit(index, fontSize),
+  );
+
+  return candidates.find(
+    ({ lengths, longest }) =>
+      (allowsShortLastLine || (lengths.at(-1) ?? 0) >= longest * MIN_LAST_LINE_RATIO) &&
+      lengths.every((length, index) => length * fontSize <= widthLimits[index]),
+  )?.lines;
+}
+
+/**
+ * 記事タイトルの文字サイズと改行位置を決める。
+ *
+ * 文節で改行して3行以内に収まる、最も大きい文字サイズを選ぶ。最後の行が極端に短くなる分け方は、
+ * ほかに収まる分け方がないときだけ使う。
+ * 文節で収まらない題名は、文字の間でも改行し、それでも収まらなければ文字を縮める。
+ */
+export function createArticleTitleLayout(title: string): ArticleTitleLayout {
+  const phraseCandidates = listLineBreakCandidates(splitIntoPhrases(title));
+
+  for (const allowsShortLastLine of [false, true]) {
+    for (const fontSize of ARTICLE_TITLE_FONT_SIZES) {
+      const lines = findLines(phraseCandidates, fontSize, { allowsShortLastLine });
+      if (lines) return { fontSize, lines };
     }
-
-    const minimumFontSize = ARTICLE_TITLE_FONT_SIZES.at(-1) ?? DISPLAY_FONT_SIZE;
-    const lineCount = Math.min(
-      MAX_ARTICLE_TITLE_LINES,
-      Math.max(
-        2,
-        Math.ceil((measureTitleLength(title) * minimumFontSize) / resolvedAvailableWidth),
-      ),
-    );
-    const lines = splitTitleIntoBalancedLines(title, lineCount);
-    const longestLine = lines.reduce((longest, line) =>
-      measureTitleLength(line) > measureTitleLength(longest) ? line : longest,
-    );
-
-    return {
-      fontSize: Math.min(
-        getArticleTitleFontSize(longestLine),
-        getLargestFittingTitleFontSize(lines, resolvedAvailableWidth),
-      ),
-      lines,
-    };
   }
 
-  return {
-    fontSize: getLargestFittingTitleFontSize(semanticLines, resolvedAvailableWidth),
-    lines: semanticLines,
-  };
+  const characterCandidates = listLineBreakCandidates(Array.from(title));
+  for (let fontSize = ARTICLE_TITLE_FONT_SIZES.at(-1) ?? 1; fontSize > 1; fontSize -= 1) {
+    const lines = findLines(characterCandidates, fontSize, { allowsShortLastLine: true });
+    if (lines) return { fontSize, lines };
+  }
+
+  return { fontSize: 1, lines: [title] };
 }

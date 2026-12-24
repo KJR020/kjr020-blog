@@ -1,8 +1,9 @@
 ---
 import PageHero from "@/components/PageHero.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatPostDate } from "@/lib/postDate";
 
-const lastUpdated = "2026-03-21";
+const lastUpdated = "2026-12-24";
 
 const relatedLinks = [
   {
@@ -23,7 +24,7 @@ const relatedLinks = [
 <BaseLayout title="Privacy Policy - KJR020 Blog">
   <PageHero title="Privacy Policy" description="当サイトにおける個人情報の取り扱いについて">
     <p class="policy-updated type-meta">
-      最終更新日: <time datetime={lastUpdated}>{lastUpdated}</time>
+      最終更新日: <time datetime={lastUpdated}>{formatPostDate(new Date(lastUpdated))}</time>
     </p>
   </PageHero>
 
@@ -47,15 +48,14 @@ const relatedLinks = [
             <li>
               <a href={link.href} target="_blank" rel="noopener noreferrer">
                 {link.label}
-                <svg
+                <svg class="icon icon--sm"
                   aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
-                  width="11"
-                  height="11"
+                  width="12"
+                  height="12"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.25"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 >
@@ -65,6 +65,14 @@ const relatedLinks = [
               </a>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section class="policy-section" aria-labelledby="policy-video">
+        <h2 id="policy-video" class="type-heading">動画の埋め込みについて</h2>
+        <ul>
+          <li>一部の記事に、YouTubeの動画をプライバシー強化モードで埋め込んでいます</li>
+          <li>動画を表示または再生すると、お使いのブラウザがGoogleのサーバーに接続します</li>
         </ul>
       </section>
 
@@ -111,7 +119,7 @@ const relatedLinks = [
   .policy-section h2::before {
     display: block;
     margin-block-end: var(--phi-neg2);
-    color: var(--brand);
+    color: var(--muted-foreground);
     font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
     font-weight: 700;

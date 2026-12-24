@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Art direction: 紙とインクのフィールドノート
- * - 暖かい紙色の面に、墨色の文字と従来の青のアクセントを1色だけ置く
+ * Art direction: 白と黒のフィールドノート
+ * - 白い面に黒い文字を置き、アクセントは従来の青の1色だけにする
  * - 欧文の大見出しと数字はInstrument Serif、本文はNoto Sans JP、メタ情報はJetBrains Mono
  * - 枠や影より、罫線と余白で情報をまとめる
  */
@@ -11,15 +11,15 @@
   color-scheme: light;
 
   /* ---------- Palette (raw) ---------- */
-  --paper: oklch(98.4% 0.006 85);
-  --paper-raised: oklch(99.6% 0.003 85);
-  --paper-sunken: oklch(95.9% 0.008 80);
-  --paper-deep: oklch(92.6% 0.011 78);
-  --ink: oklch(21% 0.014 60);
-  --ink-soft: oklch(36% 0.013 60);
-  --ink-muted: oklch(49% 0.012 60);
-  --line: oklch(89.5% 0.01 75);
-  --line-strong: oklch(79% 0.013 70);
+  --paper: hsl(0 0% 100%);
+  --paper-raised: hsl(0 0% 100%);
+  --paper-sunken: hsl(240 4.8% 95.9%);
+  --paper-deep: hsl(240 5% 92%);
+  --ink: hsl(240 10% 3.9%);
+  --ink-soft: hsl(240 5% 26%);
+  --ink-muted: hsl(240 4% 43%);
+  --line: hsl(240 5.9% 90%);
+  --line-strong: hsl(240 5% 76%);
   /* アクセントは従来の青を引き継ぐ */
   --accent-blue: hsl(230 70% 50%);
   --accent-blue-strong: hsl(230 70% 40%);
@@ -51,20 +51,17 @@
   --border: var(--line);
   --border-strong: var(--line-strong);
   --input: var(--line-strong);
-  /* フォーカスの輪郭は墨色。青はリンクの印に取っておく */
+  /* フォーカスの輪郭は黒。青はリンクの印に取っておく */
   --ring: var(--ink);
   --code-surface: var(--paper-sunken);
   --selection: hsl(230 70% 50% / 0.18);
 
-  --shadow-overlay: 0 1px 0 oklch(21% 0.014 60 / 0.04), 0 32px 64px -24px oklch(21% 0.014 60 / 0.35);
+  --shadow-overlay: 0 1px 0 hsl(240 10% 3.9% / 0.04), 0 32px 64px -24px hsl(240 10% 3.9% / 0.35);
 
   /* ---------- Type families ---------- */
   --font-content: var(--font-noto-sans-jp);
   --font-heading: var(--font-content);
   --font-mono: var(--font-jetbrains-mono);
-  /* Headerなどのナビゲーションはシステムのsans-serifで組む（従来の指定を引き継ぐ） */
-  --font-ui: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-    "Segoe UI Symbol", "Noto Color Emoji";
 
   --radius: 0.618rem; /* 1/φ (golden ratio) */
 
@@ -104,13 +101,20 @@
   --font-weight-body: 400;
   /* 欧文・数字の大見出し。見出しの階層とは別に、字間を詰めた面として見せる */
   --font-weight-display: 800;
+  /* Noto Sans JPの太いK・P・Nが、字の左に持つ空き。欧文の大見出しの左端を揃えるときに使う */
+  --cap-side-bearing: 0.089em;
 
   /*
    * Fluid scale: φの段の間を画面幅で補間する。
-   * 下限と上限はどちらもφスケール上の値とし、中間だけを連続させる。
+   * 下限と上限はφスケール上の値とし、中間だけを連続させる。
+   * 記事の題名・h2・h3の下限だけは、狭い画面で3つの大きさを見分けられる値にする。
    */
   --text-page-title: clamp(2.618rem, 1.6rem + 4vw, 4.236rem); /* φ² → φ³ */
-  --text-article-title: clamp(1.618rem, 1.15rem + 1.9vw, 2.618rem); /* φ → φ² */
+  /* 25px → φ²。2本の直線は768pxで交わる。それより狭い画面だけ、h2・h3と同じ幅で下限まで小さくする */
+  --text-article-title: clamp(1.5625rem, min(0.941rem + 2.65vw, 1.552rem + 1.378vw), 2.618rem);
+  --text-article-title-min: calc(var(--text-article-section) * 1.09); /* 21.8px → 28.2px。h2との差を保つ */
+  --text-article-section: clamp(1.25rem, 0.898rem + 1.5vw, 1.618rem); /* 20px → φ */
+  --text-article-subsection: clamp(1.094rem, 0.924rem + 0.726vw, 1.272rem); /* 17.5px → √φ */
   --text-feature-title: clamp(1.272rem, 1rem + 1.1vw, 2.058rem); /* √φ → φ√φ */
   --text-wordmark: clamp(3.33rem, 0.8rem + 8.6vw, 8.5rem); /* φ²√φ → φ⁴√φ⁻¹ */
 
@@ -156,21 +160,21 @@
 .dark {
   color-scheme: dark;
 
-  --paper: oklch(16.8% 0.008 60);
-  --paper-raised: oklch(20.4% 0.009 60);
-  --paper-sunken: oklch(20.4% 0.009 60);
-  --paper-deep: oklch(24.5% 0.01 60);
-  --ink: oklch(94% 0.008 85);
-  --ink-soft: oklch(83% 0.01 80);
-  --ink-muted: oklch(70% 0.012 75);
-  --line: oklch(28.5% 0.01 60);
-  --line-strong: oklch(39% 0.012 60);
+  --paper: hsl(225 12% 7%);
+  --paper-raised: hsl(225 10% 10%);
+  --paper-sunken: hsl(240 4% 13%);
+  --paper-deep: hsl(240 4% 20%);
+  --ink: hsl(0 0% 98%);
+  --ink-soft: hsl(240 5% 84%);
+  --ink-muted: hsl(240 5% 64.9%);
+  --line: hsl(240 4% 18%);
+  --line-strong: hsl(240 4% 28%);
   --accent-blue: hsl(225 75% 65%);
   --accent-blue-strong: hsl(225 75% 75%);
   --accent-blue-wash: hsl(225 75% 65% / 0.14);
 
   --destructive: oklch(68% 0.17 25);
-  --code-surface: oklch(13.5% 0.007 60);
+  --code-surface: hsl(225 14% 5%);
   --selection: hsl(225 75% 65% / 0.3);
 
   --shadow-overlay: 0 1px 0 oklch(100% 0 0 / 0.05) inset, 0 40px 80px -24px oklch(0% 0 0 / 0.7);
@@ -241,6 +245,8 @@
     font-family: var(--font-content);
     font-feature-settings: normal;
     text-rendering: optimizeLegibility;
+    /* 1行に入らない長いコード名やURLだけ、語の途中で折る */
+    overflow-wrap: break-word;
   }
 
   ::selection {
@@ -260,24 +266,6 @@
     border-radius: 0.125rem;
     background-color: var(--brand-wash);
     color: inherit;
-  }
-
-  /* 紙の質感。ごく弱いノイズを全面に重ねる。操作は透過させる */
-  body::before {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    content: "";
-    mix-blend-mode: multiply;
-    opacity: 0.05;
-    pointer-events: none;
-  }
-
-  .dark body::before {
-    mix-blend-mode: screen;
-    opacity: 0.035;
-    filter: invert(1);
   }
 
   :focus-visible {
@@ -320,6 +308,8 @@
   text-wrap: balance;
   /* 日本語の文節の途中で改行しない（対応ブラウザのみ） */
   word-break: auto-phrase;
+  /* 長い語の幅でflexやgridの列が広がらないよう、最小幅の計算でも折れるものとして扱わせる */
+  overflow-wrap: anywhere;
 }
 
 /* 欧文・数字の大見出し。字間を詰め、太いウェイトで面として見せる */
@@ -345,6 +335,7 @@
 }
 
 .section-heading__title {
+  margin-inline-start: calc(-1 * var(--cap-side-bearing));
   font-size: var(--font-size-title1);
   font-weight: var(--font-weight-section);
   letter-spacing: -0.03em;
@@ -391,6 +382,29 @@
   transform: translate(2px, -2px);
 }
 
+/*
+ * 線画のアイコン。viewBoxが24×24のSVGに使う。
+ * stroke-widthはviewBoxの単位で、画面上の太さ × 24 ÷ 表示サイズとして求める。
+ */
+.icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  stroke-width: 2.25; /* 画面上で1.5px */
+}
+
+.icon--sm {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  stroke-width: 2.5; /* 画面上で1.25px */
+}
+
+.icon--lg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.8; /* 画面上で1.5px */
+}
+
 /* ========================================
    Code surface (Shiki dual themes, defaultColor: false)
    ======================================== */
@@ -419,9 +433,11 @@
   --padding-x: 1.272rem;
   --padding-y: 0.886rem;
   --border-radius: calc(var(--radius) - 1px);
+  --rlc-image-max: 116px;
+  --rlc-image-height: 116px;
 
   display: grid;
-  grid-template-columns: 1fr 116px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   width: 100%;
   margin-bottom: 1.25em;
@@ -438,12 +454,12 @@
 
 /*
  * 記事本文と確認用カタログの本文領域では、使える幅が置き場所で変わる。
- * そのため画像の大きさは、最も近いコンテナの幅で切り替える。
+ * そのため画像の幅の上限は、最も近いコンテナの幅で切り替える。
  * 28.5rem未満で幅220pxの画像を並べると、本文の列が画像の列より狭くなる。
  */
 @container (width >= 28.5rem) {
   .rlc-container {
-    grid-template-columns: 1fr 220px;
+    --rlc-image-max: 220px;
   }
 }
 
@@ -512,22 +528,20 @@
   white-space: nowrap;
 }
 
+/* 画像の列は、高さを揃えて幅を画像の縦横比に合わせる。縦長の表紙でも、左右に空きを作らず全体を収める */
 .rlc-image-container {
+  display: grid;
   grid-column: 2;
-  aspect-ratio: 1 / 1;
-}
-
-@container (width >= 28.5rem) {
-  .rlc-image-container {
-    aspect-ratio: 1.91 / 1;
-  }
+  align-items: center;
+  border-inline-start: 1px solid var(--border);
 }
 
 /* .prose img の width / height: auto との競合を避ける */
 .rlc-image,
 .prose .rlc-image {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  max-width: var(--rlc-image-max);
+  height: var(--rlc-image-height);
   margin: 0;
   object-fit: cover;
 }
@@ -536,6 +550,8 @@
 .rlc-container:not(:has(.rlc-image-container))::after,
 .rlc-image-container:has(.rlc-image[src=""]) {
   grid-column: 2;
+  inline-size: var(--rlc-image-max);
+  min-block-size: var(--rlc-image-height);
   background-color: var(--muted);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238a8178' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
   background-position: center;
@@ -686,9 +702,18 @@
   }
 }
 
-/* CommandPalette dialog backdrop */
+/* 前面の面の背後に敷く幕。文字色から作るとDarkで白くなるため、テーマによらず黒にする */
+.command-palette-dialog::backdrop,
+.mobile-menu-backdrop {
+  background-color: hsl(225 12% 7% / 0.42);
+}
+
+.dark .command-palette-dialog::backdrop,
+.dark .mobile-menu-backdrop {
+  background-color: oklch(0% 0 0 / 0.55);
+}
+
 .command-palette-dialog::backdrop {
-  background-color: oklch(16.8% 0.008 60 / 0.42);
   backdrop-filter: blur(6px);
 }
 
@@ -708,6 +733,21 @@
   .mobile-menu-item {
     animation: none;
   }
+}
+
+/* 字の左の空きを打ち消し、項目名の左端を罫線の左端へ揃える */
+.mobile-menu-link > span {
+  margin-inline-start: -0.067em;
+}
+
+/* 現在地は、Headerと同じく色と点で示す */
+.mobile-menu-link[aria-current="page"]::after {
+  inline-size: 8px;
+  block-size: 8px;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--brand);
+  content: "";
 }
 
 /* CommandPalette: 開くときに少し下から浮かび上がらせる */

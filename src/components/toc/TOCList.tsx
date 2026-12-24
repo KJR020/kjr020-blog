@@ -91,7 +91,7 @@ export function TOCList({
               onKeyDown={(e) => handleKeyDown(e, heading.id)}
               aria-current={isActive ? "location" : undefined}
               className={cn(
-                "block rounded-sm py-1.5 pl-4 transition-colors duration-200",
+                "block rounded-sm py-1.5 pl-4 text-balance transition-colors duration-200 [word-break:auto-phrase]",
                 "hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring",
                 isH3 && "pl-7",
                 isActive ? "text-foreground font-medium" : "text-muted-foreground",

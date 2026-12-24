@@ -164,13 +164,15 @@ const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
 
   .year {
     display: grid;
-    gap: var(--phi-0);
+    row-gap: var(--phi-0);
   }
 
   .year__label {
     display: flex;
     align-items: baseline;
     gap: var(--phi-neg1);
+    padding-block-start: var(--phi-0);
+    border-block-start: 1px solid var(--foreground);
   }
 
   .year__number {
@@ -191,8 +193,6 @@ const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
       flex-direction: column;
       align-self: start;
       gap: var(--phi-neg2);
-      padding-block-start: var(--phi-0);
-      border-block-start: 1px solid var(--foreground);
     }
 
     .year__number {

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { OgImageSourceOptions } from "./template";
 
-type OgImageAssetPaths = Pick<OgImageSourceOptions, "photoPath" | "sansBoldFontPath">;
+type OgImageAssetPaths = Pick<OgImageSourceOptions, "mascotPath" | "sansBoldFontPath">;
 
 /**
  * OGP画像の生成に使う素材のパスを、プロジェクトルートを基準に解決する。
@@ -14,7 +14,7 @@ export function resolveOgImageAssetPaths(projectRoot: string = process.cwd()): O
   const assetDirectory = path.join(projectRoot, "src", "assets", "og");
 
   return {
-    photoPath: path.join(assetDirectory, "kuri-cutout.png"),
+    mascotPath: path.join(projectRoot, "public", "images", "kuri.svg"),
     sansBoldFontPath: path.join(assetDirectory, "NotoSansJP-Bold.otf"),
   };
 }

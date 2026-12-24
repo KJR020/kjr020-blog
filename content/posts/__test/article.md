@@ -1,9 +1,9 @@
 ---
-title: "ブラウザテストで記事ページの安定した表示と操作を検証する"
+title: "題名にidentifier_longer_than_the_screenを含む記事ページの表示と操作を検証する"
 date: "2026-01-15T00:00:00+09:00"
 draft: true
 tags: [Testing, Astro]
-description: "記事ページ用の固定fixture"
+description: "記事ページの表示と操作を、実際の記事に影響されずに検証するための固定fixture"
 ---
 
 ブラウザテストで記事ページの組版と操作を確認するための固定本文です。内容の更新に影響されない状態を保ちます。

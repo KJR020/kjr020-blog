@@ -10,6 +10,8 @@ const posts = defineCollection({
     draft: z.boolean().optional().default(false),
     tags: z.array(z.string()).optional().default([]),
     description: z.string().optional(),
+    /** 記事本文を読み上げる音声をビルド時に作り、プレーヤーを表示する */
+    readAloud: z.boolean().optional().default(false),
   }),
 });
 

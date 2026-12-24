@@ -45,7 +45,7 @@ const scrapboxPages = [
     id: "specimen-reading-note",
     title: "読書メモの標本",
     imageUrl: null,
-    description: "タイトル、説明、更新日の順に並べます。",
+    description: "更新日、タイトル、説明の順に並べます。",
     updatedAt: "2026-07-08T00:00:00.000Z",
     url: "https://example.com/cosense/specimen-reading-note",
   },
@@ -134,7 +134,7 @@ const scrapboxPages = [
             <thead><tr><th>状態</th><th>正規仕様</th></tr></thead>
             <tbody>
               <tr><td>Rest</td><td>細い輪郭と<code>#</code>記号で、記事リンクとは別のリンクであることを示す</td></tr>
-              <tr><td>Hover / Focus</td><td>輪郭と文字を墨色(<code>--foreground</code>)へ、面を<code>--secondary</code>へ変える。変化の時間は実装の<code>--duration-fast</code>を使う。Focusではフォーカスの輪郭線も表示する</td></tr>
+              <tr><td>Hover / Focus</td><td>輪郭と文字を文字色(<code>--foreground</code>)へ、面を<code>--secondary</code>へ変える。変化の時間は実装の<code>--duration-fast</code>を使う。Focusではフォーカスの輪郭線も表示する</td></tr>
               <tr><td>Row coordination</td><td>Tag上では親PostListItemのタイトル下線と矢印のhoverを重ねない</td></tr>
               <tr><td>Reduced motion</td><td>移動を伴う演出を持たない。色の変化だけで状態を示す</td></tr>
             </tbody>
@@ -226,7 +226,7 @@ const scrapboxPages = [
         <strong>外観</strong>
         <ul>
           <li>高さは4remとし、画面上部に追従させる</li>
-          <li>背景は紙色を82%で重ね、背後をぼかす</li>
+          <li>背景色を80%で重ね、背後をぼかす</li>
         </ul>
       </li>
       <li>
@@ -442,12 +442,25 @@ const scrapboxPages = [
 
   <div class="spec-item" id="scrapbox-card-list">
     <h3>6-4. Scrapbox Card List</h3>
-    <p class="src">Scrapbox Card Listは、Cosenseのメモを、タイトル・説明・更新日の一覧として縦に並べます。</p>
+    <p class="src">Scrapbox Card Listは、Cosenseのメモを、更新日・タイトル・説明を罫線で区切った索引の行として並べます。</p>
     <ul class="src rule-list">
       <li>
         <strong>リンク</strong>
         <ul>
-          <li>各項目は外部リンクで開く</li>
+          <li>行全体をタイトルのリンクにし、Cosenseのページを新しいタブで開く</li>
+        </ul>
+      </li>
+      <li>
+        <strong>説明</strong>
+        <ul>
+          <li>Cosenseの記法、タグ、URLを取り除き、2行で省略する</li>
+          <li>冒頭でタイトルを繰り返す場合は、その部分を取り除く</li>
+        </ul>
+      </li>
+      <li>
+        <strong>広い幅</strong>
+        <ul>
+          <li>記事一覧の行と同じく、更新日を左の列に置く</li>
         </ul>
       </li>
       <li>

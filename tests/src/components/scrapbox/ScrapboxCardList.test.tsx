@@ -100,7 +100,20 @@ describe("cleanScrapboxDescription", () => {
     ["アイコン記法は取り除く", "推論を実行する [KJR020.icon]", "推論を実行する"],
     ["裸のURLは取り除く", "参照 https://example.com/x 終わり", "参照 終わり"],
     ["連続する空白を1つにまとめる", "a   b\n c", "a b c"],
+    ["コード記法は記号だけを外す", "クレーム `aud` の意味", "クレーム aud の意味"],
+    ["タグは取り除く", "古い機械の音 #DTM", "古い機械の音"],
+    ["語の中の#は残す", "C#とF#の比較", "C#とF#の比較"],
+    ["閉じていない括弧は取り除く", "本文 [ 途中で切れた", "本文 途中で切れた"],
   ])("%s", (_case, input, expected) => {
     expect(cleanScrapboxDescription(input)).toBe(expected);
+  });
+
+  // タイトルは一覧の題名として表示しているため、説明の冒頭では繰り返さない
+  it.each([
+    ["区切りの前にあるタイトルを取り除く", "16 machines — 古い機械の音", "古い機械の音"],
+    ["タイトルだけの説明は空にする", "16 machines", ""],
+    ["文の一部であるタイトルは残す", "16 machinesの音", "16 machinesの音"],
+  ])("%s", (_case, input, expected) => {
+    expect(cleanScrapboxDescription(input, "16 machines")).toBe(expected);
   });
 });

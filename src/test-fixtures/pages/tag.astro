@@ -1,0 +1,12 @@
+---
+import TagPage from "@/pages/tags/[tag].astro";
+import { fixtureTags } from "../fixtures";
+
+export function getStaticPaths() {
+  return fixtureTags.map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+---
+
+<TagPage tag={tag} posts={[]} />

@@ -56,6 +56,22 @@ test("Figureを本文の左端へ揃え、枠とキャプションを画像の�
   expect(captionBox?.width).toBeCloseTo(figureBox?.width ?? 0, 0);
 });
 
+test("本文、見出しの罫線、脚注の罫線の右端を揃える", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "狭い画面では画面の幅がそのまま上限になる");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(articlePath);
+
+  const rights = await page.locator(".article-reading-content").evaluate((content) =>
+    [":scope > p", ":scope > h2", ":scope > [data-footnotes]"].map((selector) => {
+      const element = content.querySelector(selector);
+      if (!element) throw new Error(`${selector}がありません`);
+      return Math.round(element.getBoundingClientRect().right);
+    }),
+  );
+
+  expect(new Set(rights).size).toBe(1);
+});
+
 test("日本時間0時に公開した記事を当日の日付で表示する", async ({ page }) => {
   // fixture記事のdateは2026-01-15T00:00:00+09:00。UTCのビルド環境では前日になりやすい境界値。
   await page.goto(articlePath);
@@ -161,6 +177,8 @@ test("モバイルでは記事ヘッダー直後に折りたたみ目次を表�
 
   await expect(mobileToc).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  // ボタンはSSRで先に表示されるため、ハイドレーション前に押すと開閉が反映されない
+  await expect(mobileToc.locator("astro-island:not([ssr])")).toBeAttached();
   await trigger.click();
   await expect(mobileToc.getByRole("navigation", { name: "目次" })).toBeVisible();
   await expect(mobileToc.getByRole("button", { name: "目次を閉じる" })).toHaveAttribute(
@@ -315,4 +333,100 @@ test("コード言語を表示し、コピー結果をテキストで通知す�
 
   await expect(code.locator('[aria-live="polite"]')).toHaveText("コードをコピーしました");
   await expect(copyButton).toHaveAttribute("aria-label", "コピーしました");
+});
+
+test("狭い画面でも、題名、章見出し、本文の順に大きさの差を付ける", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(articlePath);
+  // fixtureの長い題名は縮むため、3行に収まる題名の大きさにして比べる
+  await page
+    .locator(".post-title")
+    .evaluate((element) => element.style.setProperty("--title-width", "1"));
+
+  const [title, section, paragraph] = await Promise.all(
+    [".post-title", ".article-reading-content > h2", ".article-reading-content > p"].map(
+      (selector) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+    ),
+  );
+
+  expect(title).toBeGreaterThanOrEqual(section * 1.25);
+  expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
+});
+
+test("離れた位置へ一度に移動しても、目次は読んでいる節を示す", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(articlePath);
+  const toc = page.locator("[data-toc-scroll-container]");
+  await expect(toc.getByRole("link").first()).toBeVisible();
+
+  const target = await page
+    .locator(".article-reading-content > h2")
+    .nth(1)
+    .evaluate((heading) => {
+      // 見出しが画面の外へ出た、節の途中へ移動する
+      window.scrollTo({
+        top: heading.getBoundingClientRect().bottom + window.scrollY + 40,
+        behavior: "instant",
+      });
+      return heading.id;
+    });
+
+  await expect(toc.locator('[aria-current="location"]')).toHaveAttribute("href", `#${target}`);
+});
+
+test("読んだ割合を示す線を、スクロールに合わせて伸ばす", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(articlePath);
+  const progress = () =>
+    page
+      .locator(".reading-progress")
+      .evaluate((bar) => bar.getBoundingClientRect().width / document.documentElement.clientWidth);
+
+  await expect.poll(progress).toBeCloseTo(0, 1);
+
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  await expect.poll(progress).toBeCloseTo(1, 1);
+});
+
+test("記事ヘッダーの日付、説明、タグは、罫線より題名の近くに置く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".post-article-header").evaluate((header) => {
+    const [date, title, lead, tags] = [
+      ".post-header-meta",
+      ".post-title",
+      ".post-lead",
+      ".tag-list",
+    ].map((selector) => (header.querySelector(selector) as Element).getBoundingClientRect());
+    return {
+      dateToTitle: title.top - date.bottom,
+      titleToLead: lead.top - title.bottom,
+      leadToTags: tags.top - lead.bottom,
+      tagsToRule: header.getBoundingClientRect().bottom - tags.bottom,
+    };
+  });
+
+  expect(gaps.dateToTitle).toBeLessThan(gaps.titleToLead);
+  expect(gaps.leadToTags).toBeCloseTo(gaps.titleToLead, 0);
+  expect(gaps.leadToTags).toBeLessThan(gaps.tagsToRule);
+});
+
+test("広い画面では、題名は罫線の右端まで使い、説明は本文と同じ幅に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(articlePath);
+
+  const right = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().right);
+
+  expect(await right(".post-title")).toBeCloseTo(await right(".post-article-header"), 0);
+  expect(await right(".post-lead")).toBeCloseTo(await right(".article-reading-content > p"), 0);
 });

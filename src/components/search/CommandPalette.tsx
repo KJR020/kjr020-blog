@@ -160,6 +160,9 @@ function CommandPaletteInner() {
   }, [activeIndex]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // 閉じるボタンの上では、Enterをボタンの操作として扱う
+    if (e.target instanceof HTMLButtonElement) return;
+
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -200,10 +203,9 @@ function CommandPaletteInner() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="mr-3 shrink-0 text-muted-foreground"
+            className="icon mr-3 shrink-0 text-muted-foreground"
             aria-hidden="true"
           >
             <circle cx="11" cy="11" r="8" />
@@ -223,11 +225,35 @@ function CommandPaletteInner() {
             placeholder="記事を検索..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent py-4 text-base text-foreground outline-none placeholder:text-muted-foreground"
+            // Noto Sans JPは字面が行の中央より下がるため、その分だけ上へ寄せてアイコンと揃える
+            className="min-w-0 flex-1 bg-transparent pt-[calc(1rem-0.07em)] pb-[calc(1rem+0.07em)] text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="ml-2 shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] text-muted-foreground">
-            Esc
-          </kbd>
+          {/* 指で操作する端末にはEscキーがないため、代わりに閉じるアイコンを見せる */}
+          <button
+            type="button"
+            aria-label="検索を閉じる"
+            onClick={() => dialogRef.current?.close()}
+            className="group -mr-3 inline-flex size-11 shrink-0 items-center justify-end pr-3 text-muted-foreground hover:text-foreground"
+          >
+            <kbd className="rounded-full bg-foreground/6 px-2 py-0.5 text-[0.6875rem] pointer-coarse:hidden">
+              Esc
+            </kbd>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="icon icon--lg -mr-[5px] hidden pointer-coarse:block"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
         </div>
 
         <div
@@ -236,15 +262,17 @@ function CommandPaletteInner() {
           className="max-h-[56vh] overflow-y-auto p-2"
         >
           {pagefindError && (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               検索インデックスを読み込めませんでした
             </div>
           )}
           {!pagefindError && isLoading && (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">検索中...</div>
+            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
+              検索中...
+            </div>
           )}
           {!pagefindError && !isLoading && query.trim() && results.length === 0 && (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               検索結果が見つかりませんでした
             </div>
           )}
@@ -258,9 +286,9 @@ function CommandPaletteInner() {
                 tabIndex={-1}
                 aria-selected={index === activeIndex}
                 className={cn(
-                  "relative cursor-pointer rounded-xl px-4 py-3 text-sm transition-colors",
+                  "relative cursor-pointer rounded-[calc(var(--radius-2xl)-0.5rem)] px-3 py-3 text-sm transition-colors",
                   index === activeIndex
-                    ? "bg-secondary text-foreground before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:rounded-full before:bg-brand"
+                    ? "bg-foreground/6 text-foreground before:absolute before:inset-y-3 before:left-1 before:w-0.5 before:rounded-full before:bg-brand"
                     : "text-foreground",
                 )}
                 onClick={() => {
@@ -280,7 +308,7 @@ function CommandPaletteInner() {
               </div>
             ))}
           {!pagefindError && !isLoading && !query.trim() && (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               キーワードを入力して検索
             </div>
           )}

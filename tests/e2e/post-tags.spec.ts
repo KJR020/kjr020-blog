@@ -27,7 +27,7 @@ test("記事タグはHoverしなくても輪郭でリンクと分かる", async 
   await expect(tag).toContainText("#");
 });
 
-test("記事タグはHoverすると墨色の輪郭になり、リンクの青を使わない", async ({ page }) => {
+test("記事タグはHoverすると文字色の輪郭になり、リンクの青を使わない", async ({ page }) => {
   const tag = getAstroTag(page);
   const ink = await resolveColor(page, "var(--foreground)");
 
