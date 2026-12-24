@@ -214,7 +214,7 @@ Medium以上では、本文の下に置く著者、前後の記事、コメン�
 - [BaseLayout.astro](../../src/layouts/BaseLayout.astro) - Page shell
 - [Header.astro](../../src/components/Header.astro) - Headerの列の割り当て
 - [ChapterLayout.astro](../../src/design-system/components/ChapterLayout.astro) - 確認用カタログの章の本文と目次の配置
-- [記事詳細](../../src/pages/posts/%5B...slug%5D.astro) - 本文と目次の配置、CompactとMediumの目次開閉
+- [PostPage.astro](../../src/components/pages/PostPage.astro) - 本文と目次の配置、CompactとMediumの目次開閉
 - [CommandPalette.tsx](../../src/components/search/CommandPalette.tsx) - Grid外の検索UI
 - [PostsPage.astro](../../src/components/pages/PostsPage.astro) - 記事一覧layout
 - [HomePage.astro](../../src/components/pages/HomePage.astro) - ホームlayout

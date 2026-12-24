@@ -1,6 +1,7 @@
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronDown, List } from "lucide-react";
 import { useState } from "react";
+import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import type { MobileTOCProps } from "./types";
 
@@ -8,7 +9,8 @@ import type { MobileTOCProps } from "./types";
  * モバイル用折りたたみ目次コンポーネント
  * アコーディオン形式で展開/折りたたみ
  */
-export function MobileTOC({ headings, activeId, onItemClick }: MobileTOCProps) {
+export function MobileTOC({ headings, locale, activeId, onItemClick }: MobileTOCProps) {
+  const text = messages[locale].article;
   const [isOpen, setIsOpen] = useState(false);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -38,10 +40,10 @@ export function MobileTOC({ headings, activeId, onItemClick }: MobileTOCProps) {
           "transition-colors",
         )}
         aria-expanded={isOpen}
-        aria-label={`目次を${isOpen ? "閉じる" : "開く"}`}
+        aria-label={isOpen ? text.closeContents : text.openContents}
       >
         <List className="w-4 h-4" aria-hidden="true" />
-        <span>目次</span>
+        <span>{text.contents}</span>
         <ChevronDown
           className={cn(
             "ml-auto w-4 h-4 transition-transform duration-200",
@@ -57,7 +59,7 @@ export function MobileTOC({ headings, activeId, onItemClick }: MobileTOCProps) {
           "data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp",
         )}
       >
-        <nav className="mb-3 mt-1 border-l border-border pl-4" aria-label="目次">
+        <nav className="mb-3 mt-1 border-l border-border pl-4" aria-label={text.contents}>
           <ul className="space-y-1 text-sm">
             {headings.map((heading) => {
               const isActive = activeId === heading.id;

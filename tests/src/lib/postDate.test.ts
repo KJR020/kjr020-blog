@@ -12,11 +12,12 @@ afterEach(() => {
 
 describe("formatPostDate", () => {
   it.each([
-    { input: "2026-09-15T00:00:00+09:00", expected: "2026年9月15日" },
-    { input: "2026-09-15T23:59:59+09:00", expected: "2026年9月15日" },
-    { input: "2026-09-16T00:00:00+09:00", expected: "2026年9月16日" },
-  ])("$input を日本時間の日付 $expected として表示する", ({ input, expected }) => {
-    expect(formatPostDate(new Date(input))).toBe(expected);
+    { input: "2026-09-15T00:00:00+09:00", locale: "ja", expected: "2026年9月15日" },
+    { input: "2026-09-15T23:59:59+09:00", locale: "ja", expected: "2026年9月15日" },
+    { input: "2026-09-16T00:00:00+09:00", locale: "ja", expected: "2026年9月16日" },
+    { input: "2026-09-15T00:00:00+09:00", locale: "en", expected: "Sep 15, 2026" },
+  ] as const)("$input を日本時間の日付 $expected として表示する", ({ input, locale, expected }) => {
+    expect(formatPostDate(new Date(input), locale)).toBe(expected);
   });
 });
 
@@ -30,8 +31,13 @@ describe("getPostYear", () => {
 });
 
 describe("formatPostMonthDay", () => {
-  it("日本時間の月日を返す", () => {
-    // UTCでは1月4日15時30分、日本時間では1月5日0時30分
-    expect(formatPostMonthDay(new Date("2026-01-04T15:30:00Z"))).toBe("1月5日");
+  // UTCでは1月4日15時30分、日本時間では1月5日0時30分
+  const publishedAt = new Date("2026-01-04T15:30:00Z");
+
+  it.each([
+    { locale: "ja", expected: "1月5日" },
+    { locale: "en", expected: "Jan 5" },
+  ] as const)("日本時間の月日を、$localeでは $expected と書く", ({ locale, expected }) => {
+    expect(formatPostMonthDay(publishedAt, locale)).toBe(expected);
   });
 });

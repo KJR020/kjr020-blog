@@ -1,0 +1,669 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import ImageLightbox from "@/components/article/ImageLightbox.astro";
+import { Comments } from "@/components/Comments";
+import PostTitle from "@/components/PostTitle.astro";
+import { ReadAloud } from "@/components/read-aloud";
+import TagList from "@/components/TagList.astro";
+import type { HeadingItem } from "@/components/toc";
+import { hasTableOfContents, TableOfContents } from "@/components/toc";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatPostDate } from "@/lib/postDate";
+import { SITE_NAME } from "@/lib/siteCopy";
+import { getTitleOutdent } from "@/lib/titleOutdent";
+import { estimateTitleWidth } from "@/lib/titleWidth";
+import "@/styles/article-code.css";
+import "@/styles/article-content.css";
+import "@/styles/article-footnotes.css";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  olderPost?: CollectionEntry<"posts">;
+  newerPost?: CollectionEntry<"posts">;
+}
+
+const { post, olderPost, newerPost } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const { site, article: text } = messages[locale];
+const { Content, headings: rawHeadings } = await render(post);
+
+// 目次に載せるのはh2とh3だけにする
+const headings: HeadingItem[] = rawHeadings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({
+    id: h.slug,
+    text: h.text,
+    level: h.depth as 2 | 3,
+  }));
+const showsTableOfContents = hasTableOfContents(headings);
+
+const formattedDate = formatPostDate(post.data.date, locale);
+
+const adjacentPosts = [
+  olderPost && { label: text.olderPost, post: olderPost, direction: "older" as const },
+  newerPost && { label: text.newerPost, post: newerPost, direction: "newer" as const },
+].filter((item) => item !== undefined);
+
+// Giscusの接続先は公開してよい設定値なので、ビルド時の環境変数から埋め込む
+const giscusRepo = import.meta.env.PUBLIC_GISCUS_REPO as `${string}/${string}`;
+const giscusRepoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const giscusCategory = import.meta.env.PUBLIC_GISCUS_CATEGORY;
+const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+---
+
+<BaseLayout
+  title={`${post.data.title} - ${SITE_NAME}`}
+  description={post.data.description}
+  image={localizePath(`/og/posts/${post.id}.png`, locale)}
+  ogType="article"
+  articleHeadline={post.data.title}
+  articlePublishedTime={post.data.date}
+  articleTags={post.data.tags}
+>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="post-page shell">
+    <article class="min-w-0" data-pagefind-body>
+      <header class="post-article-header grid-16">
+        <div class="post-header-content min-w-0">
+          {/* 題名とタグは検索の対象に残し、抜粋には本文だけを出す。題名はPagefindがh1から読み取る */}
+          <p class="post-header-meta type-meta" data-pagefind-ignore>
+            <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+          </p>
+          <h1
+            class="post-title type-heading"
+            data-pagefind-ignore
+            style={{
+              "--title-outdent": `${getTitleOutdent(post.data.title)}em`,
+              "--title-width": estimateTitleWidth(post.data.title, 3),
+            }}
+          >
+            <PostTitle title={post.data.title} />
+          </h1>
+          {post.data.description && <p class="post-lead">{post.data.description}</p>}
+          {(post.data.tags?.length ?? 0) > 0 && (
+            <div data-pagefind-ignore data-pagefind-meta="tags">
+              <TagList tags={post.data.tags ?? []} size="md" />
+            </div>
+          )}
+        </div>
+      </header>
+
+      {showsTableOfContents && (
+        <div class="post-mobile-toc lg:hidden" data-pagefind-ignore>
+          <TableOfContents headings={headings} locale={locale} variant="mobile" client:load />
+        </div>
+      )}
+
+      <div
+        class:list={[
+          "post-reading-layout",
+          showsTableOfContents && "post-reading-layout--with-toc",
+        ]}
+      >
+        {/* 記事本文 */}
+        <div class="post-reading-main min-w-0">
+          {post.data.readAloud && (
+            <div data-pagefind-ignore data-read-aloud>
+              <ReadAloud client:load />
+            </div>
+          )}
+
+          <div class="prose prose-neutral dark:prose-invert max-w-none article-reading-content">
+            <Content />
+          </div>
+
+          <ImageLightbox />
+        </div>
+
+        {/* デスクトップ用目次（右側サイドバー） */}
+        {showsTableOfContents && (
+          <aside class="post-desktop-toc hidden lg:block" data-pagefind-ignore>
+            <TableOfContents
+              headings={headings}
+              locale={locale}
+              variant="desktop"
+              avatarSrc="/images/kuri_photo.png"
+              avatarAlt=""
+              client:load
+            />
+          </aside>
+        )}
+      </div>
+    </article>
+
+    <footer class="post-end grid-16" data-pagefind-ignore>
+      <div class="post-end__main">
+        <section class="post-author" aria-labelledby="post-author-title">
+          <img src="/images/kuri_photo.png" alt="" width="500" height="500" class="post-author__photo" />
+          <div>
+            <h2 id="post-author-title" class="post-author__name">KJR020</h2>
+            <p class="post-author__bio">{site.authorBio}</p>
+          </div>
+        </section>
+
+        {adjacentPosts.length > 0 && (
+          <nav class="post-pager" aria-label={text.adjacentPosts}>
+            {adjacentPosts.map((item) => (
+              <a
+                href={localizePath(`/posts/${item.post.id}`, locale)}
+                class:list={["post-pager__link", `post-pager__link--${item.direction}`]}
+                rel={item.direction === "older" ? "prev" : "next"}
+              >
+                <span class="post-pager__label type-meta">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    {item.direction === "older" ? (
+                      <path d="M19 12H5m6 6-6-6 6-6" />
+                    ) : (
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    )}
+                  </svg>
+                  {item.label}
+                </span>
+                <span class="post-pager__title type-heading"><PostTitle title={item.post.data.title} /></span>
+              </a>
+            ))}
+          </nav>
+        )}
+
+        <Comments
+          repo={giscusRepo}
+          repoId={giscusRepoId}
+          category={giscusCategory}
+          categoryId={giscusCategoryId}
+          locale={locale}
+          client:load
+        />
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<script>
+  import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
+  import { enhanceFootnotes } from "@/lib/footnotes";
+
+  function initializePostContent() {
+    const article = document.querySelector(".article-reading-content");
+    if (article) enhanceArticleCodeBlocks(article);
+    enhanceFootnotes();
+
+    // 操作できる図は、図のある記事でだけ読み込む
+    const duplexFigures = document.querySelectorAll<HTMLElement>("[data-duplex-figure]");
+    if (duplexFigures.length > 0) {
+      void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>
+        mountDuplexFigures(duplexFigures),
+      );
+    }
+  }
+
+  // DOMContentLoadedで確実に実行
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializePostContent);
+  } else {
+    initializePostContent();
+  }
+  // View Transitions対応
+  document.addEventListener("astro:page-load", initializePostContent);
+</script>
+
+<style is:global>
+  /* ---------- Reading progress ---------- */
+  .reading-progress {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .reading-progress {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 60;
+        display: block;
+        block-size: 2px;
+        background: var(--brand);
+        transform-origin: 0 50%;
+        /* animationの一括指定で書くと、ビルドの圧縮がanimation-timelineまで1つにまとめ、ブラウザが無効として捨てる */
+        animation-name: reading-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes reading-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- Article header ---------- */
+  .post-page {
+    padding-block-start: clamp(2.618rem, 1.5rem + 4vw, 4.236rem);
+  }
+
+  .post-article-header {
+    padding-block-end: var(--phi-1);
+    margin-block-end: var(--phi-2);
+    border-block-end: 1px solid var(--foreground);
+  }
+
+  .post-header-content {
+    display: grid;
+    container-type: inline-size;
+    /* 題名の長い文節に合わせて列が広がり、説明文まで画面の外へ出るのを防ぐ */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--phi-0);
+  }
+
+  @media (min-width: 64rem) {
+    .post-header-content {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .post-header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--phi-neg1);
+    margin: 0;
+  }
+
+  .post-header-meta > :not(:first-child)::before {
+    margin-inline-end: var(--phi-neg1);
+    color: var(--border-strong);
+    content: "/";
+  }
+
+  .post-title {
+    /* 日付との間だけを--phi-neg1に詰める。左は、先頭の字の左端を罫線の左端へ揃える分だけ外へ出す */
+    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0 calc(-1 * var(--title-outdent));
+    /* 3行に収まる大きさまで縮める。--title-widthは、3行に分けたときの最も長い行の幅(em) */
+    font-size: clamp(
+      var(--text-article-title-min),
+      100cqi / var(--title-width),
+      var(--text-article-title)
+    );
+    /* 最小の大きさでも1行に入らない語だけ、途中で改行する */
+    overflow-wrap: anywhere;
+    font-weight: var(--font-weight-page-title);
+    line-height: var(--lh-tight);
+  }
+
+  .post-lead {
+    max-inline-size: 40rem;
+    margin: 0;
+    color: var(--foreground-soft);
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    line-height: 1.9;
+  }
+
+  @media (min-width: 64rem) {
+    .post-lead {
+      /* 本文と同じ幅。43icは本文の文字(17px)で、12列の幅は16列の幅から計算する */
+      max-inline-size: min(43 * 1.0625rem, (75% - var(--grid-gutter) / 4) * 8 / 9);
+    }
+  }
+
+  .post-mobile-toc {
+    margin-block-end: var(--phi-2);
+  }
+
+  /* ---------- Prose ---------- */
+  .prose {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-links: var(--link);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-code: var(--foreground);
+  }
+
+  .prose h2 {
+    margin-top: var(--phi-3);
+    margin-bottom: var(--phi-1);
+    font-size: var(--text-article-section);
+    line-height: var(--lh-tight); /* √φ = 1.272 */
+    font-weight: var(--font-weight-section);
+    font-family: var(--font-heading);
+    font-feature-settings: "palt";
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  /* 本文の大見出しの上に区切り線を引く。脚注の見出しは対象外 */
+  .article-reading-content > h2 {
+    padding-block-start: var(--phi-1);
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* 見出しから始まる記事では、題名の下の罫線と続けて2本並べない */
+  .article-reading-content > h2:first-child {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .prose h3 {
+    margin-top: var(--phi-2);
+    margin-bottom: var(--phi-neg1);
+    font-size: var(--text-article-subsection);
+    line-height: var(--lh-tight); /* √φ = 1.272 */
+    font-weight: var(--font-weight-subsection);
+    font-family: var(--font-heading);
+    font-feature-settings: "palt";
+    letter-spacing: 0.01em;
+    word-break: auto-phrase;
+  }
+
+  .prose h4 {
+    margin-top: var(--phi-1);
+    margin-bottom: var(--phi-neg2);
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-label);
+  }
+
+  /* 見出しと直後の内容を、段落どうしより近づけて1つのまとまりに見せる */
+  .prose.article-reading-content :is(h2, h3) + :is(p, ul, ol) {
+    margin-top: 0;
+  }
+
+  /* 最後の行に1〜2字だけが残るのを避ける */
+  .prose :is(p, li) {
+    text-wrap: pretty;
+  }
+
+  .prose p {
+    margin-top: var(--spacing-phi-lg);
+    margin-bottom: var(--spacing-phi-lg);
+  }
+
+  .prose ul,
+  .prose ol {
+    margin-top: var(--spacing-phi-lg);
+    margin-bottom: var(--spacing-phi-lg);
+    padding-left: 1.618rem; /* φ */
+  }
+
+  .prose ul {
+    list-style-type: disc;
+  }
+
+  .prose ol {
+    list-style-type: decimal;
+  }
+
+  .prose ul ul {
+    list-style-type: circle;
+  }
+
+  .prose ul ul ul {
+    list-style-type: square;
+  }
+
+  .prose li {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  /* 子の一覧を、次の項目より親の項目へ近づける */
+  .prose li > :is(ul, ol) {
+    margin-top: 0.25rem;
+  }
+
+  .prose li > p:has(+ :is(ul, ol)) {
+    margin-bottom: 0;
+  }
+
+  .prose li::marker {
+    color: var(--muted-foreground);
+  }
+
+  .prose strong {
+    font-weight: 700;
+    background: linear-gradient(transparent 62%, var(--brand-wash) 62%);
+  }
+
+  /* インラインコード */
+  .prose :not(pre) > code {
+    /* 枠が前後の和文に触れて見えないよう、外側にも間を空ける */
+    margin-inline: 0.2em;
+    padding: 0.15em 0.35em;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    background-color: var(--secondary);
+    font-size: 0.85em;
+  }
+
+  .prose a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+
+  .prose a:hover {
+    color: var(--link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  /* 幅は、ビルド時にHTMLへ書いた元の画像の幅に従う。autoにすると、読み込むまで場所が空かない */
+  .prose img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose blockquote {
+    margin-top: var(--phi-1);
+    margin-bottom: var(--phi-1);
+    padding: 0.25rem 0 0.25rem var(--phi-1);
+    border-left: 2px solid var(--foreground);
+    color: var(--foreground-soft);
+    font-style: normal;
+  }
+
+  /* 縦線の長さを文章に揃える */
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .prose hr {
+    margin-block: var(--phi-3);
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 表スタイル */
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--phi-1);
+    margin-bottom: var(--phi-1);
+    display: block;
+    overflow-x: auto;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.618rem 1rem 0.618rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose th {
+    border-bottom-color: var(--foreground);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ---------- Layout ---------- */
+  @media (min-width: 64rem) {
+    /* 16列グリッド。本文12列、目次4列 */
+    .post-reading-layout--with-toc {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      column-gap: var(--grid-gutter);
+    }
+
+    .post-reading-layout--with-toc > .post-reading-main {
+      grid-column: 1 / span 12;
+    }
+
+    .post-reading-layout--with-toc > .post-desktop-toc {
+      grid-column: 13 / span 4;
+    }
+  }
+
+  /* ---------- Article end ---------- */
+  .post-end {
+    margin-block-start: var(--phi-4);
+  }
+
+  .post-end__main {
+    display: grid;
+    gap: var(--phi-2);
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .post-end__main {
+      /* 本文と同じ幅。43icは本文の文字(17px)で計算する */
+      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .post-end__main {
+      grid-column: 1 / span 12;
+    }
+  }
+
+  .post-author {
+    display: flex;
+    align-items: center;
+    gap: var(--phi-0);
+    padding-block: var(--phi-1);
+    border-block: 1px solid var(--foreground);
+  }
+
+  .post-author__photo {
+    flex: none;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .post-author__name {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .post-author__bio {
+    margin: 0.2rem 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-small);
+  }
+
+  .post-pager {
+    display: grid;
+    /* 著者の領域の罫線を上端に使い、線が続けて2本並ばないようにする */
+    margin-block-start: calc(var(--phi-2) * -1);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .post-pager__link + .post-pager__link {
+    border-block-start: 1px solid var(--border);
+  }
+
+  @media (min-width: 48rem) {
+    .post-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .post-pager__link--newer {
+      grid-column: 2;
+      padding-inline-start: var(--phi-1);
+      border-inline-start: 1px solid var(--border);
+      text-align: end;
+    }
+
+    .post-pager__link + .post-pager__link {
+      border-block-start: 0;
+    }
+
+    .post-pager__link--older {
+      padding-inline-end: var(--phi-1);
+    }
+  }
+
+  .post-pager__link {
+    display: grid;
+    align-content: start;
+    gap: var(--phi-neg2);
+    padding-block: var(--phi-1);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .post-pager__label {
+    display: flex;
+    align-items: center;
+    gap: var(--phi-neg2);
+    /* 矢印の絵の端を、下のタイトルの端へ揃える */
+    margin-inline-start: calc(-1rem * 5 / 24);
+  }
+
+  .post-pager__link--newer .post-pager__label {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin-inline-start: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .post-pager__link--newer .post-pager__label {
+      justify-content: flex-start;
+      margin-inline-end: calc(-1rem * 5 / 24);
+    }
+  }
+
+  .post-pager__title {
+    font-size: 1.0625rem;
+    line-height: var(--lh-snug);
+  }
+
+  .post-pager__link:hover .post-pager__title {
+    color: var(--link);
+  }
+</style>

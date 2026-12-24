@@ -2,18 +2,24 @@
 import BrandLockup from "@/components/BrandLockup.astro";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggleAnimated } from "@/components/theme/ThemeToggleAnimated";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
+const currentPath = Astro.url.pathname;
+const locale = localeOf(currentPath);
+const homePath = localizePath("/", locale);
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/posts", label: "Posts" },
+  { href: homePath, label: "Home" },
+  { href: localizePath("/posts", locale), label: "Posts" },
   { href: "/design-system", label: "Design System" },
   { action: "search" as const, label: "Search" },
   { href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true },
 ];
 
-const currentPath = Astro.url.pathname;
 const isActive = (href: string) => {
-  if (href === "/") return currentPath === "/";
+  // ホームのパスは同じ言語のすべてのページのパスに前方一致するため、完全一致で比べる
+  if (href === homePath) return currentPath === href;
   return currentPath.startsWith(href);
 };
 ---
@@ -21,8 +27,8 @@ const isActive = (href: string) => {
 <header class="site-header">
   <!-- 1列目にブランドリンク、5列目に移動先、13列目に検索、16列目にテーマの切り替えを置く -->
   <div class="shell grid-16 site-header__inner">
-    <a href="/" class="site-brand"><BrandLockup /></a>
-    <nav class="site-nav" aria-label="サイト">
+    <a href={homePath} class="site-brand"><BrandLockup /></a>
+    <nav class="site-nav" aria-label={messages[locale].layout.siteNavigation}>
       {navItems.map((item) =>
         item.action !== "search" && (
           <a
@@ -72,8 +78,8 @@ const isActive = (href: string) => {
       <kbd class="site-search__kbd">⌘K</kbd>
     </button>
     <div class="site-controls">
-      <MobileMenu navItems={navItems} currentPath={currentPath} client:load />
-      <ThemeToggleAnimated client:load />
+      <MobileMenu navItems={navItems} currentPath={currentPath} locale={locale} client:load />
+      <ThemeToggleAnimated locale={locale} client:load />
     </div>
   </div>
 </header>

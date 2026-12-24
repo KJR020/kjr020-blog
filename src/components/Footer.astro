@@ -1,5 +1,7 @@
 ---
 import Kuri from "@/components/Kuri.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
 interface Props {
   /** 上端の罫線に、眠っているくりを立たせる */
@@ -7,11 +9,13 @@ interface Props {
 }
 
 const { mascot = true } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const { footerNavigation, analyticsNotice } = messages[locale].layout;
 const currentYear = new Date().getFullYear();
 
 const links = [
-  { href: "/posts", label: "Posts" },
-  { href: "/rss.xml", label: "RSS" },
+  { href: localizePath("/posts", locale), label: "Posts" },
+  { href: localizePath("/rss.xml", locale), label: "RSS" },
   { href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true },
   { href: "https://github.com/KJR020", label: "GitHub", external: true },
   { href: "https://x.com/kjr020", label: "X", external: true },
@@ -21,8 +25,8 @@ const links = [
 <footer class="site-footer">
   <div class="shell site-footer__inner">
     <div class="site-footer__row">
-      <a href="/" class="site-footer__wordmark">KJR020's Blog</a>
-      <nav aria-label="フッター">
+      <a href={localizePath("/", locale)} class="site-footer__wordmark">KJR020's Blog</a>
+      <nav aria-label={footerNavigation}>
         <ul class="site-footer__links">
           {links.map((link) => (
             <li>
@@ -57,7 +61,7 @@ const links = [
     <div class="site-footer__legal">
       <p>© {currentYear} KJR020</p>
       <p>
-        当サイトではGoogle Analyticsを使用しています。詳しくは<a href="/privacy">プライバシーポリシー</a>をご覧ください。
+        {analyticsNotice.beforeLink}<a href={localizePath("/privacy", locale)}>{analyticsNotice.link}</a>{analyticsNotice.afterLink}
       </p>
     </div>
     {/*

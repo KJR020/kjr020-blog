@@ -26,7 +26,7 @@ const headings = getPageHeadings(chapter);
 
   <div class="shell">
     <div class="chapter-mobile-toc lg:hidden">
-      <TableOfContents headings={headings} variant="mobile" client:load />
+      <TableOfContents headings={headings} locale="ja" variant="mobile" client:load />
     </div>
 
     <div class="grid-16">
@@ -35,7 +35,7 @@ const headings = getPageHeadings(chapter);
         <ChapterPager current={chapter} />
       </div>
       <aside class="chapter-toc hidden lg:block">
-        <TableOfContents headings={headings} variant="desktop" client:load />
+        <TableOfContents headings={headings} locale="ja" variant="desktop" client:load />
       </aside>
     </div>
   </div>
