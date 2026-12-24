@@ -11,6 +11,11 @@ interface CommentsProps {
 
 function CommentsInner({ repo, repoId, category, categoryId }: CommentsProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const isConfigured = Boolean(repo && repoId && category && categoryId);
+
+  useEffect(() => {
+    if (!isConfigured) console.warn("Giscus configuration is incomplete");
+  }, [isConfigured]);
 
   useEffect(() => {
     // 初期テーマを判定
@@ -36,30 +41,30 @@ function CommentsInner({ repo, repoId, category, categoryId }: CommentsProps) {
   }, []);
 
   // 設定が不完全な場合は何も表示しない
-  if (!repo || !repoId || !category || !categoryId) {
-    console.warn("Giscus configuration is incomplete");
-    return null;
-  }
+  if (!isConfigured) return null;
 
   return (
-    <section aria-labelledby="comments-title">
+    <section aria-labelledby="comments-title" className="noscript:hidden">
       <h2 id="comments-title" className="mb-6 text-xl font-bold">
         コメント
       </h2>
-      <Giscus
-        repo={repo}
-        repoId={repoId}
-        category={category}
-        categoryId={categoryId}
-        mapping="pathname"
-        strict="0"
-        reactionsEnabled="1"
-        emitMetadata="1"
-        inputPosition="top"
-        theme={theme}
-        lang="ja"
-        loading="lazy"
-      />
+      {/* 読み込みの前後でFooterが動かないよう、コメントが1件もないときの高さ(枠372px+下の隙間5px)を空けておく */}
+      <div className="grid min-h-[377px]">
+        <Giscus
+          repo={repo}
+          repoId={repoId}
+          category={category}
+          categoryId={categoryId}
+          mapping="pathname"
+          strict="0"
+          reactionsEnabled="1"
+          emitMetadata="1"
+          inputPosition="top"
+          theme={theme}
+          lang="ja"
+          loading="lazy"
+        />
+      </div>
     </section>
   );
 }

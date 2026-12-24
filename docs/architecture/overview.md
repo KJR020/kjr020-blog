@@ -122,7 +122,7 @@ Cosense API Proxyはレスポンスを表示に必要な項目だけへ変換す
 
 ### Reactを操作のある箇所に限定する
 
-ページ全体をSPAにせず、検索、コメント、目次、テーマ切替などに`client:load`または`client:only`を指定する。記事本文と主要なナビゲーションはJavaScriptが実行される前から利用できる。
+ページ全体をSPAにせず、検索、コメント、目次、テーマ切替などに`client:load`を指定する。記事本文と主要なナビゲーションはJavaScriptが実行される前から利用できる。
 
 ### React IslandsをStrict Modeで描画する
 
