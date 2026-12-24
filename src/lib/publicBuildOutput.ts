@@ -25,11 +25,15 @@ const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const HTML_TAG = /<html\b[^>]*>/i;
 const META_TAG = /<meta\b[^>]*>/gi;
 const LINK_TAG = /<link\b[^>]*>/gi;
+const ANCHOR_TAG = /<a\b[^>]*>/gi;
 const ATTRIBUTE = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
 const ASTRO_ISLAND_TAG = /<astro-island\b[^>]*>/gi;
 
 /** Commentsが`@giscus/react`へ渡す設定のprops名 */
 const GISCUS_PROPS = ["repo", "repoId", "category", "categoryId"] as const;
+
+/** 絶対URLで書いたリンクがサイト内を指すかを見分けるオリジン。`astro.config.mjs`の`site`と揃える */
+const SITE_ORIGIN = "https://kjr020.dev";
 
 /** sitemapの`<loc>`とRSSの`<link>`だけを読む。記事本文に含まれるリンクは対象にしない。 */
 const LISTED_URL = /<(loc|link)>([^<]+)<\/\1>/g;
@@ -137,6 +141,35 @@ function findAlternateLinkProblems(pages: ReadonlyMap<string, string>): string[]
   });
 }
 
+/**
+ * 出力したページを指すのに、パスの末尾に`/`がないリンクの問題を返す。
+ *
+ * Static Assetsは`/posts`へのリクエストを`/posts/`へ転送するため、リンクを開くたびに往復が増える。
+ * Headerのリンクのように多くのページに並ぶものがあるため、ページごとではなくリンクごとにまとめる。
+ */
+function findRedirectedLinkProblems(pages: ReadonlyMap<string, string>): string[] {
+  const filesByHref = new Map<string, string[]>();
+
+  for (const [file, html] of pages) {
+    const hrefs = new Set(
+      Array.from(withoutComments(html).matchAll(ANCHOR_TAG), ([tag]) =>
+        decodeAttribute(parseAttributes(tag).get("href") ?? ""),
+      ),
+    );
+    for (const href of hrefs) {
+      const url = URL.parse(href, `${SITE_ORIGIN}/${file}`);
+      if (url?.origin !== SITE_ORIGIN || url.pathname.endsWith("/")) continue;
+      if (!pages.has(outputFileOf(url.href))) continue;
+      filesByHref.set(href, [...(filesByHref.get(href) ?? []), file]);
+    }
+  }
+
+  return Array.from(filesByHref, ([href, [firstFile, ...otherFiles]]) => {
+    const source = otherFiles.length > 0 ? `${firstFile}ほか${otherFiles.length}ページ` : firstFile;
+    return `${href}: パスの末尾に/がないため、リンクを開くたびに転送を挟みます(${source})`;
+  });
+}
+
 function preventsIndexAndFollow(html: string) {
   const directives = robotsDirectives(html);
   return directives.has("none") || (directives.has("noindex") && directives.has("nofollow"));
@@ -176,6 +209,7 @@ function emptyGiscusPropsOfComments(html: string): string[][] {
  * - sitemapとRSSが出力され、カタログのURLと、出力していないページのURLを含んでいない
  * - `en/`の下のページは英語、それ以外は日本語として出力され、英語の404ページがある
  * - 言語ごとのページを結ぶ`hreflang`のリンクが、互いを指している
+ * - サイト内のページへのリンクが、パスの末尾に`/`を付けている
  * - 設定を必須にしたビルドでは、コメント欄にGiscusの設定が埋め込まれている
  */
 export function findPublicBuildOutputProblems({
@@ -217,7 +251,7 @@ export function findPublicBuildOutputProblems({
   if (!outputFiles.has(ENGLISH_NOT_FOUND_FILE)) {
     problems.push(`${ENGLISH_NOT_FOUND_FILE}: 英語の404ページが出力されていません`);
   }
-  problems.push(...findAlternateLinkProblems(pages));
+  problems.push(...findAlternateLinkProblems(pages), ...findRedirectedLinkProblems(pages));
 
   // Pagefindは、data-pagefind-bodyを持つページが1つもないと、すべてのページを索引する
   if (!Array.from(pages.values()).some(hasPagefindBody)) {

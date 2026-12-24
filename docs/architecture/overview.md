@@ -145,6 +145,8 @@ Workerを先に実行する範囲は、[Wrangler設定](../../wrangler.toml)の`
 
 `run_worker_first`に`true`を指定しない。静的ページの閲覧にも、Workerの実行コストと障害の影響が及ぶためである。
 
+サイト内のページへのリンクは、パスの末尾に`/`を付ける。Static Assetsは`/posts`へのリクエストを307で`/posts/`へ転送するため、`/`がないと、読者がリンクを開くたびに往復が1回増える。RSSの記事のURLと、[旧記事URLの転送先](../../public/_redirects)も同じ形にする。`pnpm build`の後処理は、出力したHTMLに`/`のないリンクがあると失敗する。
+
 ランタイムの互換性は、[Wrangler設定](../../wrangler.toml)の`compatibility_date`で指定する。ページへの移動時に静的404を配信するため、`assets_navigation_prefers_asset_serving`フラグを有効にする。
 
 ## CI/CDと品質境界
