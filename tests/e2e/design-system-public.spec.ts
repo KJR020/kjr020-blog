@@ -68,3 +68,27 @@ test("サイト内検索の結果にカタログのページを含めない", as
   const catalogTermUrls = await searchUrls("標本");
   expect(catalogTermUrls.filter((url) => url.startsWith("/design-system"))).toEqual([]);
 });
+
+test("サイト内検索の抜粋に本文だけを出し、題名とタグでも記事を見つけられる", async ({ page }) => {
+  await page.goto("/__test/home");
+
+  const searchFixture = (term: string) =>
+    page.evaluate(async (query) => {
+      const pagefindUrl = "/pagefind/pagefind.js";
+      const pagefind = await import(/* @vite-ignore */ pagefindUrl);
+      const search = await pagefind.search(query);
+      const results: { url: string; excerpt: string; meta: { title: string } }[] =
+        await Promise.all(
+          search.results.map((result: { data: () => Promise<unknown> }) => result.data()),
+        );
+      return results.find((result) => result.url === "/posts/__test/article/");
+    }, term);
+
+  // 「screen」は題名にだけある
+  const byTitle = await searchFixture("screen");
+  expect(byTitle?.meta.title).toContain("identifier_longer_than_the_screen");
+  // 日付、題名の繰り返し、タグ、目次で抜粋を埋めない
+  expect(byTitle?.excerpt).not.toMatch(/2026年|目次|identifier_longer/);
+
+  expect(await searchFixture("Testing")).toBeDefined();
+});

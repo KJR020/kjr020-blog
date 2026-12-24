@@ -30,9 +30,9 @@ pre {
   padding-block-end: 0;
 }
 
-/* 節の最初の項目は、節の説明から離す */
+/* 節の説明と最初の項目の間も、項目どうしと同じだけ空ける */
 .spec > :not(.spec-item) + .spec-item {
-  margin-block-start: var(--phi-2);
+  margin-block-start: var(--phi-3);
 }
 
 :is(.spec, .spec-item, .article-reading-section) > :is(h2, h3, h4, h5) {

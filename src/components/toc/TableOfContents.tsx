@@ -37,12 +37,16 @@ function TableOfContentsInner({
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
           {/* 左の空きは、現在位置に添えるアバターを置く場所。アバターがなければ列の左端へ揃える */}
-          <h2 className={cn("mb-4 text-xs font-bold text-muted-foreground", avatarSrc && "pl-12")}>
+          <h2 className={cn("mb-2 text-xs font-bold text-muted-foreground", avatarSrc && "pl-12")}>
             目次
           </h2>
 
           <nav
-            className={cn("max-h-[calc(100vh-11rem)] overflow-y-auto", avatarSrc && "pl-8")}
+            // 上下の余白と同じ幅だけ端を薄くし、長い目次が文字の途中で切れて見えないようにする
+            className={cn(
+              "max-h-[calc(100vh-10.5rem)] overflow-y-auto pt-2 pb-4 [mask-image:linear-gradient(transparent,#000_0.5rem,#000_calc(100%-1rem),transparent)]",
+              avatarSrc && "pl-8",
+            )}
             aria-label="目次"
             data-toc-scroll-container="true"
           >

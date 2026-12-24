@@ -24,11 +24,15 @@ export function TOCList({
 
     const itemRect = activeRef.current.getBoundingClientRect();
     const containerRect = scrollContainer.getBoundingClientRect();
+    // 上下の余白は薄く見せる範囲なので、項目をその内側に収める
+    const { paddingTop, paddingBottom } = getComputedStyle(scrollContainer);
+    const visibleTop = containerRect.top + (Number.parseFloat(paddingTop) || 0);
+    const visibleBottom = containerRect.bottom - (Number.parseFloat(paddingBottom) || 0);
     const offset =
-      itemRect.top < containerRect.top
-        ? itemRect.top - containerRect.top
-        : itemRect.bottom > containerRect.bottom
-          ? itemRect.bottom - containerRect.bottom
+      itemRect.top < visibleTop
+        ? itemRect.top - visibleTop
+        : itemRect.bottom > visibleBottom
+          ? itemRect.bottom - visibleBottom
           : 0;
 
     if (offset !== 0) {

@@ -40,6 +40,13 @@
   line-height: inherit;
 }
 
+/* 狭い画面で列が1文字の幅まで縮み、1文字ずつ改行されるのを防ぐ。収まらない表は、表の中で横にスクロールする */
+.article-reading-content.prose :where(th, td) {
+  /* 文節で改行できないブラウザでも、4文字ほどの語を1行に収める */
+  min-inline-size: 5em;
+  word-break: auto-phrase;
+}
+
 .article-figure {
   /* 本文幅より小さい画像は引き伸ばさず、枠とキャプションを画像の幅へ縮める。 */
   inline-size: fit-content;
