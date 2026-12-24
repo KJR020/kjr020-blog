@@ -55,6 +55,8 @@
   --ring: var(--ink);
   --code-surface: var(--paper-sunken);
   --selection: hsl(230 70% 50% / 0.18);
+  /* ページとコードの面のどちらでも、3:1以上のコントラストを保つ */
+  --scrollbar-thumb: hsl(240 4% 56%);
 
   --shadow-overlay: 0 1px 0 hsl(240 10% 3.9% / 0.04), 0 32px 64px -24px hsl(240 10% 3.9% / 0.35);
 
@@ -176,6 +178,7 @@
   --destructive: oklch(68% 0.17 25);
   --code-surface: hsl(225 14% 5%);
   --selection: hsl(225 75% 65% / 0.3);
+  --scrollbar-thumb: hsl(240 4% 42%);
 
   --shadow-overlay: 0 1px 0 oklch(100% 0 0 / 0.05) inset, 0 40px 80px -24px oklch(0% 0 0 / 0.7);
 
@@ -229,6 +232,7 @@
 @layer base {
   * {
     border-color: var(--border);
+    scrollbar-width: thin;
   }
 
   html {
@@ -242,6 +246,8 @@
      * scrollbar-gutterで空けた場所は、検索やテーマ切替で画面を覆う背景が届かず、右端に帯が残るため使わない
      */
     overflow-y: scroll;
+    /* 溝を塗らず、スクロールしないページの右端に空の溝を見せない */
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 
   body {
@@ -252,6 +258,8 @@
     text-rendering: optimizeLegibility;
     /* 1行に入らない長いコード名やURLだけ、語の途中で折る */
     overflow-wrap: break-word;
+    /* 小書きの仮名と長音記号を行の先頭に置かない */
+    line-break: strict;
   }
 
   ::selection {
@@ -571,7 +579,7 @@
   inline-size: var(--rlc-image-max);
   min-block-size: var(--rlc-image-height);
   background-color: var(--muted);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238a8178' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23808088' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 1.75rem;

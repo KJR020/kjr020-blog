@@ -1,5 +1,6 @@
 ---
 import Kuri from "@/components/Kuri.astro";
+import { getTitleOutdent } from "@/lib/titleOutdent";
 import { estimateTitleWidth } from "@/lib/titleWidth";
 
 /**
@@ -13,6 +14,8 @@ interface Props {
   eyebrow?: string;
   /** 見出しを欧文の大見出し(.type-display)で組む。日本語を含む見出しではfalseにする */
   display?: boolean;
+  /** 見出しを、ホームのブログ名と同じ大きさで組む。複数のページをまとめる入口に使う */
+  cover?: boolean;
   /** 見出しを1行に収める。入らないときは文字を縮める */
   singleLine?: boolean;
   /** 下端の罫線の右端に、くりを立たせる */
@@ -24,6 +27,7 @@ const {
   description,
   eyebrow,
   display = true,
+  cover = false,
   singleLine = false,
   mascot = false,
 } = Astro.props;
@@ -36,10 +40,13 @@ const {
       class:list={[
         "page-hero__title",
         display ? "type-display" : "type-heading",
-        title.startsWith("#") && "page-hero__title--hash",
+        cover && "page-hero__title--cover",
         singleLine && "page-hero__title--single-line",
       ]}
-      style={singleLine ? `--title-width: ${estimateTitleWidth(title, 1)}` : undefined}
+      style={{
+        "--title-outdent": `${getTitleOutdent(title, { singleLine })}em`,
+        "--title-width": singleLine ? estimateTitleWidth(title, 1) : undefined,
+      }}
     >
       <span class="page-hero__title-mask"><span class="animate-rise-in">{title}</span></span>
     </h1>
@@ -87,17 +94,29 @@ const {
 
   .page-hero__title {
     margin: 0;
+    /* 先頭の字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
+    margin-inline-start: calc(-1 * var(--title-outdent));
     font-size: var(--text-page-title);
   }
 
-  /* 先頭の欧文大文字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
-  .page-hero__title.type-display {
-    margin-inline-start: calc(-1 * var(--cap-side-bearing));
+  .page-hero__title--cover {
+    font-size: var(--text-wordmark);
   }
 
-  /* #の左の空きは、K・P・Nより狭い */
-  .page-hero__title--hash {
-    --cap-side-bearing: 0.04em;
+  /* gやyの下の部分は、枠の下へ約0.18em出る。overflow-clip-marginのないブラウザでも切らない */
+  .page-hero__title--cover .page-hero__title-mask {
+    padding-block-end: 0.18em;
+  }
+
+  .page-hero__title--cover + .page-hero__description {
+    max-inline-size: 40rem;
+  }
+
+  /* 狭い画面では、語の間で2行に分け、1行に収めるより文字を大きくする */
+  @media (max-width: 47.999rem) {
+    .page-hero__title--cover {
+      font-size: min(17vw, 6.854rem);
+    }
   }
 
   .page-hero__title.type-heading {
@@ -139,6 +158,8 @@ const {
     color: var(--muted-foreground);
     line-height: var(--lh-body);
     text-wrap: pretty;
+    /* 文節の途中で改行しない */
+    word-break: auto-phrase;
   }
 
   .page-hero__kuri {

@@ -51,6 +51,7 @@ const locale = localeOf(Astro.url.pathname);
       articleTags={articleTags}
       counterpartPath={counterpartPath}
     />
+    <slot name="head" />
     {/*
       Headerを読み終えるまで、最初の描画を待たせる。Headerの途中で描くと、
       ページを移った直後に、右寄せの項目が残りの項目に押されて動く。
