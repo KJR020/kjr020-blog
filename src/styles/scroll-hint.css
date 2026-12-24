@@ -1,0 +1,84 @@
+/* 横に続きがある図と表の下に置く、位置の線と矢印 */
+.article-table {
+  position: relative;
+}
+
+.article-table > .scroll-hint {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+}
+
+.scroll-hint {
+  display: flex;
+  align-items: center;
+  block-size: var(--phi-1);
+}
+
+.scroll-hint[hidden] {
+  display: none;
+}
+
+.scroll-hint__track {
+  position: relative;
+  flex: 1;
+  block-size: 2px;
+  margin-inline-end: var(--phi-neg1);
+  background: var(--border);
+}
+
+.scroll-hint__track::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--scrolled-ratio) * 100%);
+  inline-size: calc(var(--visible-ratio) * 100%);
+  background: var(--foreground);
+  content: "";
+}
+
+.scroll-hint__arrow {
+  position: relative;
+  display: grid;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 100%;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+/* 矢印の右端を、線の上にある図や表の右端に揃える */
+.scroll-hint__arrow:last-child {
+  margin-inline-end: -0.5rem;
+}
+
+/* 見た目の行の高さを変えずに、指で押せる高さを確保する */
+.scroll-hint__arrow::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  block-size: 2.75rem;
+  transform: translateY(-50%);
+  content: "";
+}
+
+.scroll-hint__arrow[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.scroll-hint__arrow:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+
+/* 位置は線で示すため、同じ役割のスクロールバーを並べない */
+[data-scroll-hint] {
+  scrollbar-width: none;
+}
+
+[data-scroll-hint]::-webkit-scrollbar {
+  display: none;
+}

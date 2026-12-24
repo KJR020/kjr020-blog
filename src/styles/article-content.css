@@ -31,7 +31,8 @@
 .article-reading-content > :where(
   .article-code-example,
   pre,
-  table
+  table,
+  .article-table
 ) {
   max-inline-size: none;
 }
@@ -334,7 +335,8 @@
   }
 
   .article-image-dialog-panel {
-    grid-template-rows: minmax(0, 1fr) auto;
+    /* 位置の線とキャプションは、必要な高さだけを使う */
+    grid-template-rows: minmax(0, 1fr);
     max-block-size: calc(100dvh - 1rem);
   }
 
