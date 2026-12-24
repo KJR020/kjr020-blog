@@ -289,6 +289,36 @@ test("著者の写真を28pxでブログ名の前に置き、中心を大文字�
   expect(Math.abs(photoCenter - capCenter)).toBeLessThanOrEqual(0.5);
 });
 
+test("Headerのボタンを、写真と同じ高さに置く", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("button", { name: "テーマを切り替える" })).toBeVisible();
+
+  const { photoCenter, buttons } = await header.evaluate((element) => {
+    const centerOf = (target: Element) => {
+      const box = target.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const photo = element.querySelector(".site-brand img");
+    if (!photo) throw new Error("写真がありません");
+    return {
+      photoCenter: centerOf(photo),
+      buttons: [...element.querySelectorAll("button")]
+        .filter((button) => button.getBoundingClientRect().height > 0)
+        .map((button) => ({
+          name: button.getAttribute("aria-label") ?? button.textContent?.trim(),
+          center: centerOf(button),
+        })),
+    };
+  });
+
+  // デスクトップでは検索とテーマ切り替え、モバイルではメニューとテーマ切り替えが並ぶ
+  expect(buttons).toHaveLength(2);
+  for (const { name, center } of buttons) {
+    expect(Math.abs(center - photoCenter), name).toBeLessThanOrEqual(1);
+  }
+});
+
 test("テーマ切り替えのアイコンの右端を、内容の右端に揃える", async ({ page }) => {
   await page.goto("/");
 
