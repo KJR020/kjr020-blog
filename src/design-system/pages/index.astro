@@ -1,43 +1,41 @@
 ---
+import PageHero from "@/components/PageHero.astro";
+import ChapterIndex from "../components/ChapterIndex.astro";
 import DesignSystemLayout from "../components/DesignSystemLayout.astro";
-import { designSystemPages, legacySectionRoutes } from "../navigation";
-
-const categoryPages = designSystemPages.filter((page) => page.id !== "overview");
+import { legacySectionRoutes } from "../navigation";
+import { toRepositoryFileUrl } from "../repository";
 ---
 
 <DesignSystemLayout
-  activePage="overview"
   title="KJR020's Blog Design System"
   description="KJR020's Blogの色、文字、部品、配置、UI文言を確認するカタログ"
 >
-  <header class="book-intro" id="overview">
-    <h1 class="book-title">Design System</h1>
-    <p class="book-lead">KJR020's Blogの色、文字、部品、配置、UI文言を確認するカタログです。各説明は、部品の用途と使い分けを示します。標本は、ブログと同じトークンとコンポーネントから描画します。要件と判断基準はデザイン仕様書で定めます。</p>
-    <div class="scope-note">
-      <strong>適用範囲</strong>
-      <span>
-        記事、一覧、検索、ナビゲーション、状態表示を含む、ブログのすべての公開ページとUI部品に適用します。
-      </span>
-    </div>
-  </header>
+  <PageHero
+    title="Design System"
+    description="このブログの色、文字、余白、部品、文言を確認するカタログです。標本は、公開中のページと同じ実装から描画します。"
+    cover
+    mascot
+  />
 
-  <section class="spec" id="categories">
-    <h2>カテゴリ</h2>
-    <nav aria-label="デザインシステムのカテゴリ">
-      <ul class="design-system-directory">
-        {categoryPages.map((page) => (
-          <li>
-            <a class="spec-page-link" href={page.href}>
-              <strong>{page.label}</strong>
-              <span>{page.description}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </section>
+  <ChapterIndex />
+
+  <div class="shell">
+    <dl class="catalog-notes">
+      <div class="grid-16">
+        <dt>適用範囲</dt>
+        <dd>記事、一覧、検索、ナビゲーション、状態表示を含む、ブログのすべての公開ページとUI部品に適用します。</dd>
+      </div>
+      <div class="grid-16">
+        <dt>判断基準</dt>
+        <dd>
+          要件と期待する結果は<a href={toRepositoryFileUrl("docs/design/design-system.md")} target="_blank" rel="noopener noreferrer">デザイン仕様書</a>で定めます。カタログは仕様の正本を持ちません。
+        </dd>
+      </div>
+    </dl>
+  </div>
 
   <script is:inline define:vars={{ legacySectionRoutes }}>
+    // ページを分ける前のアンカーを、現在の章のページへ引き継ぐ
     const section = window.location.hash.slice(1);
     const destination = legacySectionRoutes[section];
 
@@ -46,3 +44,38 @@ const categoryPages = designSystemPages.filter((page) => page.id !== "overview")
     }
   </script>
 </DesignSystemLayout>
+
+<style>
+  .catalog-notes {
+    margin: 0;
+    border-block-start: 1px solid var(--foreground);
+    font-size: var(--font-size-small);
+    line-height: 1.8;
+  }
+
+  .catalog-notes > div {
+    padding-block: var(--phi-0);
+  }
+
+  .catalog-notes > div + div {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .catalog-notes dt {
+    grid-column: 1 / span 4;
+    font-weight: var(--font-weight-label);
+  }
+
+  .catalog-notes dd {
+    grid-column: 5 / span 12;
+    margin: 0;
+    color: var(--foreground-soft);
+  }
+
+  .catalog-notes a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+</style>

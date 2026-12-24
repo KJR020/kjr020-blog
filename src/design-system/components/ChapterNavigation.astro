@@ -1,0 +1,89 @@
+---
+import { type DesignSystemPageId, designSystemPages } from "../navigation";
+
+/** 章を移る行。概要を1列目、5つの章を5列目から置き、Headerの移動先と左端を揃える */
+interface Props {
+  current: DesignSystemPageId;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="chapter-nav shell" aria-label="デザインシステム">
+  <ul class="chapter-nav__list">
+    {designSystemPages.map((page) => (
+      <li>
+        <a
+          class="chapter-nav__link"
+          href={page.href}
+          aria-current={page.id === current ? "page" : undefined}
+        >{page.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .chapter-nav {
+    padding-block: var(--phi-0) var(--phi-2);
+  }
+
+  .chapter-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--phi-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter-nav__link {
+    position: relative;
+    display: flex;
+    min-block-size: 2.5rem;
+    align-items: center;
+    border-radius: var(--radius-sm, 4px);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .chapter-nav__link:hover {
+    color: var(--foreground);
+  }
+
+  /* 現在地は、Headerと同じく色と点で示す */
+  .chapter-nav__link[aria-current="page"] {
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  .chapter-nav__link[aria-current="page"]::after {
+    position: absolute;
+    inset-block-end: 0.25rem;
+    inset-inline-start: 50%;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--brand);
+    content: "";
+    transform: translateX(-50%);
+  }
+
+  @media (min-width: 64rem) {
+    .chapter-nav {
+      padding-block-end: var(--phi-3);
+    }
+
+    /* 16列のうち4列と、その右の列間を空けると、次の項目が5列目の左端から始まる */
+    .chapter-nav__list > :first-child {
+      flex: 0 0 calc((100% + var(--grid-gutter)) / 4 - var(--phi-1));
+    }
+
+    .chapter-nav__list > :first-child > a {
+      inline-size: max-content;
+    }
+  }
+</style>

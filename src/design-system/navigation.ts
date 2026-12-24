@@ -1,3 +1,5 @@
+import type { HeadingItem } from "@/components/toc";
+
 export type DesignSystemPageId =
   | "overview"
   | "foundations"
@@ -6,15 +8,23 @@ export type DesignSystemPageId =
   | "content"
   | "governance";
 
-export type DesignSystemNavigationLink = {
+type DesignSystemPage = {
+  id: DesignSystemPageId;
   label: string;
   href: string;
+  /** 概要の索引で、章の名前の下に置く要約 */
+  description: string;
 };
 
-export type DesignSystemNavigationGroup = {
+type Section = {
+  /** 本文の見出しの要素のID。目次とURLのアンカーに使う */
+  id: string;
+  /** 本文の見出しと同じ文言 */
   label: string;
-  href: string;
-  links: readonly DesignSystemNavigationLink[];
+};
+
+type SectionGroup = Section & {
+  items: readonly Section[];
 };
 
 export const designSystemPages = [
@@ -22,176 +32,185 @@ export const designSystemPages = [
     id: "overview",
     label: "概要",
     href: "/design-system",
-    description: "このデザインシステムの目的、適用範囲、5つのカテゴリ",
+    description: "カタログの対象と、5つの章",
   },
   {
     id: "foundations",
     label: "基盤",
     href: "/design-system/foundations",
-    description: "色・文字・余白・Gridなど、全ページが共有する値と配置のルール",
+    description: "色、文字、余白、配置。すべてのページが共有する値とルール",
   },
   {
     id: "components",
     label: "コンポーネント",
     href: "/design-system/components",
-    description: "情報表示と操作を一貫して実装するための再利用可能なUI部品",
+    description: "ボタン、タグ、検索など、繰り返し使うUI部品",
   },
   {
     id: "patterns",
     label: "パターン",
     href: "/design-system/patterns",
-    description: "状態、記事、ページを読者の目的に沿って組み立てる方法",
+    description: "状態、記事、ページを、読者の目的に沿って組み立てる方法",
   },
   {
     id: "content",
     label: "コンテンツ",
     href: "/design-system/content",
-    description: "操作と状態を自然で具体的な言葉で伝えるUIライティング",
+    description: "操作と状態を、自然で具体的な言葉で伝える書き方",
   },
   {
     id: "governance",
     label: "ガバナンス",
     href: "/design-system/governance",
-    description:
-      "AIエージェントを含む実装者とプロダクトオーナーの役割と、仕様・実装・確認用カタログを揃える更新ルール",
+    description: "仕様、実装、カタログを揃えて保つための役割と更新ルール",
   },
-] as const satisfies readonly (DesignSystemNavigationLink & {
-  id: DesignSystemPageId;
-  description: string;
-})[];
+] as const satisfies readonly DesignSystemPage[];
 
-export const designSystemPageGroups: Record<
-  DesignSystemPageId,
-  readonly DesignSystemNavigationGroup[]
-> = {
+/** 章ごとの節と項目。本文の見出しと同じ順に並べる */
+const pageSections: Record<DesignSystemPageId, readonly SectionGroup[]> = {
   overview: [],
   foundations: [
     {
-      label: "1. トークン",
-      href: "/design-system/foundations#tokens",
-      links: [
-        { label: "カラー", href: "/design-system/foundations#color" },
-        { label: "記事コールアウト色", href: "/design-system/foundations#callout-colors" },
-        { label: "タイポグラフィ", href: "/design-system/foundations#typography" },
-        { label: "スペーシング", href: "/design-system/foundations#spacing" },
-        { label: "角丸・影", href: "/design-system/foundations#radius" },
-        { label: "モーション", href: "/design-system/foundations#motion" },
+      id: "tokens",
+      label: "トークン",
+      items: [
+        { id: "color", label: "色の役割" },
+        { id: "callout-colors", label: "記事コールアウト色" },
+        { id: "typography", label: "文字階層" },
+        { id: "spacing", label: "黄金比スペーシング" },
+        { id: "radius", label: "角丸・影" },
+        { id: "motion", label: "モーション" },
       ],
     },
     {
-      label: "2. レイアウト原則",
-      href: "/design-system/foundations#layout",
-      links: [
-        { label: "ページシェル", href: "/design-system/foundations#page-shell" },
-        { label: "整列の基本方針", href: "/design-system/foundations#grid" },
-        { label: "Breakpoints", href: "/design-system/foundations#grid-breakpoints" },
-        { label: "共通のページシェル", href: "/design-system/foundations#grid-types" },
-        { label: "配置パターン", href: "/design-system/foundations#grid-composition" },
-        { label: "幅トークン", href: "/design-system/foundations#width-tokens" },
-        { label: "余白の階層", href: "/design-system/foundations#spacing-hierarchy" },
-        { label: "見出しと強調", href: "/design-system/foundations#emphasis-hierarchy" },
+      id: "layout",
+      label: "レイアウト原則",
+      items: [
+        { id: "page-shell", label: "ページシェル" },
+        { id: "grid", label: "16列グリッド" },
+        { id: "grid-breakpoints", label: "Breakpoints" },
+        { id: "grid-types", label: "共通のページシェル" },
+        { id: "grid-composition", label: "配置パターン" },
+        { id: "width-tokens", label: "幅トークン" },
+        { id: "spacing-hierarchy", label: "余白の階層" },
+        { id: "emphasis-hierarchy", label: "見出しと強調の階層" },
       ],
     },
     {
-      label: "10. レスポンシブ・A11y",
-      href: "/design-system/foundations#responsive",
-      links: [
-        { label: "レスポンシブ規則", href: "/design-system/foundations#responsive-rules" },
-        { label: "キーボード・ARIA", href: "/design-system/foundations#keyboard-aria" },
-        { label: "Motion / Loading", href: "/design-system/foundations#motion-loading" },
+      id: "responsive",
+      label: "レスポンシブ・アクセシビリティ",
+      items: [
+        { id: "responsive-rules", label: "レスポンシブ規則" },
+        { id: "keyboard-aria", label: "キーボード・ARIA" },
+        { id: "motion-loading", label: "Motion" },
       ],
     },
   ],
   components: [
     {
-      label: "4. 基本部品",
-      href: "/design-system/components#primitives",
-      links: [
-        { label: "ボタン", href: "/design-system/components#button" },
-        { label: "バッジ・タグ", href: "/design-system/components#badge" },
-        { label: "カード", href: "/design-system/components#card" },
-        { label: "入力・リンク・Kbd", href: "/design-system/components#input" },
+      id: "primitives",
+      label: "基本部品",
+      items: [
+        { id: "button", label: "Button" },
+        { id: "badge", label: "Badge / Tag" },
+        { id: "card", label: "Card" },
+        { id: "input", label: "Input / TextLink / Kbd" },
       ],
     },
     {
-      label: "5. ナビゲーション・検索",
-      href: "/design-system/components#navigation",
-      links: [
-        { label: "Header", href: "/design-system/components#global-navigation" },
-        { label: "Command Palette", href: "/design-system/components#command-palette" },
-        { label: "Theme / Mobile Menu", href: "/design-system/components#theme-mobile" },
+      id: "navigation",
+      label: "ナビゲーション・検索部品",
+      items: [
+        { id: "global-navigation", label: "Header / Global Navigation" },
+        { id: "command-palette", label: "Command Palette" },
+        { id: "theme-mobile", label: "Theme Toggle / Mobile Menu" },
       ],
     },
     {
-      label: "6. ブログ固有部品",
-      href: "/design-system/components#blog-components",
-      links: [
-        { label: "PageHero", href: "/design-system/components#page-hero" },
-        { label: "PostListItem", href: "/design-system/components#post-card" },
-        { label: "Kuri", href: "/design-system/components#kuri" },
-        { label: "Table of Contents", href: "/design-system/components#table-of-contents" },
-        { label: "Scrapbox Card List", href: "/design-system/components#scrapbox-card-list" },
+      id: "blog-components",
+      label: "ブログ固有部品",
+      items: [
+        { id: "page-hero", label: "PageHero" },
+        { id: "post-card", label: "PostListItem" },
+        { id: "kuri", label: "Kuri" },
+        { id: "table-of-contents", label: "Table of Contents" },
+        { id: "scrapbox-card-list", label: "Scrapbox Card List" },
       ],
     },
   ],
   patterns: [
     {
-      label: "3. 状態の体系",
-      href: "/design-system/patterns#states",
-      links: [
-        { label: "操作状態", href: "/design-system/patterns#interaction-states" },
-        { label: "非同期データ", href: "/design-system/patterns#async-states" },
-        { label: "現在地と選択", href: "/design-system/patterns#selection-states" },
+      id: "states",
+      label: "状態の体系",
+      items: [
+        { id: "interaction-states", label: "操作状態" },
+        { id: "async-states", label: "非同期データの4状態" },
+        { id: "selection-states", label: "現在地と選択" },
       ],
     },
     {
-      label: "7. 記事コンテンツ",
-      href: "/design-system/patterns#article",
-      links: [
-        { label: "Markdown本文", href: "/design-system/patterns#markdown-content" },
-        { label: "Callout", href: "/design-system/patterns#callout" },
-        { label: "Link Card", href: "/design-system/patterns#link-card" },
-        { label: "Code Copy / Image", href: "/design-system/patterns#code-image" },
+      id: "article",
+      label: "記事コンテンツ",
+      items: [
+        { id: "markdown-content", label: "Markdown本文" },
+        { id: "callout", label: "Callout" },
+        { id: "link-card", label: "Link Card" },
+        { id: "code-image", label: "Code Copy / Image" },
       ],
     },
     {
-      label: "8. ページの型",
-      href: "/design-system/patterns#pages",
-      links: [
-        { label: "ホーム", href: "/design-system/patterns#home-page" },
-        { label: "記事一覧", href: "/design-system/patterns#post-archive-page" },
-        { label: "記事ページ", href: "/design-system/patterns#article-reading" },
-        { label: "検索ユーティリティ", href: "/design-system/patterns#search-page" },
-        { label: "ポリシー・状態", href: "/design-system/patterns#policy-state-page" },
+      id: "pages",
+      label: "ページの型",
+      items: [
+        { id: "home-page", label: "ホーム" },
+        { id: "post-archive-page", label: "記事一覧" },
+        { id: "article-reading", label: "記事ページ" },
+        { id: "search-page", label: "検索ユーティリティ" },
+        { id: "policy-state-page", label: "ポリシー・状態" },
       ],
     },
   ],
   content: [
     {
-      label: "9. UIライティング",
-      href: "/design-system/content#writing",
-      links: [
-        { label: "声の性格", href: "/design-system/content#voice" },
-        { label: "文言設計の6原則", href: "/design-system/content#writing-principles" },
-        { label: "コンポーネント文法", href: "/design-system/content#component-grammar" },
-        { label: "表記", href: "/design-system/content#notation" },
-        { label: "状態メッセージ", href: "/design-system/content#state-messages" },
+      id: "writing",
+      label: "UIライティング",
+      items: [
+        { id: "voice", label: "声の性格" },
+        { id: "writing-principles", label: "文言設計の6原則" },
+        { id: "component-grammar", label: "コンポーネント別の文法" },
+        { id: "notation", label: "表記" },
+        { id: "state-messages", label: "状態メッセージ" },
       ],
     },
   ],
   governance: [
     {
-      label: "11. ガバナンス",
-      href: "/design-system/governance#governance",
-      links: [
-        { label: "役割と承認", href: "/design-system/governance#roles" },
-        { label: "Source of Truth", href: "/design-system/governance#source-of-truth" },
-        { label: "適合ルール", href: "/design-system/governance#conformance-rules" },
-        { label: "更新方法", href: "/design-system/governance#update-method" },
+      id: "governance",
+      label: "運用",
+      items: [
+        { id: "roles", label: "役割と承認" },
+        { id: "source-of-truth", label: "Source of Truth" },
+        { id: "conformance-rules", label: "適合ルール" },
+        { id: "update-method", label: "更新方法" },
       ],
     },
   ],
 };
+
+/** 章のページの目次に並べる見出し */
+export function getPageHeadings(pageId: DesignSystemPageId): HeadingItem[] {
+  return pageSections[pageId].flatMap(({ id, label, items }) => [
+    { id, text: label, level: 2 },
+    ...items.map((item) => ({ id: item.id, text: item.label, level: 3 as const })),
+  ]);
+}
+
+/** 章の並び順での、前後の章。概要は索引なので含めない */
+export function getAdjacentChapters(pageId: DesignSystemPageId) {
+  const chapters = designSystemPages.filter((page) => page.id !== "overview");
+  const index = chapters.findIndex((page) => page.id === pageId);
+  return { previous: chapters[index - 1], next: chapters[index + 1] };
+}
 
 const legacySectionGroups = {
   "/design-system/foundations": [
@@ -277,11 +296,4 @@ export const legacySectionRoutes = Object.fromEntries(
 export function isDesignSystemPage(url: string): boolean {
   const { pathname } = new URL(url, "https://example.com");
   return pathname === "/design-system" || pathname.startsWith("/design-system/");
-}
-
-export function isTopLevelPageCurrent(
-  activePage: DesignSystemPageId,
-  pageId: DesignSystemPageId,
-): boolean {
-  return activePage === pageId;
 }

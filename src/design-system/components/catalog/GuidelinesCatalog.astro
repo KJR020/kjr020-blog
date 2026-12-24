@@ -13,11 +13,11 @@ const shows = (section: GuidelineSection) => sections.includes(section);
 
 {shows("writing") && (
 <section class="spec" id="writing">
-  <h2>9. UIライティング</h2>
+  <h2>UIライティング</h2>
   <p class="src">UI文言の役割、表記、状態メッセージの書き方を示します。表示する文言とAccessible nameを一緒に決めます。読者が次の操作を判断できることを確認します。</p>
 
   <div class="spec-item" id="voice">
-    <h3>9-1. 声の性格</h3>
+    <h3>声の性格</h3>
     <p class="src">UIは、技術記事の静かな案内役です。</p>
     <ul class="src rule-list">
       <li>
@@ -47,7 +47,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="writing-principles">
-    <h3>9-2. 文言設計の6原則</h3>
+    <h3>文言設計の6原則</h3>
     <ol class="src rule-list">
       <li>
         <strong>文脈から書き始める</strong>
@@ -89,7 +89,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="component-grammar">
-    <h3>9-3. コンポーネント別の文法</h3>
+    <h3>コンポーネント別の文法</h3>
     <div class="demo table-scroll">
       <table class="map">
         <thead><tr><th>部品</th><th>文法</th><th>例</th></tr></thead>
@@ -108,7 +108,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="notation">
-    <h3>9-4. 表記</h3>
+    <h3>表記</h3>
     <p class="src">読者が操作対象、条件、結果を判断できるように書きます。短くするときも、判断に必要な情報を残します。</p>
     <ul class="src rule-list">
       <li>
@@ -155,7 +155,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="state-messages">
-    <h3>9-5. 状態メッセージ</h3>
+    <h3>状態メッセージ</h3>
     <ul class="src rule-list">
       <li>
         <strong>構成</strong>
@@ -183,18 +183,18 @@ const shows = (section: GuidelineSection) => sections.includes(section);
         </tbody>
       </table>
     </div>
-    <SourceRow label="Specification" files={["docs/design/ui-writing-guidelines.md"]} />
+    <SourceRow label="仕様" files={["docs/design/ui-writing-guidelines.md"]} />
   </div>
 </section>
 )}
 
 {shows("responsive") && (
 <section class="spec" id="responsive">
-  <h2>10. レスポンシブ・アクセシビリティ</h2>
+  <h2>レスポンシブ・アクセシビリティ</h2>
   <p class="src">画面幅、入力方法、動きの設定が変わっても、同じ情報と操作へ到達できるようにします。配置、キーボード操作、ARIA、Motionの最低条件を定義します。</p>
 
   <div class="spec-item" id="responsive-rules">
-    <h3>10-1. レスポンシブ規則</h3>
+    <h3>レスポンシブ規則</h3>
     <ul class="src rule-list">
       <li>
         <strong>ナビゲーション</strong>
@@ -223,14 +223,14 @@ const shows = (section: GuidelineSection) => sections.includes(section);
       </li>
     </ul>
     <div class="responsive-summary" aria-label="レスポンシブレイアウトの要約">
-      <div><strong>Compact</strong><span>縦積み · Mobile controls</span></div>
-      <div><strong>Medium</strong><span>縦積み · stacked support</span></div>
-      <div><strong>Wide</strong><span>content + rail</span></div>
+      <div><strong>Compact</strong><span>縦積み。移動先はメニューにまとめる</span></div>
+      <div><strong>Medium</strong><span>縦積み。移動先は横に並べる</span></div>
+      <div><strong>Wide</strong><span>主領域と、右4列の補助領域</span></div>
     </div>
   </div>
 
   <div class="spec-item" id="keyboard-aria">
-    <h3>10-2. キーボード・ARIA</h3>
+    <h3>キーボード・ARIA</h3>
     <ul class="src rule-list">
       <li>
         <strong>フォーカス</strong>
@@ -263,7 +263,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="motion-loading">
-    <h3>10-3. Motion / Loading</h3>
+    <h3>Motion</h3>
     <ul class="src rule-list">
       <li>
         <strong>役割</strong>
@@ -283,29 +283,18 @@ const shows = (section: GuidelineSection) => sections.includes(section);
           <li><code>prefers-reduced-motion: reduce</code>では不要なanimationを停止する</li>
         </ul>
       </li>
-      <li>
-        <strong>画像の読み込み</strong>
-        <ul>
-          <li>Cosense画像は表示領域へ近づいてから読み込み、opacity transitionで表示する</li>
-        </ul>
-      </li>
     </ul>
-    <div class="demo motion-grid">
-      <div><span class="motion-sample motion-page" aria-hidden="true"></span><strong>Page load</strong><small>400ms fade-in-up</small></div>
-      <div><span class="motion-sample motion-tag" aria-hidden="true">Tag</span><strong>Tag float</strong><small>4秒周期</small></div>
-      <div><span class="motion-sample motion-image" aria-hidden="true"></span><strong>Lazy image</strong><small>Intersection Observer + opacity</small></div>
-    </div>
   </div>
 </section>
 )}
 
 {shows("governance") && (
 <section class="spec" id="governance">
-  <h2>11. ガバナンス</h2>
+  <h2>運用</h2>
   <p class="src">デザインシステムは、プロダクトオーナーと、AIエージェントを含む実装者が共同で変更します。役割と承認の範囲を定め、仕様書、実装、確認用カタログを同じ仕様へ揃えます。検討中の案と対応状況はIssueで管理します。</p>
 
   <div class="spec-item" id="roles">
-    <h3>11-1. 役割と承認</h3>
+    <h3>役割と承認</h3>
     <p class="src">AIエージェントは、既存のコードから規則を推測し、同じ書き方を他の箇所へ広げることがあります。そのため判断の根拠をデザイン仕様書に置き、プロダクトオーナーの承認が必要な変更を明示します。</p>
     <ul class="src rule-list">
       <li>
@@ -335,7 +324,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="source-of-truth">
-    <h3>11-2. Source of Truth</h3>
+    <h3>Source of Truth</h3>
     <p class="src">要件と判断基準はデザイン仕様書で確認します。確認用カタログは、トークンと実コンポーネントから標本を描画します。</p>
     <ul class="src rule-list">
       <li>
@@ -381,7 +370,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="conformance-rules">
-    <h3>11-3. 適合ルール</h3>
+    <h3>適合ルール</h3>
     <p class="src">実装者が変更を作るときに守るルールです。</p>
     <ul class="src rule-list">
       <li>
@@ -431,7 +420,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
   </div>
 
   <div class="spec-item" id="update-method">
-    <h3>11-4. 更新方法</h3>
+    <h3>更新方法</h3>
     <p class="src">仕様を変更するときは、次の順序で更新します。各手順の主語が、その手順を担う役割です。</p>
     <ol class="src rule-list">
       <li>実装者が変更理由と適用範囲を決める</li>

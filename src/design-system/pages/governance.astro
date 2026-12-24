@@ -1,17 +1,12 @@
 ---
+import ChapterLayout from "../components/ChapterLayout.astro";
 import GuidelinesCatalog from "../components/catalog/GuidelinesCatalog.astro";
-import DesignSystemLayout from "../components/DesignSystemLayout.astro";
 ---
 
-<DesignSystemLayout
-  activePage="governance"
-  title="ガバナンス - KJR020's Blog Design System"
+<ChapterLayout
+  chapter="governance"
+  lead="プロダクトオーナーと実装者が、同じ仕様を基準にデザインを変えるためのルールです。実装者にはAIエージェントを含みます。"
   description="AIエージェントを含む実装者とプロダクトオーナーが、KJR020's Blogのデザイン仕様と実装を一致させて保つためのルール"
 >
-  <header class="book-intro" id="overview">
-    <h1 class="book-title">ガバナンス</h1>
-    <p class="book-lead">AIエージェントを含む実装者とプロダクトオーナーが、同じ仕様を基準にデザインを変更するためのルールを示します。要件はデザイン仕様書で確認します。プロダクトオーナーの承認が必要な変更を明示します。</p>
-  </header>
-
   <GuidelinesCatalog sections={["governance"]} />
-</DesignSystemLayout>
+</ChapterLayout>

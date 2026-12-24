@@ -42,7 +42,9 @@ test("旧URLから記事ページの仕様へ転送する", async ({ page }) => 
     await page.goto(legacyUrl);
 
     await expect(page).toHaveURL(/\/design-system\/patterns\/?#article-reading$/);
-    await expect(page.getByRole("heading", { level: 3, name: "8-3. 記事ページ" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 3, name: "記事ページ", exact: true }),
+    ).toBeVisible();
   }
 });
 
