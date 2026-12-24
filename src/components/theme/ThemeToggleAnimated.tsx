@@ -130,8 +130,8 @@ function ThemeToggleAnimatedInner() {
             className="absolute rounded-full opacity-80"
             style={{
               ...waveStyle,
-              // 切り替え先の紙色で塗る（globals.cssの--paperと同じ値）
-              backgroundColor: isDark ? "oklch(98.4% 0.006 85)" : "oklch(16.8% 0.008 60)",
+              // 切り替え先の背景色で塗る（globals.cssの--paperと同じ値）
+              backgroundColor: isDark ? "hsl(0 0% 100%)" : "hsl(225 12% 7%)",
             }}
           />
         </div>,

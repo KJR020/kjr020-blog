@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Art direction: 紙とインクのフィールドノート
- * - 暖かい紙色の面に、墨色の文字と従来の青のアクセントを1色だけ置く
+ * Art direction: 白と黒のフィールドノート
+ * - 白い面に黒い文字を置き、アクセントは従来の青の1色だけにする
  * - 欧文の大見出しと数字はInstrument Serif、本文はNoto Sans JP、メタ情報はJetBrains Mono
  * - 枠や影より、罫線と余白で情報をまとめる
  */
@@ -11,15 +11,15 @@
   color-scheme: light;
 
   /* ---------- Palette (raw) ---------- */
-  --paper: oklch(98.4% 0.006 85);
-  --paper-raised: oklch(99.6% 0.003 85);
-  --paper-sunken: oklch(95.9% 0.008 80);
-  --paper-deep: oklch(92.6% 0.011 78);
-  --ink: oklch(21% 0.014 60);
-  --ink-soft: oklch(36% 0.013 60);
-  --ink-muted: oklch(49% 0.012 60);
-  --line: oklch(89.5% 0.01 75);
-  --line-strong: oklch(79% 0.013 70);
+  --paper: hsl(0 0% 100%);
+  --paper-raised: hsl(0 0% 100%);
+  --paper-sunken: hsl(240 4.8% 95.9%);
+  --paper-deep: hsl(240 5% 92%);
+  --ink: hsl(240 10% 3.9%);
+  --ink-soft: hsl(240 5% 26%);
+  --ink-muted: hsl(240 4% 43%);
+  --line: hsl(240 5.9% 90%);
+  --line-strong: hsl(240 5% 76%);
   /* アクセントは従来の青を引き継ぐ */
   --accent-blue: hsl(230 70% 50%);
   --accent-blue-strong: hsl(230 70% 40%);
@@ -51,12 +51,12 @@
   --border: var(--line);
   --border-strong: var(--line-strong);
   --input: var(--line-strong);
-  /* フォーカスの輪郭は墨色。青はリンクの印に取っておく */
+  /* フォーカスの輪郭は黒。青はリンクの印に取っておく */
   --ring: var(--ink);
   --code-surface: var(--paper-sunken);
   --selection: hsl(230 70% 50% / 0.18);
 
-  --shadow-overlay: 0 1px 0 oklch(21% 0.014 60 / 0.04), 0 32px 64px -24px oklch(21% 0.014 60 / 0.35);
+  --shadow-overlay: 0 1px 0 hsl(240 10% 3.9% / 0.04), 0 32px 64px -24px hsl(240 10% 3.9% / 0.35);
 
   /* ---------- Type families ---------- */
   --font-content: var(--font-noto-sans-jp);
@@ -158,21 +158,21 @@
 .dark {
   color-scheme: dark;
 
-  --paper: oklch(16.8% 0.008 60);
-  --paper-raised: oklch(20.4% 0.009 60);
-  --paper-sunken: oklch(20.4% 0.009 60);
-  --paper-deep: oklch(24.5% 0.01 60);
-  --ink: oklch(94% 0.008 85);
-  --ink-soft: oklch(83% 0.01 80);
-  --ink-muted: oklch(70% 0.012 75);
-  --line: oklch(28.5% 0.01 60);
-  --line-strong: oklch(39% 0.012 60);
+  --paper: hsl(225 12% 7%);
+  --paper-raised: hsl(225 10% 10%);
+  --paper-sunken: hsl(240 4% 13%);
+  --paper-deep: hsl(240 4% 20%);
+  --ink: hsl(0 0% 98%);
+  --ink-soft: hsl(240 5% 84%);
+  --ink-muted: hsl(240 5% 64.9%);
+  --line: hsl(240 4% 18%);
+  --line-strong: hsl(240 4% 28%);
   --accent-blue: hsl(225 75% 65%);
   --accent-blue-strong: hsl(225 75% 75%);
   --accent-blue-wash: hsl(225 75% 65% / 0.14);
 
   --destructive: oklch(68% 0.17 25);
-  --code-surface: oklch(13.5% 0.007 60);
+  --code-surface: hsl(225 14% 5%);
   --selection: hsl(225 75% 65% / 0.3);
 
   --shadow-overlay: 0 1px 0 oklch(100% 0 0 / 0.05) inset, 0 40px 80px -24px oklch(0% 0 0 / 0.7);
@@ -262,24 +262,6 @@
     border-radius: 0.125rem;
     background-color: var(--brand-wash);
     color: inherit;
-  }
-
-  /* 紙の質感。ごく弱いノイズを全面に重ねる。操作は透過させる */
-  body::before {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    content: "";
-    mix-blend-mode: multiply;
-    opacity: 0.05;
-    pointer-events: none;
-  }
-
-  .dark body::before {
-    mix-blend-mode: screen;
-    opacity: 0.035;
-    filter: invert(1);
   }
 
   :focus-visible {
@@ -720,10 +702,10 @@
   }
 }
 
-/* 前面の面の背後に敷く幕。文字色から作るとDarkで白くなるため、テーマによらず墨色にする */
+/* 前面の面の背後に敷く幕。文字色から作るとDarkで白くなるため、テーマによらず黒にする */
 .command-palette-dialog::backdrop,
 .mobile-menu-backdrop {
-  background-color: oklch(16.8% 0.008 60 / 0.42);
+  background-color: hsl(225 12% 7% / 0.42);
 }
 
 .dark .command-palette-dialog::backdrop,
