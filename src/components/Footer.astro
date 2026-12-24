@@ -1,6 +1,12 @@
 ---
 import Kuri from "@/components/Kuri.astro";
 
+interface Props {
+  /** 上端の罫線に、眠っているくりを立たせる */
+  mascot?: boolean;
+}
+
+const { mascot = true } = Astro.props;
 const currentYear = new Date().getFullYear();
 
 const links = [
@@ -14,10 +20,13 @@ const links = [
 
 <footer class="site-footer">
   <div class="shell site-footer__inner">
-    <!-- 上端の罫線を地面に見立て、くりを立たせる -->
-    <div class="site-footer__kuri">
-      <Kuri size="3.25rem" mood="asleep" entrance="none" />
-    </div>
+    {
+      mascot && (
+        <div class="site-footer__kuri">
+          <Kuri size="3.25rem" mood="asleep" entrance="none" />
+        </div>
+      )
+    }
     <div class="site-footer__row">
       <a href="/" class="site-footer__wordmark">KJR020's Blog</a>
       <nav aria-label="フッター">

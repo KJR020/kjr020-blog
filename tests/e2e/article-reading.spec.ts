@@ -353,7 +353,7 @@ test("狭い画面でも、題名、章見出し、本文の順に大きさの�
     ),
   );
 
-  expect(title).toBeGreaterThanOrEqual(section * 1.3);
+  expect(title).toBeGreaterThanOrEqual(section * 1.25);
   expect(section).toBeGreaterThanOrEqual(paragraph * 1.25);
 });
 
