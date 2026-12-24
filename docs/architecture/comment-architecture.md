@@ -43,7 +43,7 @@ Giscusへ渡す設定値は[コメントコンポーネント](../../src/compone
 
 ## 関連ファイル
 
-- [記事ページ](../../src/pages/posts/%5B...slug%5D.astro) - 環境変数の読み取りとコメント欄の配置
+- [記事ページ](../../src/components/pages/PostPage.astro) - 環境変数の読み取りとコメント欄の配置
 - [コメントコンポーネント](../../src/components/Comments.tsx) - 表示条件、Giscusへの設定、テーマの連動
 - [コメント基盤へのGiscus採用](adr/0001-adopt-giscus.md) - 採用時の前提、比較、判断
 
