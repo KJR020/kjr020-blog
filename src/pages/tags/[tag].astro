@@ -27,10 +27,12 @@ export async function getStaticPaths() {
 
 const { tag, posts } = Astro.props;
 const sortedPosts = sortPostsByNewest(posts);
+/** 和文を含まないタグ名は、Postsと同じ欧文の大見出しで組む */
+const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
 ---
 
 <BaseLayout title={`${tag} - ${SITE_NAME}`} description={`${tag}タグの記事一覧`}>
-  <PageHero eyebrow="Tag" title={`#${tag}`} display={false} mascot>
+  <PageHero eyebrow="Tag" title={`#${tag}`} display={isLatinTag} mascot>
     <a href="/posts" class="arrow-link tag-back">
       <svg class="icon"
         aria-hidden="true"

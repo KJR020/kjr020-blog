@@ -160,6 +160,9 @@ function CommandPaletteInner() {
   }, [activeIndex]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // 閉じるボタンの上では、Enterをボタンの操作として扱う
+    if (e.target instanceof HTMLButtonElement) return;
+
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
@@ -225,9 +228,32 @@ function CommandPaletteInner() {
             // Noto Sans JPは字面が行の中央より下がるため、その分だけ上へ寄せてアイコンと揃える
             className="min-w-0 flex-1 bg-transparent pt-[calc(1rem-0.07em)] pb-[calc(1rem+0.07em)] text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="ml-2 shrink-0 rounded-full bg-foreground/6 px-2 py-0.5 text-[0.6875rem] text-muted-foreground">
-            Esc
-          </kbd>
+          {/* 指で操作する端末にはEscキーがないため、代わりに閉じるアイコンを見せる */}
+          <button
+            type="button"
+            aria-label="検索を閉じる"
+            onClick={() => dialogRef.current?.close()}
+            className="group -mr-3 inline-flex size-11 shrink-0 items-center justify-end pr-3 text-muted-foreground hover:text-foreground"
+          >
+            <kbd className="rounded-full bg-foreground/6 px-2 py-0.5 text-[0.6875rem] pointer-coarse:hidden">
+              Esc
+            </kbd>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="icon icon--lg -mr-[5px] hidden pointer-coarse:block"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
         </div>
 
         <div
