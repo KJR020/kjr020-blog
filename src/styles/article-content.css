@@ -24,6 +24,13 @@
   line-break: strict;
 }
 
+/* 欧文の文字は全角文字の半分ほどの幅しかないため、和文と同じ幅では1行の文字数が多くなりすぎる。
+   行を短くし、短くした行に合わせて行間も詰める。 */
+.article-reading-content:lang(en) {
+  --article-reading-measure: 34ic;
+  line-height: 1.7;
+}
+
 .article-reading-content > * {
   max-inline-size: min(var(--article-reading-measure), var(--article-reading-lane));
 }
@@ -301,5 +308,9 @@
 @media (prefers-reduced-motion: reduce) {
   .article-image-trigger img {
     transition-duration: 0s;
+  }
+
+  .article-reading-content:lang(en) {
+    line-height: 1.75;
   }
 }

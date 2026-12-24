@@ -405,14 +405,18 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 
 本文の幅はReading laneの利用可能幅を超えず、次の上限に収める。
 
-| モード | 文字サイズ | 行高 | 本文幅の上限 |
-| --- | ---: | ---: | ---: |
-| Compact | 16px | 1.90 | 43ic |
-| Medium以上 | 17px | 2.00 | 43ic |
+| 本文の言語 | モード | 文字サイズ | 行高 | 本文幅の上限 |
+| --- | --- | ---: | ---: | ---: |
+| 日本語 | Compact | 16px | 1.90 | 43ic |
+| 日本語 | Medium以上 | 17px | 2.00 | 43ic |
+| 英語 | Compact | 16px | 1.70 | 34ic |
+| 英語 | Medium以上 | 17px | 1.75 | 34ic |
 
 `ic`は使用フォントの「水」の送り幅を基準とする単位である。43icは全角文字を基準とした幅の目安であり、実際に収まる文字数を保証しない。これらは現時点の標準仕様であり、読みやすさの評価に応じて見直す。
 
 43icは1icを17pxとした場合に約731pxとなり、Reading laneの上限(Article 894pxの8 / 9で約795px)に収まる。行長は43icで抑え、余った幅は本文と目次の間の余白にする。
+
+英文では本文幅の上限を34ic(約578px)にし、行高も日本語より詰める。日本語と同じ43icでは1行が平均94文字になり、次の行頭を見失いやすい。34icでは平均72文字に収まる。
 
 本文幅の上限は、本文の文字サイズで1回だけ計算し、見出し、脚注、図、リンクカードにも同じ長さを使う。要素ごとの文字サイズで計算すると、見出しの罫線と脚注の罫線の右端が本文と揃わないため。
 
@@ -648,11 +652,11 @@ AIエージェントは、既存のコードから規則を推測して同じ書
 
 - [記事の本文幅と目次表示の簡素化](../architecture/adr/0003-simplify-article-reading-layout.md) - 本文幅の変更とWideの目次開閉を廃止した判断
 - [確認用カタログの公開](../architecture/adr/0004-publish-design-system-catalog.md) - カタログを本番サイトで公開した判断
+- [英語版を`/en/`の下で公開する](../architecture/adr/0008-publish-english-version-under-en.md) - 英語版に出す項目と、英文の組版を決めた判断
 - [Grid system](grid-system.md) - ページ骨格とレスポンシブ
 - [UIライティングガイドライン](ui-writing-guidelines.md) - UI文言の判断と表記
 - [globals.css](../../src/styles/globals.css) - グローバルトークンと記事表現
 - [BaseLayout.astro](../../src/layouts/BaseLayout.astro) - ページシェル
-- [英語版を`/en/`の下で公開する](../architecture/adr/0008-publish-english-version-under-en.md) - 英語版に出す項目と、英文の組版を決めた判断
 - [injectedRoutes.ts](../../src/integrations/injectedRoutes.ts) - 確認用カタログとテスト用fixtureの登録条件
 - [publicBuildOutput.ts](../../src/lib/publicBuildOutput.ts) - 公開成果物の検査
 - [E2E](../../tests/e2e/design-system.spec.ts) - 確認用カタログと実装の接続

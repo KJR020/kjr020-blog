@@ -178,14 +178,14 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       <li>
         <strong>文字サイズと行高</strong>
         <ul>
-          <li>Compactは16px・行高1.90</li>
-          <li>Medium以上は17px・行高2.00</li>
+          <li>Compactは16px・行高1.90。英文は行高1.70</li>
+          <li>Medium以上は17px・行高2.00。英文は行高1.75</li>
         </ul>
       </li>
       <li>
         <strong>行長</strong>
         <ul>
-          <li>本文幅の上限は43ic</li>
+          <li>本文幅の上限は43ic。英文は34ic</li>
         </ul>
       </li>
       <li>
@@ -198,13 +198,20 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </ul>
 
     <article class="demo type-specimen type-candidate" data-reading-lane>
-      <header><span>BODY</span><strong>16–17px / 1.90–2.00 / 43ic</strong></header>
+      <header><span>BODY · 和文</span><strong>16–17px / 1.90–2.00 / 43ic</strong></header>
       <div class="article-reading-content">
         <p>
           Pagefindは静的サイト向けの全文検索ライブラリです。ビルド後のHTMLを解析して検索インデックスを生成するため、専用サーバーを必要としません。
         </p>
       </div>
       <small>本文の連続性を優先し、視線が次の行頭を見失わない幅に制限する。</small>
+      <header><span>BODY · 英文</span><strong>16–17px / 1.70–1.75 / 34ic</strong></header>
+      <div class="article-reading-content" lang="en">
+        <p>
+          Pagefind is a full-text search library for static sites. It reads the HTML after the build and generates a search index, so it doesn't need a dedicated server.
+        </p>
+      </div>
+      <small>同じ幅では1行の文字数が日本語より多くなるため、幅と行間を詰める。</small>
     </article>
   </section>
 

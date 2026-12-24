@@ -259,6 +259,10 @@
   line-height: 1.6;
 }
 
+.type-candidate small:not(:last-child) {
+  margin-block-end: var(--phi-1);
+}
+
 /*
  * 図の配置は、確認用カタログの本文領域(.book)の幅で切り替える。
  * Sidebarの有無で、viewportの幅と本文領域の幅は比例しないため。

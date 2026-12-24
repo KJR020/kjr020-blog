@@ -41,6 +41,29 @@ test("日本語だけで書いているメモへの導線を、ホームとFoote
   ]);
 });
 
+test("英文に合わせた行の長さと行高で本文を組む", async ({ page }, testInfo) => {
+  await page.goto("/en/posts/__test/article");
+
+  const paragraph = page.locator(".article-reading-content > p").first();
+  const typography = await paragraph.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      fontSize: Number.parseFloat(style.fontSize),
+      lineHeight: Number.parseFloat(style.lineHeight),
+      width: element.getBoundingClientRect().width,
+    };
+  });
+
+  const isCompact = testInfo.project.name === "Mobile Chrome";
+  const expected = isCompact
+    ? { fontSize: 16, lineHeight: 1.7 }
+    : { fontSize: 17, lineHeight: 1.75 };
+
+  expect(typography.fontSize).toBe(expected.fontSize);
+  expect(typography.lineHeight / typography.fontSize).toBeCloseTo(expected.lineHeight, 2);
+  expect(typography.width).toBeLessThanOrEqual(expected.fontSize * 34 + 1);
+});
+
 for (const { language, home, article, title } of [
   {
     language: "英語",
