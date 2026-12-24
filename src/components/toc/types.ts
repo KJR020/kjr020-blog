@@ -25,7 +25,7 @@ export interface TableOfContentsProps {
   variant?: "responsive" | "mobile" | "desktop";
   /** カスタムクラス名 */
   className?: string;
-  /** アバター画像のパス（public/からの相対パス、例: "/images/kuri_photo.png"） */
+  /** アバター画像のURL */
   avatarSrc?: string;
   /** アバターの代替テキスト */
   avatarAlt?: string;
@@ -36,7 +36,7 @@ export interface TOCListProps {
   headings: HeadingItem[];
   activeId: string | null;
   onItemClick?: (id: string) => void;
-  /** アバター画像のパス（デスクトップのみ表示） */
+  /** アバター画像のURL（デスクトップのみ表示） */
   avatarSrc?: string;
   /** アバターの代替テキスト */
   avatarAlt?: string;

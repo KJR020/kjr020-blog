@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { messages } from "@/i18n/messages";
+import { authorPhoto500 } from "@/lib/authorPhoto";
 import SourceRow from "../SourceRow.astro";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -293,7 +294,7 @@ const scrapboxPages = [
         </ul>
       </li>
     </ul>
-    <div class="demo brand-specimen"><span class="brand-specimen__cap-height" aria-hidden="true"></span><BrandLockup /></div>
+    <div class="demo brand-specimen"><span class="brand-specimen__cap-height" aria-hidden="true"></span><BrandLockup photo={authorPhoto500} /></div>
     <SourceRow files={["src/components/Header.astro", "src/components/BrandLockup.astro"]} />
   </div>
 

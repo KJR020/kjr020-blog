@@ -276,6 +276,18 @@ test("記事の末尾に著者と前後の記事への導線を置く", async ({
   await expect(pager.getByRole("link").first()).toHaveAttribute("href", /^\/posts\//);
 });
 
+test("目次の現在位置と記事の末尾の著者は、縮小した写真で表示する", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(articlePath);
+
+  const currentLocation = page.locator('.post-desktop-toc li:has([aria-current="location"]) img');
+  await expect(currentLocation).toHaveJSProperty("naturalWidth", 125);
+
+  const author = page.locator(".post-author img");
+  await author.scrollIntoViewIfNeeded();
+  await expect(author).toHaveJSProperty("naturalWidth", 250);
+});
+
 test("記事画像を拡大表示し、閉じると画像リンクへフォーカスを戻す", async ({ page }) => {
   await page.goto(articlePath);
 
