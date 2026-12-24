@@ -34,12 +34,12 @@ const ja = {
   },
   search: {
     label: "記事を検索",
-    placeholder: "記事を検索...",
+    placeholder: "キーワードを入力",
     close: "検索を閉じる",
     hint: "キーワードを入力して検索",
-    searching: "検索中...",
+    searching: "検索しています…",
     noResults: "検索結果が見つかりませんでした",
-    unavailable: "検索インデックスを読み込めませんでした",
+    unavailable: "検索できません",
   },
   posts: {
     recent: "新しい記事",
@@ -100,7 +100,7 @@ const en: Messages = {
   },
   search: {
     label: "Search posts",
-    placeholder: "Search posts…",
+    placeholder: "Type a keyword",
     close: "Close search",
     hint: "Type a keyword to search",
     searching: "Searching…",
