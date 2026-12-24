@@ -1,5 +1,5 @@
 ---
-title: "TTSで声を似せる2つの方法：LoRAの追加学習と9秒の見本の比較"
+title: "TTSのファインチューニングとゼロショットを聴き比べた"
 date: "2026-12-24T01:00:00+09:00"
 draft: false
 readAloud: true
