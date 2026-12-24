@@ -60,6 +60,7 @@ const ja = {
     closeContents: "目次を閉じる",
     enlargeImage: (alt: string) => `画像を拡大: ${alt || "記事内の画像"}`,
     enlargedImage: "画像を拡大表示",
+    enlargedImageArea: "拡大した画像",
     closeEnlargedImage: "拡大表示を閉じる",
     codeLanguage: "コードの言語",
     copyCode: "コードをコピー",
@@ -127,6 +128,7 @@ const en: Messages = {
     closeContents: "Close table of contents",
     enlargeImage: (alt) => (alt ? `Enlarge image: ${alt}` : "Enlarge image"),
     enlargedImage: "Enlarged image",
+    enlargedImageArea: "Enlarged image area",
     closeEnlargedImage: "Close enlarged image",
     codeLanguage: "Code language",
     copyCode: "Copy code",
@@ -155,7 +157,7 @@ interface LanguageName {
  * 言語を切り替えるリンクに出す、移動先の言語の名前。
  *
  * 移動先の言語の読者が読めるように、ページの言語ではなく移動先の言語で書く。
- * 英語を略すのは、Headerの項目を横に並べる最小幅で、`English`では幅の余裕がほとんど残らないため。
+ * 英語を略すのは、Headerの項目を横に並べる最小幅で、`English`では移動先の並びがブログ名に重なるため。
  */
 export const languageNames: Record<Locale, LanguageName> = {
   ja: { label: "日本語" },

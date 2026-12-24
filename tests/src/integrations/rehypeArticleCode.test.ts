@@ -32,9 +32,9 @@ describe("rehypeArticleCode", () => {
   });
 
   it("表示名を決めていない言語は、指定された名前のまま表示する", async () => {
-    const article = await render("```python\nprint(42)\n```");
+    const article = await render("```ruby\nputs 42\n```");
 
-    expect(article.querySelector(".article-code-language")).toHaveTextContent("python");
+    expect(article.querySelector(".article-code-language")).toHaveTextContent("ruby");
   });
 
   it("英語の原稿では、言語名に付ける説明を英語にする", async () => {

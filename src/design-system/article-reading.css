@@ -1,95 +1,104 @@
-.article-reading-spec {
-  --reading-accent-soft: color-mix(in srgb, var(--link) 8%, var(--background));
-}
+/*
+ * 「記事ページ」の仕様で使う、標本固有の配置。
+ * 図の凡例は16列の図と揃え、主な内容を置く領域を濃い面、内容を補う領域を淡い面で示す。
+ */
 
-.object-card > span,
-.lane > span,
-.lane-header-content > span,
-.type-candidate header > span {
-  margin: 0;
-  color: var(--link);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-
-.article-reading-scope {
-  border-inline-start: 3px solid var(--link);
-  box-shadow: none;
+/* 項目の中の小節。--borderの罫線で区切る */
+.article-reading-section {
+  margin-block-start: var(--phi-3);
+  padding-block-start: var(--phi-1);
+  border-block-start: 1px solid var(--border);
 }
 
 .article-reading-section > h4 {
-  margin: 0 0 var(--phi-neg3);
-  font-size: var(--font-size-title3);
+  font-size: var(--font-size-body);
   font-weight: var(--font-weight-label);
-  line-height: var(--lh-tight);
 }
 
+.article-reading-section .article-figure {
+  margin-block: 0;
+}
+
+/* ---------- Content model ---------- */
 .object-model {
-  padding: var(--phi-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  display: grid;
+  gap: var(--phi-1) var(--grid-gutter);
 }
 
 .object-card {
-  display: grid;
-  min-inline-size: 0;
-  gap: var(--phi-neg3);
-  padding: var(--phi-0);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) - 0.15rem);
-  background: var(--background);
-}
-
-.object-card-primary {
-  max-inline-size: 22rem;
-  margin-inline: auto;
-  border-color: color-mix(in srgb, var(--link) 45%, var(--border));
-  background: var(--reading-accent-soft);
+  font-size: var(--font-size-small);
 }
 
 .object-card strong {
-  font-size: var(--font-size-title3);
+  font-weight: var(--font-weight-label);
 }
 
-.object-card small {
+.object-card :is(span, small) {
   color: var(--muted-foreground);
-  font-family: var(--font-mono);
   font-size: var(--font-size-caption);
 }
 
-.object-branch {
-  inline-size: 1px;
-  block-size: var(--phi-1);
-  margin-inline: auto;
-  background: var(--border);
-}
-
-.object-children {
-  position: relative;
+.object-card-primary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--phi-neg1);
+  align-content: start;
+  gap: var(--phi-neg3);
 }
 
-.object-children::before {
-  position: absolute;
-  inset-block-start: calc(var(--phi-neg1) * -1);
-  inset-inline: 16.666%;
-  block-size: 1px;
-  background: var(--border);
-  content: "";
+.object-card-primary strong {
+  font-size: var(--font-size-title1);
+  font-weight: var(--font-weight-section);
+  line-height: var(--lh-tight);
+}
+
+.object-children .object-card {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: var(--phi-neg1);
+  border-block-start: 1px solid var(--border);
+}
+
+.object-children .object-card > span {
+  font-variant-numeric: tabular-nums;
+}
+
+@container book (width >= 40rem) {
+  .object-model {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .object-card-primary {
+    grid-column: 1 / span 4;
+  }
+
+  .object-children {
+    grid-column: 5 / -1;
+  }
+
+  /* 数、名前、説明を、本文領域の5・6・8列目から置く */
+  .object-children .object-card {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .object-children .object-card > strong {
+    grid-column: 2 / span 2;
+  }
+
+  .object-children .object-card > small {
+    grid-column: 4 / -1;
+  }
 }
 
 .task-strip {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
-  gap: var(--phi-0);
-  margin-block-start: var(--phi-1);
-  padding-block: var(--phi-0);
-  border-block: 1px solid var(--border);
+  gap: var(--phi-neg2) var(--grid-gutter);
+  margin-block-start: var(--phi-2);
+  font-size: var(--font-size-small);
+}
+
+.task-strip strong {
+  font-weight: var(--font-weight-label);
 }
 
 .task-strip ol {
@@ -98,58 +107,85 @@
   gap: var(--phi-neg2) var(--phi-1);
   margin: 0;
   padding: 0;
-  list-style-position: inside;
+  color: var(--foreground-soft);
+  counter-reset: task;
+  list-style: none;
+}
+
+.task-strip li {
+  counter-increment: task;
+}
+
+.task-strip li::before {
+  margin-inline-end: 0.5em;
   color: var(--muted-foreground);
+  content: counter(task);
+  font-variant-numeric: tabular-nums;
 }
 
+@container book (width >= 40rem) {
+  .task-strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .task-strip strong {
+    grid-column: 1 / span 4;
+  }
+
+  .task-strip ol {
+    grid-column: 5 / -1;
+  }
+}
+
+/* ---------- Layout ---------- */
 .layout-specimen {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  display: grid;
+  gap: var(--phi-neg2);
 }
 
-.column-ruler {
+/* 記事内部の9等分と、目次の4列。幅の比は、シェルの内容幅1200pxでの894pxと282pxに合わせる */
+.column-ruler,
+.lane-map {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr)) minmax(5rem, 7rem);
-  border-block-end: 1px solid var(--border);
-  background: var(--secondary);
+  grid-template-columns: repeat(9, minmax(0, 1fr)) minmax(0, 2.84fr);
 }
 
 .column-ruler span {
-  padding-block: var(--phi-neg2);
-  border-inline-end: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border-strong);
+  padding-inline-start: 0.35rem;
   color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  text-align: center;
-}
-
-.column-ruler span:last-child {
-  border-inline-end: 0;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
 
 .lane-map {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr)) minmax(5rem, 7rem);
-  gap: var(--phi-neg1);
-  padding: var(--phi-1);
+  row-gap: var(--phi-neg2);
 }
 
 .lane {
   display: grid;
   align-content: start;
-  min-block-size: 8.5rem;
-  gap: var(--phi-neg2);
+  gap: 0.15rem;
+  min-block-size: var(--phi-4);
   padding: var(--phi-0);
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 94%, transparent);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--font-size-small);
+}
+
+.lane span {
+  font-size: var(--font-size-caption);
+}
+
+.lane strong {
+  font-weight: var(--font-weight-label);
 }
 
 .lane p {
   margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
 }
 
 .lane-header {
@@ -161,7 +197,12 @@
 .lane-header-content {
   display: grid;
   align-content: start;
-  gap: var(--phi-neg2);
+  gap: 0.15rem;
+}
+
+.lane-rail {
+  grid-column: 10;
+  margin-inline-start: var(--phi-neg2);
 }
 
 .lane-reading {
@@ -172,139 +213,89 @@
 .lane-wide {
   grid-column: 1 / span 9;
   grid-row: 3;
-  border-color: color-mix(in srgb, var(--link) 40%, var(--border));
 }
 
 .lane-rail {
-  grid-column: 10;
   grid-row: 2 / span 2;
-  background: var(--secondary);
+  background: var(--border-strong);
+  color: var(--foreground);
 }
 
-.responsive-rule {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-block-start: var(--phi-0);
-  border-block: 1px solid var(--border);
-}
-
-.responsive-rule > div {
-  display: grid;
-  gap: var(--phi-neg3);
-  padding: var(--phi-0);
-  border-inline-end: 1px solid var(--border);
-}
-
-.responsive-rule > div:last-child {
-  border-inline-end: 0;
-}
-
-.responsive-rule span {
-  color: var(--muted-foreground);
-}
-
-/* ラベルと説明は、ルール一覧の見出しと説明と同じ大きさ・太さにそろえる */
-.task-strip,
-.responsive-rule {
-  font-size: var(--font-size-small);
-}
-
-.task-strip strong,
-.responsive-rule strong {
-  font-weight: var(--font-weight-label);
-}
-
-.type-specimen {
-  display: grid;
-  gap: var(--phi-neg1);
-  align-items: start;
-}
-
-/* 見出しを横に並べると、本文が記事と同じ行長に届かないため、縦に積む */
-.type-candidate {
-  min-inline-size: 0;
-  padding: var(--phi-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.type-candidate header {
-  display: grid;
-  gap: var(--phi-neg3);
-  margin-block-end: var(--phi-0);
-}
-
-.type-candidate p {
-  margin: 0 0 var(--phi-0);
-  text-wrap: pretty;
-}
-
-.type-candidate small {
-  display: block;
-  padding-block-start: var(--phi-neg1);
-  border-block-start: 1px solid var(--border);
-  color: var(--muted-foreground);
-  line-height: 1.6;
-}
-
-.type-candidate small:not(:last-child) {
-  margin-block-end: var(--phi-1);
-}
-
-/*
- * 図の配置は、確認用カタログの本文領域(.book)の幅で切り替える。
- * Sidebarの有無で、viewportの幅と本文領域の幅は比例しないため。
- */
-
-/* 37.5rem未満では、3列にしたカードの名前(Article header、Code example)が1行に収まらない。 */
-@container book (width < 37.5rem) {
-  .object-children {
-    grid-template-columns: 1fr;
-  }
-
-  .object-children::before {
-    display: none;
-  }
-}
-
-/* 23rem未満では、読書行動の項目(コードを確認・コピーする)が1行に収まらない。 */
-@container book (width < 23rem) {
-  .task-strip {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 38rem未満では、3列にした要約の説明(目次は記事ヘッダー直後の折りたたみ領域)が2行に収まらない。 */
-@container book (width < 38rem) {
-  .responsive-rule {
-    grid-template-columns: 1fr;
-  }
-
-  .responsive-rule > div {
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--border);
-  }
-
-  .responsive-rule > div:last-child {
-    border-block-end: 0;
-  }
-}
-
-/* 29rem未満では、Reading laneの名前(READING LANE · 8 / 9)が1行に収まらない。 */
+/* 29rem未満では、Reading laneの名前(Reading lane · 8 / 9)が1行に収まらない */
 @container book (width < 29rem) {
   .lane-map {
     grid-template-columns: 1fr;
   }
 
+  .lane-header,
   .lane-reading,
   .lane-wide,
   .lane-rail {
     grid-column: 1;
     grid-row: auto;
+    margin-inline-start: 0;
   }
 
   .lane {
-    min-block-size: auto;
+    min-block-size: 0;
+  }
+
+  .column-ruler {
+    display: none;
+  }
+}
+
+/* ---------- Typography ---------- */
+.type-candidate {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--phi-0) var(--grid-gutter);
+}
+
+.type-candidate header {
+  display: grid;
+  gap: 0 var(--grid-gutter);
+  padding-block-end: var(--phi-neg1);
+  border-block-end: 1px solid var(--foreground);
+  font-size: var(--font-size-small);
+}
+
+.type-candidate header > span {
+  font-weight: var(--font-weight-label);
+}
+
+.type-candidate header > strong {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-body);
+}
+
+.type-candidate p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.type-candidate small {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+
+/* 和文の説明と英文の題名を、同じ見本の中の要素どうしより離す */
+.type-candidate small:not(:last-child) {
+  margin-block-end: var(--phi-1);
+}
+
+@container book (width >= 40rem) {
+  .type-candidate header {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .type-candidate header > span {
+    grid-column: 1 / span 4;
+  }
+
+  .type-candidate header > strong {
+    grid-column: 5 / -1;
   }
 }

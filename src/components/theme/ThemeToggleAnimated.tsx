@@ -201,9 +201,9 @@ function ThemeToggleAnimatedInner({ locale }: ThemeToggleAnimatedProps) {
             }`}
           />
 
-          {/* 月アイコン（小） */}
+          {/* 月アイコン（小）。絵の右端が太陽より0.75px内側にあるため、その分だけ右へ寄せて揃える */}
           <MoonIcon
-            className={`icon icon--lg absolute inset-0 text-foreground transition-all duration-300 ease-out ${
+            className={`icon icon--lg absolute inset-0 translate-x-[0.75px] text-foreground transition-all duration-300 ease-out ${
               isDark ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
             }`}
           />

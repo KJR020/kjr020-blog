@@ -1,0 +1,110 @@
+---
+import ColorValue from "./ColorValue.astro";
+
+/**
+ * 色の標本。面をすき間なく並べ、面の大きさで役割の強さを示す。
+ * 色と値はトークンから読み、面の上の文字も同じ組のトークンで描く。
+ */
+interface Field {
+  /** 面に塗るトークン */
+  token: string;
+  label: string;
+  role: string;
+  /** 面の上に乗せる文字の色 */
+  text: "--foreground" | "--background";
+  /** 12等分した幅のうち、使う数 */
+  columns: number;
+  rows?: number;
+  /** 面の中に重ねて見せる、別の面 */
+  inset?: { token: string; label: string; role: string };
+}
+
+interface Props {
+  fields: readonly Field[];
+}
+
+const { fields } = Astro.props;
+---
+
+<ul class="color-map">
+  {fields.map(({ token, label, role, text, columns, rows = 1, inset }) => (
+    <li
+      class="color-map__field"
+      data-token={token}
+      style={`--field: var(${token}); --text: var(${text}); --columns: ${columns}; --rows: ${rows}`}
+    >
+      {inset && (
+        <div class="color-map__inset" data-token={inset.token} style={`--field: var(${inset.token})`}>
+          <strong>{inset.label}</strong>
+          <span>{inset.role}</span>
+          <ColorValue token={inset.token} />
+        </div>
+      )}
+      <strong>{label}</strong>
+      <span>{role}</span>
+      <ColorValue token={token} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .color-map {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(8.25rem, auto);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .color-map__field {
+    position: relative;
+    display: grid;
+    grid-column: span var(--columns);
+    grid-row: span var(--rows);
+    align-content: end;
+    min-inline-size: 0;
+    padding: var(--phi-0);
+    background: var(--field);
+    color: var(--text);
+    font-size: var(--font-size-caption);
+    line-height: 1.55;
+  }
+
+  .color-map strong {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-label);
+  }
+
+  .color-map__inset {
+    position: absolute;
+    inset-block-start: var(--phi-0);
+    inset-inline-end: var(--phi-0);
+    display: grid;
+    align-content: end;
+    inline-size: 50%;
+    aspect-ratio: 1.618;
+    padding: var(--phi-neg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--field);
+  }
+
+  /* 40rem未満では、12等分の3つ分の面に、トークンの値(oklch(54% 0.19 27)など)が収まらない */
+  @container book (width < 40rem) {
+    .color-map__field {
+      grid-column: span 6;
+      grid-row: auto;
+    }
+
+    .color-map__field:has(.color-map__inset) {
+      grid-column: 1 / -1;
+    }
+
+    /* 先頭の面が1行を占めるため、2列に並べた残りが1つ余る。余った面で行を埋める */
+    .color-map:has(.color-map__inset) > :last-child:nth-child(even) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

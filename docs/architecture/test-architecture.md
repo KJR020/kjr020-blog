@@ -189,4 +189,5 @@ Playwright用のCompose構成はE2EとVRTの再現性を担保するために使
 - [fixture pages](../../src/test-fixtures/pages/) - 開発サーバーとテストビルドだけで公開するテスト対象ページ
 - [fixture article](../../content/posts/__test/article.md) - テストビルドだけで公開する固定Markdown記事
 - [fixture article(英語)](../../content/posts/__test/article.en.md) - テストビルドだけで公開する英語の固定Markdown記事
+- [long toc article](../../content/posts/__test/long-toc.md) - 目次が画面の高さに収まらない固定Markdown記事
 - [verify-public-build.ts](../../scripts/verify-public-build.ts) - ビルド後に公開成果物を検査するスクリプト

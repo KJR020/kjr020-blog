@@ -1,0 +1,408 @@
+---
+import TagList from "@/components/TagList.astro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { designSystemPages } from "../navigation";
+import PageSheet from "./specimens/PageSheet.astro";
+import type { PageSheetName } from "./specimens/pageSheets";
+
+/**
+ * 概要の索引。章の名前を1〜4列、その章の標本を5〜16列に置き、罫線で区切る。
+ * 標本は見るためのもので、押すと章へ移動するため、中の部品は操作の対象から外す。
+ */
+const chapters = designSystemPages.filter((page) => page.id !== "overview");
+
+const pageTypes: readonly { page: PageSheetName; label: string }[] = [
+  { page: "home", label: "ホーム" },
+  { page: "archive", label: "記事一覧" },
+  { page: "article", label: "記事" },
+  { page: "notFound", label: "404" },
+];
+
+const governanceSteps = [
+  { label: "原則", note: "競合したときに優先すること" },
+  { label: "仕様書", note: "判断基準と期待する結果" },
+  { label: "実装", note: "トークンと部品" },
+  { label: "カタログ", note: "実装を表示して確認する場所" },
+];
+---
+
+<nav class="shell" aria-label="デザインシステムの章">
+  <ul class="chapter-index">
+    {chapters.map(({ id, href, label, description }) => (
+      <li class="chapter-row grid-16">
+        <a class="chapter-row__link" href={href}>
+          <h2 class="chapter-row__title type-heading">
+            <span class="chapter-row__label">{label}</span>
+            <svg
+              class="icon icon--lg chapter-row__arrow"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </h2>
+          <p class="chapter-row__description">{description}</p>
+        </a>
+
+        <div class="chapter-row__plate" aria-hidden="true" inert>
+          {id === "foundations" && (
+            <div class="plate-foundations">
+              <span class="plate-foundations__glyph">あ</span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          )}
+
+          {id === "components" && (
+            <div class="plate-quarters plate-components">
+              <div>
+                <span class="plate-caption">ボタン</span>
+                <div><Button>記事を読む</Button></div>
+              </div>
+              <div>
+                <span class="plate-caption">タグ</span>
+                <div><TagList tags={["Astro"]} size="md" /></div>
+              </div>
+              <div>
+                <span class="plate-caption">入力欄</span>
+                <div><Input placeholder="キーワードを入力" /></div>
+              </div>
+              <div>
+                <span class="plate-caption">キー</span>
+                <div><kbd>⌘K</kbd></div>
+              </div>
+            </div>
+          )}
+
+          {id === "patterns" && (
+            <div class="plate-quarters">
+              {pageTypes.map((type) => (
+                <div>
+                  <span class="plate-caption">{type.label}</span>
+                  <PageSheet page={type.page} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {id === "content" && (
+            <div class="plate-content type-heading">
+              <del>検索条件の変更を行ってください</del>
+              <ins>キーワードを変えて検索してください</ins>
+            </div>
+          )}
+
+          {id === "governance" && (
+            <ol class="plate-quarters plate-governance">
+              {governanceSteps.map((step) => (
+                <li>
+                  <strong class="type-heading">{step.label}</strong>
+                  <span class="plate-caption">{step.note}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .chapter-index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter-row {
+    position: relative;
+    row-gap: var(--phi-1);
+    padding-block: var(--phi-2) var(--phi-3);
+  }
+
+  /* 先頭の行は、見出しの下端の罫線がすぐ上にある */
+  .chapter-row + .chapter-row {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .chapter-row__link {
+    display: block;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  /* 行全体を章へのリンクの操作領域にする */
+  .chapter-row__link::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: "";
+  }
+
+  .chapter-row__link:focus-visible {
+    outline: none;
+  }
+
+  /* 輪郭が文字に触れないよう、左右へ広げる */
+  .chapter-row__link:focus-visible::after {
+    inset-inline: calc(-1 * var(--phi-neg1));
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .chapter-row__title {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    /* 行間の分だけ上へ寄せ、字の上端を標本の上端に揃える */
+    margin-block: -0.27em 0;
+    font-size: var(--font-size-title1);
+    font-weight: var(--font-weight-section);
+    line-height: var(--lh-tight);
+  }
+
+  .chapter-row__label {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 2px;
+    transition:
+      background-size var(--duration-base) var(--ease-move),
+      color var(--duration-fast) var(--ease-move);
+  }
+
+  .chapter-row__arrow {
+    color: var(--muted-foreground);
+    transition:
+      transform var(--duration-fast) var(--ease-move),
+      color var(--duration-fast) var(--ease-move);
+  }
+
+  .chapter-row__link:is(:hover, :focus-visible) .chapter-row__label {
+    background-size: 100% 2px;
+    color: var(--link);
+  }
+
+  .chapter-row__link:is(:hover, :focus-visible) .chapter-row__arrow {
+    color: var(--link);
+    transform: translateX(4px);
+  }
+
+  .chapter-row__description {
+    max-inline-size: 17em;
+    margin: var(--phi-neg1) 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-small);
+    line-height: 1.75;
+    text-wrap: pretty;
+    word-break: auto-phrase;
+  }
+
+  .chapter-row__plate {
+    min-inline-size: 0;
+    margin-block-start: var(--phi-1);
+  }
+
+  @media (min-width: 64rem) {
+    .chapter-row__link {
+      grid-column: 1 / span 4;
+    }
+
+    /* 4列の幅に、最も長い「コンポーネント」と矢印が収まる大きさにする */
+    .chapter-row__title {
+      font-size: clamp(var(--font-size-title2), 0.6rem + 1.85vw, var(--font-size-title1));
+    }
+
+    .chapter-row__plate {
+      grid-column: 5 / span 12;
+      margin-block-start: 0;
+    }
+  }
+
+  /* 標本を4つ並べるときの割り付け。12列を3列ずつに分ける */
+  .plate-quarters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--phi-1) var(--grid-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .plate-quarters {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .plate-quarters > div {
+    display: grid;
+    align-content: start;
+    gap: var(--phi-neg1);
+    min-inline-size: 0;
+  }
+
+  .plate-caption {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-caption);
+    line-height: 1.2;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  /* ---------- 基盤: 色の面の幅を、φの段で分ける ---------- */
+  .plate-foundations {
+    --plate-size: var(--phi-6);
+    --plate-margin: var(--phi-1);
+
+    display: grid;
+    block-size: var(--plate-size);
+    grid-template-columns: 6.854fr 4.236fr 2.618fr 1.618fr 1fr;
+  }
+
+  .plate-foundations > :nth-child(1) {
+    background: var(--foreground);
+  }
+
+  .plate-foundations > :nth-child(2) {
+    background: var(--muted-foreground);
+  }
+
+  .plate-foundations > :nth-child(3) {
+    background: var(--border-strong);
+  }
+
+  .plate-foundations > :nth-child(4) {
+    background: var(--secondary);
+  }
+
+  .plate-foundations > :nth-child(5) {
+    background: var(--link);
+  }
+
+  /*
+   * 「あ」の字は、枠に対して高さ0.888em、左の空き0.081em。
+   * 字の上・下・左の空きが同じになる大きさと位置にする
+   */
+  .plate-foundations__glyph {
+    display: flex;
+    align-items: flex-end;
+    padding-block-end: calc(var(--plate-margin) + 0.008em);
+    padding-inline-start: calc(var(--plate-margin) - 0.081em);
+    color: var(--background);
+    font-size: calc((var(--plate-size) - 2 * var(--plate-margin)) / 0.888);
+    font-weight: var(--font-weight-page-title);
+    line-height: 1;
+  }
+
+  @media (max-width: 47.999rem) {
+    .plate-foundations {
+      --plate-size: 9rem;
+      --plate-margin: var(--phi-neg1);
+    }
+  }
+
+  /* ---------- コンポーネント: 実物を並べる ---------- */
+  .plate-components > div > div {
+    display: flex;
+    min-block-size: 3rem;
+    align-items: center;
+  }
+
+  /* 80rem未満で4割拡大すると、入力欄に「キーワードを入力」が収まらない */
+  @media (min-width: 80rem) {
+    .plate-components > div > div {
+      zoom: 1.4;
+    }
+  }
+
+  .plate-components kbd {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+
+  /* ---------- コンテンツ: 書き換える前と後 ---------- */
+  .plate-content {
+    display: grid;
+    gap: var(--phi-neg2);
+    /* 行間の分だけ上へ寄せ、章の名前の字の上端に揃える */
+    margin-block-start: -0.35em;
+    font-size: clamp(var(--font-size-title3), 0.9rem + 2vw, var(--font-size-title1));
+    line-height: var(--lh-snug);
+  }
+
+  .plate-content del {
+    color: var(--muted-foreground);
+    font-weight: var(--font-weight-body);
+    text-decoration-thickness: 1px;
+  }
+
+  .plate-content ins {
+    text-decoration: none;
+  }
+
+  /* ---------- ガバナンス: 原則からカタログまでの流れ ---------- */
+  .plate-governance > li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--phi-neg2);
+    padding-block-start: var(--phi-1);
+  }
+
+  .plate-governance > li::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    background: var(--foreground);
+    content: "";
+  }
+
+  .plate-governance > li:not(:last-child)::after {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline: 0 calc(-1 * var(--grid-gutter));
+    border-block-start: 1px solid var(--foreground);
+    content: "";
+  }
+
+  /* 2列に折り返すと、2つ目の右には続きがない */
+  @media (max-width: 47.999rem) {
+    .plate-governance > li:nth-child(2)::after {
+      display: none;
+    }
+  }
+
+  .plate-governance strong {
+    font-size: var(--font-size-title3);
+    font-weight: var(--font-weight-subsection);
+    line-height: var(--lh-tight);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chapter-row__label,
+    .chapter-row__arrow {
+      transition-duration: 0s;
+    }
+  }
+</style>

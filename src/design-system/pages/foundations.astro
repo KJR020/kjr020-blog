@@ -1,25 +1,32 @@
 ---
+import ChapterLayout from "../components/ChapterLayout.astro";
 import FoundationsCatalog from "../components/catalog/FoundationsCatalog.astro";
 import GuidelinesCatalog from "../components/catalog/GuidelinesCatalog.astro";
-import DesignSystemLayout from "../components/DesignSystemLayout.astro";
 ---
 
-<DesignSystemLayout
-  activePage="foundations"
-  title="基盤 - KJR020's Blog Design System"
+<ChapterLayout
+  chapter="foundations"
+  lead="基盤は、ページや部品が変わっても、同じ見た目が同じ意味を表すようにするための共通の基準です。"
   description="KJR020's Blogで共有する色・文字・余白・Gridと、レスポンシブ・アクセシビリティの基準"
 >
-  <header class="book-intro" id="overview">
-    <h1 class="book-title">基盤</h1>
-    <p class="book-lead">基盤は、ページや部品が変わっても、同じ見た目が同じ意味を表すようにするための共通の基準です。</p>
-    <p class="book-lead">基盤は、次の3つで構成します。</p>
-    <ul class="book-lead-list">
-      <li><strong>トークン</strong>: 色や文字などの値に用途を表す名前を付け、ページと部品で共有する</li>
-      <li><strong>レイアウト原則</strong>: ページの幅、列、余白、読み順をそろえる</li>
-      <li><strong>レスポンシブ・アクセシビリティ</strong>: 画面幅、入力方法、動きの設定が変わっても、同じ情報と操作へ到達できるようにする</li>
+  <div class="spec-intro">
+    <p class="src">基盤は、次の3つで構成します。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>トークン</strong>
+        <ul><li>色や文字などの値に用途を表す名前を付け、ページと部品で共有する</li></ul>
+      </li>
+      <li>
+        <strong>レイアウト原則</strong>
+        <ul><li>ページの幅、列、余白、読み順をそろえる</li></ul>
+      </li>
+      <li>
+        <strong>レスポンシブ・アクセシビリティ</strong>
+        <ul><li>画面幅、入力方法、動きの設定が変わっても、同じ情報と操作へ到達できるようにする</li></ul>
+      </li>
     </ul>
-  </header>
+  </div>
 
   <FoundationsCatalog sections={["tokens", "layout"]} />
   <GuidelinesCatalog sections={["responsive"]} />
-</DesignSystemLayout>
+</ChapterLayout>
