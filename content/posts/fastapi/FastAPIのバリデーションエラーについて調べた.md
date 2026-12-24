@@ -26,7 +26,7 @@ tags = ["FastAPI", "Pydantic"]
 
 FastAPIの学習では、Zennで見つけたハンズオンをやりました。
 
-<https://zenn.dev/sh0nk/books/537bb028709ab9:embed:cite>
+<https://zenn.dev/sh0nk/books/537bb028709ab9>
 
 TODOアプリのAPIを実装するシンプルな内容です。
 
@@ -164,7 +164,7 @@ class ResponseValidationError(ValidationException):
 
 この記事を書いた後から、実はpydantic側で`error｀の構造が定義されているということを知りました。
 
-<https://docs.pydantic.dev/2.5/errors/errors/:embed:cite>
+<https://docs.pydantic.dev/2.5/errors/errors/>
 
 ))
 
