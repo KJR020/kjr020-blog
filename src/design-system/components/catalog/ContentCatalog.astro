@@ -96,7 +96,7 @@ const spacing = phi ** 2;`;
           <span class="rlc-description">Build faster websites with less client-side JavaScript.</span>
           <span class="rlc-url-container"><span class="rlc-url">docs.astro.build</span></span>
         </span>
-        <span class="rlc-image-container"><img class="rlc-image" src="/images/kuri_photo.png" alt="" /></span>
+        <span class="rlc-image-container"><img class="rlc-image" src="/images/kuri_photo.png" alt="" width="500" height="500" /></span>
       </a>
       <a class="rlc-container" href="#link-card">
         <span class="rlc-info">
@@ -128,16 +128,22 @@ const spacing = phi ** 2;`;
     </ul>
     <div class="demo code-image-grid">
       <div class="code-sample code-sample-inline">
-        <pre class="article-code" data-language="javascript" tabindex="0"><code>{codeExample}</code></pre>
+        <div class="article-code-example">
+          <span class="article-code-language" aria-label="コードの言語">JavaScript</span>
+          <div class="code-block-wrapper">
+            <pre class="article-code" data-language="javascript" tabindex="0"><code>{codeExample}</code></pre>
+          </div>
+          <p class="copy-status" data-copy-status aria-live="polite"></p>
+        </div>
       </div>
       <figure class="article-figure">
         <a class="article-image-trigger" href="/images/kuri_photo.png" aria-label="画像を拡大: ブログの栗マスコット" data-article-image-trigger>
-          <img src="/images/kuri_photo.png" alt="ブログの栗マスコット" width="320" height="320" />
+          <img src="/images/kuri_photo.png" alt="ブログの栗マスコット" width="500" height="500" />
         </a>
         <figcaption><p>Captionは画像の内容を繰り返さず、読者が確認すべき点を示す。</p></figcaption>
       </figure>
     </div>
-    <SourceRow files={["src/lib/articleCode.ts", "src/integrations/rehypeArticleFigures.ts", "src/components/article/ImageLightbox.astro", "src/styles/article-content.css"]} />
+    <SourceRow files={["src/integrations/rehypeArticleCode.ts", "src/lib/articleCode.ts", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/components/article/ImageLightbox.astro", "src/styles/article-content.css"]} />
   </div>
 </section>
 

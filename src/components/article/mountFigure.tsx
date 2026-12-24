@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "@/styles/article-figure-panel.css";
 
@@ -11,7 +12,8 @@ export function mountFigure(container: HTMLElement, Figure: ComponentType | unde
   const staticImage = container.querySelector("[data-article-image-trigger]");
   if (!Figure || !staticImage) return;
 
+  // 描き終えてから差し替える。先に差し替えると、描くまで図の高さがなくなり、後ろの内容が上下に動く
   const host = document.createElement("div");
+  flushSync(() => createRoot(host).render(<Figure />));
   staticImage.replaceWith(host);
-  createRoot(host).render(<Figure />);
 }
