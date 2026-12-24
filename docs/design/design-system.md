@@ -512,7 +512,7 @@ Wideでは目次の開閉操作を設けず、本文と目次の幅を一定に�
 
 ### 関連実装
 
-[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 

@@ -508,11 +508,14 @@
   gap: 0.5rem;
 }
 
-.rlc-favicon {
-  width: 14px;
-  height: 14px;
+/* 読み込みの前後で隣のドメイン名が動かないよう、大きさを固定する */
+.rlc-favicon,
+.prose .rlc-favicon {
+  width: 16px;
+  height: 16px;
   margin-top: 0;
   margin-bottom: 0;
+  object-fit: contain;
 }
 
 .rlc-url {
@@ -531,7 +534,7 @@
   border-inline-start: 1px solid var(--border);
 }
 
-/* .prose img の width / height: auto との競合を避ける */
+/* .prose img の height: auto との競合を避ける */
 .rlc-image,
 .prose .rlc-image {
   width: auto;
@@ -541,8 +544,12 @@
   object-fit: cover;
 }
 
-/* OG画像なし時のフォールバック: ドメインアイコン表示 */
+/*
+ * OG画像なし時のフォールバック: ドメインアイコン表示。
+ * HTMLが画像の手前までしか届いていない間も画像の列の幅を空け、文字の折り返しを変えない
+ */
 .rlc-container:not(:has(.rlc-image-container))::after,
+.rlc-image-container:not(:has(.rlc-image)),
 .rlc-image-container:has(.rlc-image[src=""]) {
   grid-column: 2;
   inline-size: var(--rlc-image-max);
