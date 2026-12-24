@@ -2,7 +2,8 @@
 import { localeOf } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
-const { enlargedImage, closeEnlargedImage } = messages[localeOf(Astro.url.pathname)].article;
+const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
+  messages[localeOf(Astro.url.pathname)].article;
 ---
 
 <dialog class="article-image-dialog" aria-label={enlargedImage} data-article-image-dialog>
@@ -13,7 +14,9 @@ const { enlargedImage, closeEnlargedImage } = messages[localeOf(Astro.url.pathna
         <path d="m6 6 12 12"></path>
       </svg>
     </button>
-    <img alt="" data-article-image-dialog-image />
+    <div class="article-image-dialog-scroll" tabindex="0" role="group" aria-label={enlargedImageArea} data-article-image-dialog-scroll>
+      <img alt="" data-article-image-dialog-image />
+    </div>
     <p data-article-image-dialog-caption hidden></p>
   </div>
 </dialog>
@@ -22,9 +25,10 @@ const { enlargedImage, closeEnlargedImage } = messages[localeOf(Astro.url.pathna
   function initializeArticleImageDialog() {
     const dialog = document.querySelector<HTMLDialogElement>("[data-article-image-dialog]");
     const dialogImage = dialog?.querySelector<HTMLImageElement>("[data-article-image-dialog-image]");
+    const dialogScroll = dialog?.querySelector<HTMLElement>("[data-article-image-dialog-scroll]");
     const dialogCaption = dialog?.querySelector<HTMLElement>("[data-article-image-dialog-caption]");
     const closeButton = dialog?.querySelector<HTMLButtonElement>("[data-article-image-close]");
-    if (!dialog || !dialogImage || !dialogCaption || !closeButton) return;
+    if (!dialog || !dialogImage || !dialogScroll || !dialogCaption || !closeButton) return;
 
     let activeTrigger: HTMLAnchorElement | null = null;
 
@@ -47,6 +51,7 @@ const { enlargedImage, closeEnlargedImage } = messages[localeOf(Astro.url.pathna
         dialogCaption.textContent = caption ?? "";
         dialogCaption.hidden = !caption;
         dialog.showModal();
+        dialogScroll.scrollTo(0, 0);
         closeButton.focus();
       });
     });

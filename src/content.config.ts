@@ -1,11 +1,12 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { toPlainTitle } from "./lib/plainTitle";
 
 const POSTS_DIRECTORY = "./content/posts";
 
 const postSchema = z.object({
-  title: z.string(),
+  title: z.string().transform(toPlainTitle),
   date: z.coerce.date(),
   draft: z.boolean().optional().default(false),
   tags: z.array(z.string()).optional().default([]),

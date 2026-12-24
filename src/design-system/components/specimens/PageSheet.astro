@@ -1,0 +1,110 @@
+---
+import { type PageSheetName, pageSheets } from "./pageSheets";
+
+/**
+ * ページの型の見取り図。シェルの16列に、見出し、罫線、本文の位置だけを置く。
+ * 大きさはすべて図の幅に対する割合で決め、どの幅でも同じ形に見せる。
+ * 縦横比は、置く側が--sheet-ratioで変えられる。
+ */
+interface Props {
+  page: PageSheetName;
+}
+
+const blocks = pageSheets[Astro.props.page];
+---
+
+<div class="page-sheet" aria-hidden="true">
+  <div class="page-sheet__grid">
+    {blocks.map(([column, span, kind]) => (
+      <span class={`page-sheet__${kind}`} style={`grid-column: ${column} / span ${span}`}></span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .page-sheet {
+    container-type: inline-size;
+    /* 続きのあるページは、下端で切って見せる */
+    min-block-size: 0;
+    aspect-ratio: var(--sheet-ratio, 1 / 1.272);
+    overflow: clip;
+    border: 1px solid var(--border-strong);
+  }
+
+  .page-sheet__grid {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    column-gap: 1.5cqi;
+    padding: 5cqi 5cqi 0;
+  }
+
+  .page-sheet__grid > span {
+    block-size: 1cqi;
+    margin-block-end: 3cqi;
+    background: var(--border-strong);
+  }
+
+  .page-sheet__grid > .page-sheet__title {
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__section {
+    block-size: 3cqi;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__heading {
+    block-size: 7.8cqi;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__numeral {
+    block-size: 19cqi;
+    margin-block-end: 0;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__rule {
+    block-size: 1px;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__hairline {
+    block-size: 1px;
+    background: var(--border);
+  }
+
+  .page-sheet__grid > .page-sheet__link {
+    background: var(--link);
+  }
+
+  .page-sheet__grid > .page-sheet__surface {
+    block-size: 14cqi;
+    background: var(--secondary);
+  }
+
+  .page-sheet__grid > .page-sheet__space {
+    block-size: 4cqi;
+    margin-block-end: 0;
+    background: none;
+  }
+
+  .page-sheet__grid > :is(.page-sheet__kuri, .page-sheet__kuri-numeral) {
+    align-self: end;
+    margin-block-end: 0;
+    border-radius: 50%;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__kuri {
+    inline-size: 6cqi;
+    block-size: 6cqi;
+    justify-self: end;
+  }
+
+  .page-sheet__grid > .page-sheet__kuri-numeral {
+    inline-size: 17cqi;
+    block-size: 17cqi;
+    justify-self: center;
+  }
+</style>

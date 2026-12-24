@@ -93,9 +93,9 @@ test("テーマ切り替えのHTMLが後から届いても、Headerのほかの�
   page,
 }) => {
   await page.goto(articlePath);
-  const actions = page.locator(".site-header__actions");
-  const others = actions.locator("nav a, nav button, button[aria-expanded]");
-  const themeToggle = actions.locator("astro-island").last();
+  const header = page.locator(".site-header");
+  const others = header.locator("nav a, .site-search, button[aria-expanded]");
+  const themeToggle = header.locator("astro-island").last();
   await expect(themeToggle.getByRole("button")).toBeVisible();
   const arrived = await positionsOf(others);
 

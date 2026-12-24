@@ -12,7 +12,8 @@ test("Headerには、英語のページがある移動先と、日本語版へ�
     "href",
     "/en/posts/",
   );
-  await expect(navigation.getByRole("button", { name: /^Search/ })).toBeVisible();
+  // 検索は、横に並べる幅では移動先の並びの外に、メニューでは中にある
+  await expect(page.getByRole("banner").getByRole("button", { name: /^Search/ })).toBeVisible();
 });
 
 test("日本語だけで書いているメモへの導線を、ホームとFooterに出さない", async ({ page }) => {

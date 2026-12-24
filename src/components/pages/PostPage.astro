@@ -13,6 +13,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Post } from "@/lib/getPublishedPosts";
 import { formatPostDate } from "@/lib/postDate";
 import { SITE_NAME } from "@/lib/siteCopy";
+import { getTitleOutdent } from "@/lib/titleOutdent";
 import { estimateTitleWidth } from "@/lib/titleWidth";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
@@ -73,22 +74,31 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     <article class="min-w-0" data-pagefind-body>
       <header class="post-article-header grid-16">
         <div class="post-header-content min-w-0">
-          <p class="post-header-meta type-meta">
+          {/* 題名とタグは検索の対象に残し、抜粋には本文だけを出す。題名はPagefindがh1から読み取る */}
+          <p class="post-header-meta type-meta" data-pagefind-ignore>
             <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
           </p>
           <h1
             class="post-title type-heading"
-            style={`--title-width: ${estimateTitleWidth(post.data.title, 3)}`}
+            data-pagefind-ignore
+            style={{
+              "--title-outdent": `${getTitleOutdent(post.data.title)}em`,
+              "--title-width": estimateTitleWidth(post.data.title, 3),
+            }}
           >
             <PostTitle title={post.data.title} />
           </h1>
           {post.data.description && <p class="post-lead">{post.data.description}</p>}
-          <TagList tags={post.data.tags ?? []} size="md" />
+          {(post.data.tags?.length ?? 0) > 0 && (
+            <div data-pagefind-ignore data-pagefind-meta="tags">
+              <TagList tags={post.data.tags ?? []} size="md" />
+            </div>
+          )}
         </div>
       </header>
 
       {showsTableOfContents && (
-        <div class="post-mobile-toc lg:hidden">
+        <div class="post-mobile-toc lg:hidden" data-pagefind-ignore>
           <TableOfContents headings={headings} locale={locale} variant="mobile" client:load />
         </div>
       )}
@@ -116,7 +126,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
         {/* デスクトップ用目次（右側サイドバー） */}
         {showsTableOfContents && (
-          <aside class="post-desktop-toc hidden lg:block">
+          <aside class="post-desktop-toc hidden lg:block" data-pagefind-ignore>
             <TableOfContents
               headings={headings}
               locale={locale}
@@ -290,8 +300,8 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   .post-title {
-    /* 日付との間だけを--phi-neg1に詰める */
-    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0;
+    /* 日付との間だけを--phi-neg1に詰める。左は、先頭の字の左端を罫線の左端へ揃える分だけ外へ出す */
+    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0 calc(-1 * var(--title-outdent));
     /* 3行に収まる大きさまで縮める。--title-widthは、3行に分けたときの最も長い行の幅(em) */
     font-size: clamp(
       var(--text-article-title-min),
@@ -356,6 +366,18 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     border-block-start: 1px solid var(--border);
   }
 
+  /* 見出しから始まる記事では、題名の下の罫線と続けて2本並べない */
+  .article-reading-content > h2:first-child {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  /* 区切り線の直後のh2では、同じ節の切れ目に線を2本引かない */
+  .article-reading-content > hr:has(+ h2) {
+    display: none;
+  }
+
   .prose h3 {
     margin-top: var(--phi-2);
     margin-bottom: var(--phi-neg1);
@@ -376,7 +398,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   /* 見出しと直後の内容を、段落どうしより近づけて1つのまとまりに見せる */
-  .prose.article-reading-content :is(h2, h3) + :is(p, ul, ol) {
+  .prose.article-reading-content :is(h2, h3, h4) + :is(p, ul, ol) {
     margin-top: 0;
   }
 
@@ -416,6 +438,15 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   .prose li {
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
+  }
+
+  /* 子の一覧を、次の項目より親の項目へ近づける */
+  .prose li > :is(ul, ol) {
+    margin-top: 0.25rem;
+  }
+
+  .prose li > p:has(+ :is(ul, ol)) {
+    margin-bottom: 0;
   }
 
   .prose li::marker {
@@ -537,6 +568,13 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     display: grid;
     gap: var(--phi-2);
     min-inline-size: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .post-end__main {
+      /* 本文と同じ幅。43icは本文の文字(17px)で計算する */
+      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
+    }
   }
 
   @media (min-width: 64rem) {

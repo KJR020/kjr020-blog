@@ -4,10 +4,12 @@ export interface TitleSegment {
   keepTogether: boolean;
 }
 
-// 「生成AI」「音声UI」のように、漢字と欧文の略語が続く語
-const COMPOUND_WORD = /\p{Script=Han}{1,4}[A-Z]{2,}(?![A-Za-z])/gu;
+// 「生成AI」のように漢字と欧文の略語が続く語と、「Agent-First」のようにハイフンでつないだ欧文の語。
+// 長い語は、狭い画面で余白へはみ出さないよう対象にしない
+const COMPOUND_WORD =
+  /\p{Script=Han}{1,4}[A-Z]{2,}(?![A-Za-z])|(?<![A-Za-z-])[A-Za-z]{1,10}-[A-Za-z]{1,10}(?![A-Za-z-])/gu;
 
-/** 題名を、途中で改行しない語とそれ以外に分ける。`word-break: auto-phrase`は和文と欧文の間で折るため。 */
+/** 題名を、途中で改行しない語とそれ以外に分ける。`word-break: auto-phrase`は、和文と欧文の間やハイフンの後ろで折るため。 */
 export function splitTitle(title: string): TitleSegment[] {
   const segments: TitleSegment[] = [];
   let end = 0;
