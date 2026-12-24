@@ -314,6 +314,21 @@
   line-height: 1;
 }
 
+/*
+ * ページの題名(h1)の折り返し。使う側は、題名の右の空きを--title-overhangで渡す。
+ * 文節が1行に入らないときは、空きまで使えば入る場合だけ、幅を文節の長さ(size)まで広げる。
+ * それでも入らない場合は、掛け算の項が負になって幅が100%へ戻り、文節の途中で改行する。
+ */
+.title-wrap {
+  inline-size: calc-size(
+    min-content,
+    max(100%, min(size, (100% + var(--title-overhang) - size) * 9999))
+  );
+  /* calc-size()に対応しないブラウザでは、空きの端で改行する */
+  max-inline-size: calc(100% + var(--title-overhang));
+  overflow-wrap: break-word;
+}
+
 .type-meta {
   color: var(--muted-foreground);
   font-size: var(--font-size-caption);

@@ -77,7 +77,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
             <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
           </p>
           <h1
-            class="post-title type-heading"
+            class="post-title type-heading title-wrap"
           >
             <PostTitle title={post.data.title} />
           </h1>
@@ -261,6 +261,8 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   .post-header-content {
     display: grid;
+    /* 題名の長い文節に合わせて列が広がり、説明文まで画面の外へ出るのを防ぐ */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--phi-1);
   }
 
@@ -284,6 +286,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   .post-title {
+    --title-overhang: var(--shell-pad);
     margin: 0;
     font-size: var(--text-article-title);
     font-weight: var(--font-weight-page-title);

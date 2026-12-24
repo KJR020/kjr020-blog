@@ -23,7 +23,7 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
   <div class="page-hero__content">
     {eyebrow && <p class="page-hero__eyebrow type-meta">{eyebrow}</p>}
     <h1 class:list={["page-hero__title", display ? "type-display" : "type-heading", title.startsWith("#") && "page-hero__title--hash"]}>
-      <span class="page-hero__title-mask"><span class="animate-rise-in">{title}</span></span>
+      <span class="page-hero__title-mask"><span class="animate-rise-in title-wrap">{title}</span></span>
     </h1>
     {description && <p class="page-hero__description">{description}</p>}
     <slot />
@@ -58,7 +58,8 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
 
   /* くりと文字が重ならないよう、右側にくりの幅を空ける */
   .page-hero:has(.page-hero__kuri) .page-hero__content {
-    padding-inline-end: clamp(5rem, 3.5rem + 4vw, 8rem);
+    --kuri-clearance: clamp(5rem, 3.5rem + 4vw, 8rem);
+    padding-inline-end: var(--kuri-clearance);
   }
 
   .page-hero__eyebrow {
@@ -86,10 +87,25 @@ const { title, description, eyebrow, display = true, mascot = false } = Astro.pr
   }
 
   .page-hero__title-mask {
+    /* 題名の右の空き。くりは題名より下に立つため、画面の端まで使える */
+    --title-overhang: calc(var(--kuri-clearance, 0px) + var(--shell-pad));
     display: block;
+    /*
+     * 題名の幅は変えずに、切り取る枠だけを空きの端まで広げる。横だけをoverflow: visibleにすると、
+     * Chromiumではoverflow-clip-marginが効かず、yやpの下端が切れる
+     */
+    margin-inline-end: calc(-1 * var(--title-overhang));
+    padding-inline-end: var(--title-overhang);
     overflow: clip;
     overflow-clip-margin: 0.12em;
     padding-block-end: 0.06em;
+  }
+
+  /* Wideでは、くりの頭が題名の高さに届くため、くりの手前までにする。0.5remは、空けた幅とくりの幅の差 */
+  @media (min-width: 64rem) {
+    .page-hero__title-mask {
+      --title-overhang: 0.5rem;
+    }
   }
 
   .page-hero__description {
