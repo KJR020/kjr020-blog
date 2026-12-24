@@ -393,3 +393,40 @@ test("読んだ割合を示す線を、スクロールに合わせて伸ばす",
   );
   await expect.poll(progress).toBeCloseTo(1, 1);
 });
+
+test("記事ヘッダーの日付、説明、タグは、罫線より題名の近くに置く", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const gaps = await page.locator(".post-article-header").evaluate((header) => {
+    const [date, title, lead, tags] = [
+      ".post-header-meta",
+      ".post-title",
+      ".post-lead",
+      ".tag-list",
+    ].map((selector) => (header.querySelector(selector) as Element).getBoundingClientRect());
+    return {
+      dateToTitle: title.top - date.bottom,
+      titleToLead: lead.top - title.bottom,
+      leadToTags: tags.top - lead.bottom,
+      tagsToRule: header.getBoundingClientRect().bottom - tags.bottom,
+    };
+  });
+
+  expect(gaps.dateToTitle).toBeLessThan(gaps.titleToLead);
+  expect(gaps.leadToTags).toBeCloseTo(gaps.titleToLead, 0);
+  expect(gaps.leadToTags).toBeLessThan(gaps.tagsToRule);
+});
+
+test("広い画面では、題名は罫線の右端まで使い、説明は本文と同じ幅に収める", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(articlePath);
+
+  const right = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().right);
+
+  expect(await right(".post-title")).toBeCloseTo(await right(".post-article-header"), 0);
+  expect(await right(".post-lead")).toBeCloseTo(await right(".article-reading-content > p"), 0);
+});
