@@ -236,6 +236,11 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-height) + var(--phi-1));
+    /*
+     * スクロールバーが幅を取る環境で、スクロールしない短いページへ移っても内容を横に動かさない。
+     * scrollbar-gutterで空けた場所は、検索やテーマ切替で画面を覆う背景が届かず、右端に帯が残るため使わない
+     */
+    overflow-y: scroll;
   }
 
   body {
