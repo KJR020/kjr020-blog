@@ -339,7 +339,7 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 | 面と色 | Lightの`--paper`を背景にし、文字と罫線は`--ink`、補助情報は`--ink-muted`と同じ色にする。枠、影、青は使わない |
 | 配置 | 内容の左右の余白は72px。罫線は上端から512pxの位置に、内容の幅いっぱいに引く |
 | くり | `public/images/kuri.svg`を使う。罫線の下から顔を出しているように、罫線より下を切り取る。両目の下端までは必ず見せる |
-| サイト用 | `KJR020's Blog`を大見出しにし、その下へ`HOME_DESCRIPTION_LINES`の先頭文を置く |
+| サイト用 | `KJR020's Blog`を大見出しにし、その下へホームの紹介文の1文目(`site.introduction.lead`)を置く |
 | 記事用 | ブログ名を上端に、記事タイトルをその下に置く |
 | メタ情報 | 罫線の下に置く。記事用では左に公開日、右に`kjr020.dev`を置く。サイト用では左に`kjr020.dev`だけを置く |
 | 文言 | 技術スタックなど、ホームの説明に含まれない補助文言は表示しない |
@@ -554,7 +554,7 @@ Wideで目次が画面の高さに収まらないときは、目次の中だけ�
 
 ### 関連実装
 
-[posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 

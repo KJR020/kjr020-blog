@@ -6,6 +6,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { messages } from "@/i18n/messages";
 import {
   ARTICLE_TITLE_FONT_SIZES,
   createArticleTitleLayout,
@@ -34,17 +35,15 @@ afterEach(async () => {
 
 describe("OG_IMAGE_COPY", () => {
   it("ホームと同じブログ名と紹介文を使う", async () => {
-    const homePageSource = await readFile(
-      join(process.cwd(), "src", "components", "pages", "HomePage.astro"),
-      "utf8",
-    );
+    const [homePageSource, templateSource] = await Promise.all([
+      readFile(join(process.cwd(), "src", "components", "pages", "HomePage.astro"), "utf8"),
+      readFile(join(process.cwd(), "src", "lib", "og-image", "template.tsx"), "utf8"),
+    ]);
 
-    expect(OG_IMAGE_COPY).toEqual({
-      title: "KJR020's Blog",
-      description: "とあるWebエンジニアのブログ。",
-      url: "kjr020.dev",
-    });
-    expect(homePageSource).toContain('import { HOME_DESCRIPTION_LINES } from "@/lib/siteCopy";');
+    expect(OG_IMAGE_COPY).toEqual({ title: "KJR020's Blog", url: "kjr020.dev" });
+    expect(messages.ja.site.introduction.lead).toBe("とあるWebエンジニアのブログ。");
+    expect(homePageSource).toContain("{site.introduction.lead}");
+    expect(templateSource).toContain("{messages[locale].site.introduction.lead}");
   });
 });
 
@@ -124,9 +123,10 @@ describe("resolveOgImageAssetPaths", () => {
 describe("generateOgImage", () => {
   it("サイト用と記事用で異なる画像を作る", async () => {
     const [site, article] = await Promise.all([
-      createOgImagePng(resolveOgImageAssetPaths()),
+      createOgImagePng({ ...resolveOgImageAssetPaths(), locale: "ja" }),
       createOgImagePng({
         ...resolveOgImageAssetPaths(),
+        locale: "ja",
         content: {
           kind: "article",
           publishedAt: new Date("2026-08-26T00:00:00+09:00"),
@@ -139,8 +139,29 @@ describe("generateOgImage", () => {
     expect(article.equals(site)).toBe(false);
   });
 
+  it.each([
+    { name: "サイト用の紹介文", content: { kind: "site" } },
+    {
+      name: "記事用の公開日",
+      content: {
+        kind: "article",
+        publishedAt: new Date("2026-08-26T00:00:00+09:00"),
+        title: "React",
+        url: "kjr020.dev",
+      },
+    },
+  ] as const)("$nameは、localeの言語で書く", async ({ content }) => {
+    const [ja, en] = await Promise.all(
+      (["ja", "en"] as const).map((locale) =>
+        createOgImagePng({ ...resolveOgImageAssetPaths(), content, locale }),
+      ),
+    );
+
+    expect(en.equals(ja)).toBe(false);
+  });
+
   it("罫線の上に、くりを描画する", async () => {
-    const png = await createOgImagePng(resolveOgImageAssetPaths());
+    const png = await createOgImagePng({ ...resolveOgImageAssetPaths(), locale: "ja" });
     const { groundTop, mascotRight, mascotVisibleHeight, mascotWidth } = OG_IMAGE_LAYOUT;
     const mascotArea = await sharp(png)
       .extract({
@@ -162,7 +183,7 @@ describe("generateOgImage", () => {
     const outputPaths = ["first.png", "second.png"].map((name) => join(temporaryDirectory, name));
 
     for (const outputPath of outputPaths) {
-      await generateOgImage({ ...resolveOgImageAssetPaths(), outputPath });
+      await generateOgImage({ ...resolveOgImageAssetPaths(), locale: "ja", outputPath });
     }
 
     const [firstImage, secondImage] = await Promise.all(outputPaths.map((file) => readFile(file)));

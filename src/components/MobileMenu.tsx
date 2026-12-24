@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
+import { type Locale, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 
 interface LinkNavItem {
@@ -20,19 +22,22 @@ type NavItem = LinkNavItem | ActionNavItem;
 
 interface MobileMenuProps {
   navItems: NavItem[];
+  locale: Locale;
   currentPath?: string;
 }
 
-function isCurrent(href: string, currentPath?: string) {
+function isCurrent(href: string, locale: Locale, currentPath?: string) {
   if (!currentPath) return false;
-  if (href === "/") return currentPath === "/";
+  // ホームのパスは同じ言語のすべてのページのパスに前方一致するため、完全一致で比べる
+  if (href === localizePath("/", locale)) return currentPath === href;
   return currentPath.startsWith(href);
 }
 
 const itemClassName =
   "mobile-menu-link group flex w-full items-baseline gap-2 border-b border-border py-4 text-left text-foreground transition-colors hover:text-link focus-visible:text-link";
 
-function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
+function MobileMenuInner({ navItems, locale, currentPath }: MobileMenuProps) {
+  const text = messages[locale].layout;
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +82,7 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
       <button
         type="button"
         onClick={toggleMenu}
-        aria-label={isOpen ? "メニューを閉じる" : "メニューを開く"}
+        aria-label={isOpen ? text.closeMenu : text.openMenu}
         aria-expanded={isOpen}
         className="relative z-10 inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
       >
@@ -105,7 +110,7 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
       )}
       {isOpen && (
         <nav
-          aria-label="サイト"
+          aria-label={text.siteNavigation}
           className="mobile-menu-panel fixed inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-y border-border bg-popover px-[var(--shell-pad)] pb-6"
         >
           <ul className="flex flex-col">
@@ -133,7 +138,9 @@ function MobileMenuInner({ navItems, currentPath }: MobileMenuProps) {
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noopener noreferrer" : undefined}
                       aria-current={
-                        !item.external && isCurrent(item.href, currentPath) ? "page" : undefined
+                        !item.external && isCurrent(item.href, locale, currentPath)
+                          ? "page"
+                          : undefined
                       }
                       onClick={closeMenu}
                       className={cn(itemClassName, "aria-[current=page]:text-link")}

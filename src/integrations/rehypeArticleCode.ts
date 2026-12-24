@@ -1,3 +1,5 @@
+import { type Locale, manuscriptLocaleOf } from "../i18n/locale.ts";
+import { messages } from "../i18n/messages.ts";
 import type { HastNode } from "./hast.ts";
 
 const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
@@ -27,7 +29,7 @@ function element(tagName: string, properties: HastNode["properties"], children: 
   return { type: "element", tagName, properties, children } satisfies HastNode;
 }
 
-function createCodeExample(pre: HastNode, language: string): HastNode {
+function createCodeExample(pre: HastNode, language: string, locale: Locale): HastNode {
   const languageName = LANGUAGE_NAMES[language.toLowerCase()] ?? language;
 
   return element("div", { className: ["article-code-example"] }, [
@@ -35,7 +37,7 @@ function createCodeExample(pre: HastNode, language: string): HastNode {
       "span",
       {
         className: ["article-code-language"],
-        ariaLabel: "コードの言語",
+        ariaLabel: messages[locale].article.codeLanguage,
         // サイト内検索の対象を、記事の本文とコードに限る
         "data-pagefind-ignore": "",
       },
@@ -46,13 +48,13 @@ function createCodeExample(pre: HastNode, language: string): HastNode {
   ]);
 }
 
-function wrapCodeBlocks(node: HastNode): void {
+function wrapCodeBlocks(node: HastNode, locale: Locale): void {
   node.children = node.children?.map((child) => {
     // Shikiがハイライトしたコードだけが言語名を持つ
     const language = child.tagName === "pre" && child.properties?.dataLanguage;
-    if (typeof language === "string") return createCodeExample(child, language);
+    if (typeof language === "string") return createCodeExample(child, language, locale);
 
-    wrapCodeBlocks(child);
+    wrapCodeBlocks(child, locale);
     return child;
   });
 }
@@ -62,7 +64,10 @@ function wrapCodeBlocks(node: HastNode): void {
  *
  * ブラウザで包むと、記事を表示した後に言語名の高さだけ後ろの内容が動くため、ビルド時に包む。
  * コピーボタンはJavaScriptが動く環境でだけ使えるため、`enhanceArticleCodeBlocks`が追加する。
+ * 英語の原稿(`*.en.md`)では、言語名に付ける説明を英語にする。
  */
 export function rehypeArticleCode() {
-  return wrapCodeBlocks;
+  return (tree: HastNode, file: { path?: string }): void => {
+    wrapCodeBlocks(tree, manuscriptLocaleOf(file.path));
+  };
 }

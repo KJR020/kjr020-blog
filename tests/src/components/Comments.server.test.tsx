@@ -8,6 +8,7 @@ const giscus = {
   repoId: "repo-id",
   category: "Comments",
   categoryId: "category-id",
+  locale: "ja",
 } as const;
 
 describe("Comments のサーバー描画", () => {

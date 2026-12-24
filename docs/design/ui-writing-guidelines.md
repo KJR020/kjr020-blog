@@ -241,7 +241,8 @@ Cosenseの0件と404は、同じ文言にしない。どちらも「ページ」
 
 - [デザインシステムのコンテンツページ](../../src/design-system/pages/content.astro) - UIライティングの視覚サマリー(`/design-system/content`)
 - [デザイン仕様](design-system.md) - デザイン原則とSource of Truth
+- [messages.ts](../../src/i18n/messages.ts) - 画面の文言の辞書
 - [CommandPalette.tsx](../../src/components/search/CommandPalette.tsx) - 検索UI
 - [ThemeToggleAnimated.tsx](../../src/components/theme/ThemeToggleAnimated.tsx) - Theme切り替え
 - [ScrapboxCardList.tsx](../../src/components/scrapbox/ScrapboxCardList.tsx) - Cosenseの状態表示
-- [posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro) - Code Copy
+- [articleCode.ts](../../src/lib/articleCode.ts) - Code Copy

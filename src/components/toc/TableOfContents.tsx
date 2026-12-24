@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
+import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import { MobileTOC } from "./MobileTOC";
 import { TOCList } from "./TOCList";
@@ -35,6 +36,7 @@ function useRestBelow(ref: RefObject<HTMLElement | null>) {
  */
 function TableOfContentsInner({
   headings,
+  locale,
   variant = "responsive",
   className,
   avatarSrc,
@@ -42,6 +44,7 @@ function TableOfContentsInner({
 }: TableOfContentsProps) {
   const headingIds = headings.map((h) => h.id);
   const { activeId } = useScrollSpy(headingIds);
+  const text = messages[locale].article;
   const navigationRef = useRef<HTMLElement>(null);
   useRestBelow(navigationRef);
 
@@ -56,14 +59,14 @@ function TableOfContentsInner({
   return (
     <>
       {/* モバイル表示: 折りたたみアコーディオン */}
-      {showsMobile && <MobileTOC headings={headings} activeId={activeId} />}
+      {showsMobile && <MobileTOC headings={headings} locale={locale} activeId={activeId} />}
 
       {/* デスクトップ表示: スティッキーサイドバー */}
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
           {/* 左の空きは、現在位置に添えるアバターを置く場所。アバターがなければ列の左端へ揃える */}
           <h2 className={cn("mb-2 text-xs font-bold text-muted-foreground", avatarSrc && "pl-12")}>
-            目次
+            {text.contents}
           </h2>
 
           {/*
@@ -78,7 +81,7 @@ function TableOfContentsInner({
               "[mask-image:linear-gradient(transparent,#000_0.5rem,#000_calc(100%-min(var(--rest-below,0px),3rem)),transparent)]",
               avatarSrc && "pl-8",
             )}
-            aria-label="目次"
+            aria-label={text.contents}
             data-toc-scroll-container="true"
           >
             <TOCList

@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locale";
+
 /** 見出し情報 */
 export interface HeadingItem {
   /** 見出し要素のID（アンカーリンク用） */
@@ -18,6 +20,7 @@ export interface UseScrollSpyReturn {
 export interface TableOfContentsProps {
   /** 記事内の見出し一覧 */
   headings: HeadingItem[];
+  locale: Locale;
   /** 表示するレイアウト */
   variant?: "responsive" | "mobile" | "desktop";
   /** カスタムクラス名 */
@@ -42,6 +45,7 @@ export interface TOCListProps {
 /** MobileTOCのprops */
 export interface MobileTOCProps {
   headings: HeadingItem[];
+  locale: Locale;
   activeId: string | null;
   onItemClick?: (id: string) => void;
 }

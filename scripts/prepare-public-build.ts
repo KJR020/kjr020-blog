@@ -37,5 +37,6 @@ if (forbiddenFiles.length > 0) {
 
 await generateOgImage({
   ...resolveOgImageAssetPaths(),
+  locale: "ja",
   outputPath: path.join(process.cwd(), "public", "og-image.png"),
 });

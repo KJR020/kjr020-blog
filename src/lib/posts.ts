@@ -19,3 +19,15 @@ export function isPublishedPost(post: DraftablePost): boolean {
 export function sortPostsByNewest<TPost extends DatedPost>(posts: readonly TPost[]): TPost[] {
   return [...posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
+
+/** 公開日の順に並べたとき、指定したIDの記事の隣に来る記事を返す。 */
+export function findAdjacentPosts<TPost extends DatedPost & { id: string }>(
+  posts: readonly TPost[],
+  id: string,
+): { olderPost: TPost | undefined; newerPost: TPost | undefined } {
+  const sortedPosts = sortPostsByNewest(posts);
+  const index = sortedPosts.findIndex((post) => post.id === id);
+  if (index === -1) return { olderPost: undefined, newerPost: undefined };
+
+  return { olderPost: sortedPosts[index + 1], newerPost: sortedPosts[index - 1] };
+}

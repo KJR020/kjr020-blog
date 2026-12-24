@@ -30,6 +30,7 @@ describe("enhanceArticleCodeBlocks", () => {
   });
 
   afterEach(() => {
+    document.documentElement.removeAttribute("lang");
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -92,6 +93,23 @@ describe("enhanceArticleCodeBlocks", () => {
 
     expect(article.querySelectorAll(".copy-button")).toHaveLength(1);
     expect(document.querySelectorAll(".copy-button")).toHaveLength(1);
+  });
+
+  it("英語のページでは、コピーボタンの名前と通知を英語にする", async () => {
+    document.documentElement.lang = "en";
+    setClipboard(vi.fn().mockResolvedValue(undefined));
+    document.body.innerHTML = codeExampleHtml("const answer = 42;");
+
+    enhanceArticleCodeBlocks();
+
+    const button = document.querySelector<HTMLButtonElement>(".copy-button");
+    expect(button).toHaveAttribute("aria-label", "Copy code");
+
+    button?.click();
+    await flushPromises();
+
+    expect(button).toHaveAttribute("aria-label", "Copied");
+    expect(document.querySelector("[data-copy-status]")).toHaveTextContent("Code copied");
   });
 
   it("クリップボードへ書き込めない場合は回復可能な失敗を通知する", async () => {

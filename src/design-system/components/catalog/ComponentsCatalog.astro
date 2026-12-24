@@ -334,7 +334,7 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo navigation-actions-demo">
-      <div><span>Theme Toggle</span><ThemeToggleAnimated client:load /></div>
+      <div><span>Theme Toggle</span><ThemeToggleAnimated locale="ja" client:load /></div>
       <div><span>Mobile Menu</span><button type="button" class="menu-specimen" aria-label="メニューを開く" aria-expanded="false"></button></div>
       <dl>
         <div><dt>Theme state</dt><dd>選んだテーマをlocalStorageとhtml要素のclassへ反映する</dd></div>
@@ -456,7 +456,7 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo toc-specimen">
-      <div><TableOfContents headings={tocHeadings} variant="responsive" client:load /></div>
+      <div><TableOfContents headings={tocHeadings} locale="ja" variant="responsive" client:load /></div>
       <div class="toc-specimen-summary"><strong>Wide</strong><span>画面内に追従・内部スクロール・常時表示</span><strong>CompactとMedium</strong><span>記事ヘッダー直後・折りたたみ・aria-expanded</span></div>
     </div>
     <SourceRow files={["src/components/toc/TableOfContents.tsx", "src/components/toc/MobileTOC.tsx"]} />

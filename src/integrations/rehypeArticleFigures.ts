@@ -1,3 +1,5 @@
+import { type Locale, manuscriptLocaleOf } from "../i18n/locale.ts";
+import { messages } from "../i18n/messages.ts";
 import type { HastNode } from "./hast.ts";
 
 function isWhitespace(node: HastNode): boolean {
@@ -12,7 +14,7 @@ function asText(value: unknown): string {
  * 画像だけ、または画像と強調（`*キャプション*`）だけの段落をfigureへ変換する。
  * ほかの内容を含む段落は対象外としてnullを返す。
  */
-function createFigure(paragraph: HastNode): HastNode | null {
+function createFigure(paragraph: HastNode, locale: Locale): HastNode | null {
   const children = paragraph.children?.filter((child) => !isWhitespace(child)) ?? [];
   const [image, caption] = children;
 
@@ -30,7 +32,7 @@ function createFigure(paragraph: HastNode): HastNode | null {
       properties: {
         href: src,
         className: ["article-image-trigger"],
-        ariaLabel: `画像を拡大: ${alt || "記事内の画像"}`,
+        ariaLabel: messages[locale].article.enlargeImage(alt),
         "data-article-image-trigger": "",
       },
       children: [image],
@@ -61,14 +63,14 @@ function createFigure(paragraph: HastNode): HastNode | null {
   };
 }
 
-function transformChildren(node: HastNode): void {
+function transformChildren(node: HastNode, locale: Locale): void {
   if (!node.children) return;
 
   node.children = node.children.map((child) => {
-    const figure = createFigure(child);
+    const figure = createFigure(child, locale);
     if (figure) return figure;
 
-    transformChildren(child);
+    transformChildren(child, locale);
     return child;
   });
 }
@@ -77,9 +79,10 @@ function transformChildren(node: HastNode): void {
  * 記事内の画像を、拡大表示のリンクとキャプションを持つfigureへ変換するrehypeプラグイン。
  *
  * Markdownでは画像の直後に強調を書くだけでキャプションを付けられるようにする。
+ * 英語の原稿(`*.en.md`)では、拡大表示のリンクの名前を英語にする。
  */
 export function rehypeArticleFigures() {
-  return (tree: HastNode): void => {
-    transformChildren(tree);
+  return (tree: HastNode, file: { path?: string }): void => {
+    transformChildren(tree, manuscriptLocaleOf(file.path));
   };
 }

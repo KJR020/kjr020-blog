@@ -1,3 +1,6 @@
+import { documentLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
 const copyIcon = `
   <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -11,18 +14,23 @@ const copiedIcon = `
   </svg>
 `;
 
+/** 表示しているページの言語で書いた、コードブロックの文言を返す */
+function codeBlockText() {
+  return messages[documentLocale()].article;
+}
+
 function createCopyButton(): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy-button";
-  button.setAttribute("aria-label", "コードをコピー");
+  button.setAttribute("aria-label", codeBlockText().copyCode);
   button.innerHTML = copyIcon;
   return button;
 }
 
 function resetCopyButton(button: HTMLButtonElement, status: HTMLElement): void {
   button.classList.remove("copied");
-  button.setAttribute("aria-label", "コードをコピー");
+  button.setAttribute("aria-label", codeBlockText().copyCode);
   button.innerHTML = copyIcon;
   status.textContent = "";
 }
@@ -34,15 +42,15 @@ function bindCopyAction(button: HTMLButtonElement, pre: HTMLPreElement, status: 
     try {
       await navigator.clipboard.writeText(code);
     } catch {
-      button.setAttribute("aria-label", "コピーできませんでした");
-      status.textContent = "コードをコピーできませんでした";
+      button.setAttribute("aria-label", codeBlockText().copyFailed);
+      status.textContent = codeBlockText().codeCopyFailed;
       return;
     }
 
     button.classList.add("copied");
-    button.setAttribute("aria-label", "コピーしました");
+    button.setAttribute("aria-label", codeBlockText().copied);
     button.innerHTML = copiedIcon;
-    status.textContent = "コードをコピーしました";
+    status.textContent = codeBlockText().codeCopied;
 
     window.setTimeout(() => resetCopyButton(button, status), 2000);
   });

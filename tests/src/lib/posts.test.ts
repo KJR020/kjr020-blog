@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublishedPost, sortPostsByNewest } from "@/lib/posts";
+import { findAdjacentPosts, isPublishedPost, sortPostsByNewest } from "@/lib/posts";
 
 describe("isPublishedPost", () => {
   it.each([
@@ -41,5 +41,41 @@ describe("sortPostsByNewest", () => {
 
   it("空配列は空配列を返す", () => {
     expect(sortPostsByNewest([])).toEqual([]);
+  });
+});
+
+describe(findAdjacentPosts, () => {
+  const older = { id: "older", data: { date: new Date("2025-01-01T00:00:00+09:00") } };
+  const current = { id: "current", data: { date: new Date("2026-01-01T00:00:00+09:00") } };
+  const newer = { id: "newer", data: { date: new Date("2026-09-15T00:00:00+09:00") } };
+
+  it("公開日の順で、1つ古い記事と1つ新しい記事を返す", () => {
+    const oldest = { id: "oldest", data: { date: new Date("2024-01-01T00:00:00+09:00") } };
+
+    expect(findAdjacentPosts([newer, oldest, current, older], "current")).toEqual({
+      olderPost: older,
+      newerPost: newer,
+    });
+  });
+
+  it("最も新しい記事の場合、newerPostはundefinedになる", () => {
+    expect(findAdjacentPosts([older, current], "current")).toEqual({
+      olderPost: older,
+      newerPost: undefined,
+    });
+  });
+
+  it("最も古い記事の場合、olderPostはundefinedになる", () => {
+    expect(findAdjacentPosts([current, newer], "current")).toEqual({
+      olderPost: undefined,
+      newerPost: newer,
+    });
+  });
+
+  it("一覧にないIDの場合、どちらもundefinedになる", () => {
+    expect(findAdjacentPosts([older, newer], "missing")).toEqual({
+      olderPost: undefined,
+      newerPost: undefined,
+    });
   });
 });

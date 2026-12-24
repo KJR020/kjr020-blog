@@ -1,0 +1,103 @@
+---
+import Kuri from "@/components/Kuri.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const locale = localeOf(Astro.url.pathname);
+const text = messages[locale].notFound;
+---
+
+<BaseLayout title={text.title} footerMascot={false}>
+  <div class="not-found shell">
+    <!-- 「0」の位置にくりを立たせ、ページの代わりにくりがいる構図にする -->
+    <div class="not-found__code type-display" aria-hidden="true">
+      <span>4</span>
+      <span class="not-found__kuri"><Kuri size="0.72em" /></span>
+      <span>4</span>
+    </div>
+    <h1 class="not-found__title type-heading">{text.heading}</h1>
+    <div class="not-found__actions">
+      <a href={localizePath("/", locale)} class="not-found__primary">{text.home}</a>
+      <a href={localizePath("/posts", locale)} class="arrow-link">
+        {text.posts}
+        <svg class="icon"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: center;
+    gap: var(--phi-1);
+    padding-block: clamp(2.618rem, 1rem + 6vw, 6.854rem) var(--phi-2);
+    text-align: center;
+  }
+
+  .not-found__code {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.04em;
+    color: var(--foreground);
+    font-size: clamp(8rem, 4rem + 16vw, 17.94rem);
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+    /* 末尾の字間の負の値で、絵の中心が枠の中心より右へずれる分を戻す */
+    margin-inline-end: 0.035em;
+  }
+
+  /* 足先を数字のベースラインへ揃える */
+  .not-found__kuri {
+    display: block;
+    margin-block-end: -0.07em;
+    /* 数字の「4」は右より左の空きが広い。その差の0.03emを引き、くりの左右のすき間を揃える */
+    margin-inline: 0.02em -0.01em;
+  }
+
+  .not-found__title {
+    margin: var(--phi-1) 0 0;
+    font-size: var(--font-size-title3);
+    font-weight: var(--font-weight-page-title);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--phi-0) var(--phi-1);
+  }
+
+  .not-found__primary {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    padding-inline: var(--phi-1);
+    border-radius: 999px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .not-found__primary:hover {
+    background: var(--brand);
+  }
+</style>

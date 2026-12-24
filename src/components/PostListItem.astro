@@ -5,6 +5,7 @@
  */
 import PostTitle from "@/components/PostTitle.astro";
 import TagList from "@/components/TagList.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
 import { formatPostDate, formatPostMonthDay } from "@/lib/postDate";
 
 interface Props {
@@ -23,9 +24,12 @@ interface Props {
 
 const { post, headingLevel = 3, dateFormat = "full" } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
-const href = `/posts/${post.id}`;
+const locale = localeOf(Astro.url.pathname);
+const href = localizePath(`/posts/${post.id}`, locale);
 const visibleDate =
-  dateFormat === "monthDay" ? formatPostMonthDay(post.data.date) : formatPostDate(post.data.date);
+  dateFormat === "monthDay"
+    ? formatPostMonthDay(post.data.date, locale)
+    : formatPostDate(post.data.date, locale);
 ---
 
 <article class:list={["post-row", dateFormat === "monthDay" && "post-row--month-day"]}>
