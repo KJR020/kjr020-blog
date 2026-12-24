@@ -100,6 +100,26 @@ test("ダークテーマではダーク用のMermaid図を表示する", async (
   await expect(diagram.locator(".beoe-light svg")).toBeHidden();
 });
 
+test("Mermaid図のラベルを、折り返して枠からはみ出させない", async ({ page }) => {
+  // サイトの書体は図の寸法を測った書体より幅が広く、空白を含む英語のラベルは折り返しやすい
+  await page.goto("/en/posts/__test/article");
+  await page.evaluate(() => document.fonts.ready);
+
+  const labelFrames = page.locator(".article-reading-content > .mermaid .beoe-light foreignObject");
+  const overflowingLabels = await labelFrames.evaluateAll((frames) =>
+    frames
+      .filter((frame) => {
+        const label = frame.firstElementChild;
+        if (!label) return false;
+        return label.getBoundingClientRect().height > frame.getBoundingClientRect().height + 1;
+      })
+      .map((frame) => frame.textContent?.trim()),
+  );
+
+  await expect(labelFrames.filter({ hasText: "Markdown file" })).toHaveCount(1);
+  expect(overflowingLabels).toEqual([]);
+});
+
 test("Mermaid図を本文と同じReading laneへ揃える", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium");
   await page.goto(articlePath);
@@ -557,10 +577,17 @@ test("記事の題名に、Markdownのコードを示す記号を表示しない
   await expect(page).toHaveTitle(/^[^`]+$/);
 });
 
-for (const width of [768, 1440]) {
-  test(`幅${width}pxの画面で、記事の終わりを本文と同じ幅に収める`, async ({ page }) => {
+for (const { language, path, width } of [
+  { language: "日本語", path: articlePath, width: 768 },
+  { language: "日本語", path: articlePath, width: 1440 },
+  { language: "英語", path: `/en${articlePath}`, width: 768 },
+  { language: "英語", path: `/en${articlePath}`, width: 1440 },
+]) {
+  test(`幅${width}pxの画面で、${language}の記事の終わりを本文と同じ幅に収める`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto(articlePath);
+    await page.goto(path);
 
     const box = (selector: string) =>
       page

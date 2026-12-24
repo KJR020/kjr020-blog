@@ -356,19 +356,32 @@ test("本文組版の標本も768pxからMediumの文字サイズを使う", asy
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/design-system/patterns#reading-typography");
 
-  const paragraph = page.locator("#reading-typography .type-candidate p");
-  await expect(paragraph).toHaveCSS("font-size", "17px");
+  const paragraphs = page.locator("#reading-typography .type-candidate p");
+  await expect(paragraphs).toHaveCount(2);
+  for (const paragraph of await paragraphs.all()) {
+    await expect(paragraph).toHaveCSS("font-size", "17px");
+  }
 });
 
-test("本文組版の標本は記事本文と同じ43icの上限で折り返す", async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto("/design-system/patterns#reading-typography");
+for (const { language, locale, measure, lineHeight } of [
+  { language: "和文", locale: "ja", measure: 43, lineHeight: 2 },
+  { language: "英文", locale: "en", measure: 34, lineHeight: 1.75 },
+]) {
+  test(`${language}の本文組版の標本は、記事本文と同じ${measure}icの上限と行高${lineHeight}で組む`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto("/design-system/patterns#reading-typography");
 
-  const paragraph = page.locator("#reading-typography .article-reading-content > p");
-  const width = await paragraph.evaluate((element) => element.getBoundingClientRect().width);
+    const paragraph = page.locator(
+      `#reading-typography .article-reading-content:lang(${locale}) > p`,
+    );
+    const width = await paragraph.evaluate((element) => element.getBoundingClientRect().width);
 
-  expect(width).toBeCloseTo(17 * 43, 0);
-});
+    expect(width).toBeCloseTo(17 * measure, 0);
+    await expect(paragraph).toHaveCSS("line-height", `${17 * lineHeight}px`);
+  });
+}
 
 test("目次は、本文の見出しを同じ順序と文言で並べる", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

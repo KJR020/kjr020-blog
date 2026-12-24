@@ -24,6 +24,13 @@
   line-break: strict;
 }
 
+/* 欧文の文字は全角文字の半分ほどの幅しかないため、和文と同じ幅では1行の文字数が多くなりすぎる。
+   行を短くし、短くした行に合わせて行間も詰める。 */
+.article-reading-content:lang(en) {
+  --article-reading-measure: 34ic;
+  line-height: 1.7;
+}
+
 .article-reading-content > * {
   max-inline-size: min(var(--article-reading-measure), var(--article-reading-lane));
 }
@@ -74,6 +81,12 @@
 /* 図の寸法はビルド時の書体で決まる。書体の幅の差で文字の端が切れないようにする。 */
 .article-reading-content > .mermaid foreignObject {
   overflow: visible;
+}
+
+/* 本文の段落の折り返し方を引き継がせない。Mermaidが1行に収めたラベルを折り返すと、
+   2行目が枠からはみ出す。 */
+.article-reading-content > .mermaid foreignObject p {
+  text-wrap: inherit;
 }
 
 .article-reading-content > .mermaid :is(.node, .classGroup, .actor-box) :is(rect, circle, ellipse, polygon, path),
@@ -363,6 +376,10 @@
   .article-reading-content {
     font-size: 1.0625rem;
     line-height: 2;
+  }
+
+  .article-reading-content:lang(en) {
+    line-height: 1.75;
   }
 }
 

@@ -1,0 +1,156 @@
+---
+import PageHero from "@/components/PageHero.astro";
+import { counterpartPathOf, localeOf } from "@/i18n/locale";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatPostDate } from "@/lib/postDate";
+
+/** 本文は1つの文章として読み直せるよう、言語ごとのページにまとめて書く */
+interface Props {
+  description: string;
+  lastUpdated: { label: string; date: string };
+  sections: {
+    id: string;
+    title: string;
+    items: string[];
+    related?: { title: string; links: { href: string; label: string }[] };
+  }[];
+}
+
+const { description, lastUpdated, sections } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+---
+
+<BaseLayout
+  title="Privacy Policy - KJR020 Blog"
+  counterpartPath={counterpartPathOf(Astro.url.pathname)}
+>
+  <PageHero title="Privacy Policy" description={description}>
+    <p class="policy-updated type-meta">
+      {lastUpdated.label}: <time datetime={lastUpdated.date}>{formatPostDate(new Date(lastUpdated.date), locale)}</time>
+    </p>
+  </PageHero>
+
+  <div class="shell grid-16">
+    <div class="policy">
+      {sections.map(({ id, title, items, related }) => (
+        <section class="policy-section" aria-labelledby={id}>
+          <h2 id={id} class="type-heading">{title}</h2>
+          <ul>
+            {items.map((item) => <li>{item}</li>)}
+          </ul>
+          {related && (
+            <>
+              <h3 class="policy-related-title type-meta">{related.title}</h3>
+              <ul class="policy-links">
+                {related.links.map((link) => (
+                  <li>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label}
+                      <svg class="icon icon--sm"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M7 17 17 7" />
+                        <path d="M8 7h9v9" />
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .policy-updated {
+    margin: var(--phi-0) 0 0;
+  }
+
+  .policy {
+    grid-column: 1 / span 10;
+    counter-reset: policy;
+    max-inline-size: 48rem;
+    padding-block-start: var(--phi-2);
+  }
+
+  .policy-section {
+    counter-increment: policy;
+    display: grid;
+    gap: var(--phi-0);
+    padding-block: var(--phi-2);
+  }
+
+  .policy-section + .policy-section {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .policy-section h2 {
+    margin: 0;
+    font-size: var(--font-size-title2);
+    font-weight: var(--font-weight-section);
+    line-height: var(--lh-tight);
+  }
+
+  .policy-section h2::before {
+    display: block;
+    margin-block-end: var(--phi-neg2);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    content: counter(policy, decimal-leading-zero);
+  }
+
+  .policy-section ul {
+    display: grid;
+    gap: var(--phi-neg2);
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    color: var(--foreground-soft);
+    line-height: 1.9;
+    list-style: disc;
+  }
+
+  .policy-section li::marker {
+    color: var(--muted-foreground);
+  }
+
+  .policy-related-title {
+    margin: var(--phi-0) 0 0;
+    font-weight: 400;
+  }
+
+  .policy-section .policy-links {
+    padding: 0;
+    list-style: none;
+  }
+
+  .policy-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--link);
+    font-size: var(--font-size-small);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
+    text-underline-offset: 0.25em;
+  }
+
+  .policy-links a:hover {
+    color: var(--link-hover);
+    text-decoration-color: currentColor;
+  }
+</style>
