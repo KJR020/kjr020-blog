@@ -1,3 +1,6 @@
+import { documentLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
 const FOOTNOTE_REFERENCE_SELECTOR = ".prose [data-footnote-ref]";
 const FOOTNOTE_BACK_REFERENCE_SELECTOR = ".prose [data-footnote-backref]";
 
@@ -51,9 +54,10 @@ export function enhanceFootnotes(root: ParentNode = document): void {
     reference.dataset.footnoteEnhanced = "true";
   });
 
+  const { backToReference } = messages[documentLocale()].article;
   root
     .querySelectorAll<HTMLAnchorElement>(FOOTNOTE_BACK_REFERENCE_SELECTOR)
     .forEach((backReference) => {
-      backReference.setAttribute("aria-label", "本文の参照位置へ戻る");
+      backReference.setAttribute("aria-label", backToReference);
     });
 }

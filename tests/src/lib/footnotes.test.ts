@@ -1,9 +1,13 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { enhanceFootnotes } from "@/lib/footnotes";
 
 describe("enhanceFootnotes", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+  });
+
+  afterEach(() => {
+    document.documentElement.removeAttribute("lang");
   });
 
   it("脚注参照にプレビューを付け、復帰リンクの読み上げ名を明確にする", () => {
@@ -89,6 +93,20 @@ describe("enhanceFootnotes", () => {
     expect(root.querySelector("[data-footnote-ref]")).toHaveAttribute(
       "aria-describedby",
       "footnote-reference-1-preview",
+    );
+  });
+
+  it("英語のページでは、復帰リンクの読み上げ名を英語にする", () => {
+    document.documentElement.lang = "en";
+    document.body.innerHTML = `
+      <article class="prose"><a data-footnote-backref href="#missing">↩</a></article>
+    `;
+
+    enhanceFootnotes();
+
+    expect(document.querySelector("[data-footnote-backref]")).toHaveAttribute(
+      "aria-label",
+      "Back to the reference in the text",
     );
   });
 });

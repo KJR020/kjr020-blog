@@ -7,9 +7,11 @@ import { ReadAloud } from "@/components/read-aloud";
 import TagList from "@/components/TagList.astro";
 import type { HeadingItem } from "@/components/toc";
 import { hasTableOfContents, TableOfContents } from "@/components/toc";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { formatPostDate } from "@/lib/postDate";
-import { HOME_DESCRIPTION_LINES, SITE_NAME } from "@/lib/siteCopy";
+import { SITE_NAME } from "@/lib/siteCopy";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
@@ -21,6 +23,8 @@ interface Props {
 }
 
 const { post, olderPost, newerPost } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const { site, article: text } = messages[locale];
 const { Content, headings: rawHeadings } = await render(post);
 
 // 目次に載せるのはh2とh3だけにする
@@ -33,11 +37,11 @@ const headings: HeadingItem[] = rawHeadings
   }));
 const showsTableOfContents = hasTableOfContents(headings);
 
-const formattedDate = formatPostDate(post.data.date);
+const formattedDate = formatPostDate(post.data.date, locale);
 
 const adjacentPosts = [
-  olderPost && { label: "前の記事", post: olderPost, direction: "older" as const },
-  newerPost && { label: "次の記事", post: newerPost, direction: "newer" as const },
+  olderPost && { label: text.olderPost, post: olderPost, direction: "older" as const },
+  newerPost && { label: text.newerPost, post: newerPost, direction: "newer" as const },
 ].filter((item) => item !== undefined);
 
 // Giscusの接続先は公開してよい設定値なので、ビルド時の環境変数から埋め込む
@@ -50,7 +54,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 <BaseLayout
   title={`${post.data.title} - ${SITE_NAME}`}
   description={post.data.description}
-  image={`/og/posts/${post.id}.png`}
+  image={localizePath(`/og/posts/${post.id}.png`, locale)}
   ogType="article"
   articleHeadline={post.data.title}
   articlePublishedTime={post.data.date}
@@ -76,7 +80,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
       {showsTableOfContents && (
         <div class="post-mobile-toc lg:hidden">
-          <TableOfContents headings={headings} variant="mobile" client:load />
+          <TableOfContents headings={headings} locale={locale} variant="mobile" client:load />
         </div>
       )}
 
@@ -106,6 +110,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           <aside class="post-desktop-toc hidden lg:block">
             <TableOfContents
               headings={headings}
+              locale={locale}
               variant="desktop"
               avatarSrc="/images/kuri_photo.png"
               avatarAlt=""
@@ -122,15 +127,15 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           <img src="/images/kuri_photo.png" alt="" width="500" height="500" class="post-author__photo" />
           <div>
             <h2 id="post-author-title" class="post-author__name">KJR020</h2>
-            <p class="post-author__bio">{HOME_DESCRIPTION_LINES.join("")}</p>
+            <p class="post-author__bio">{site.authorBio}</p>
           </div>
         </section>
 
         {adjacentPosts.length > 0 && (
-          <nav class="post-pager" aria-label="前後の記事">
+          <nav class="post-pager" aria-label={text.adjacentPosts}>
             {adjacentPosts.map((item) => (
               <a
-                href={`/posts/${item.post.id}`}
+                href={localizePath(`/posts/${item.post.id}`, locale)}
                 class:list={["post-pager__link", `post-pager__link--${item.direction}`]}
                 rel={item.direction === "older" ? "prev" : "next"}
               >
@@ -166,6 +171,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           repoId={giscusRepoId}
           category={giscusCategory}
           categoryId={giscusCategoryId}
+          locale={locale}
           client:only="react"
         />
       </div>

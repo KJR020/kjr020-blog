@@ -1,6 +1,8 @@
 ---
 import PageHero from "@/components/PageHero.astro";
 import PostListItem from "@/components/PostListItem.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPostYear } from "@/lib/postDate";
 import { SITE_NAME } from "@/lib/siteCopy";
@@ -14,6 +16,8 @@ interface Props {
 const VISIBLE_TOPIC_COUNT = 14;
 
 const { posts } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const text = messages[locale].posts;
 const postsByYear = posts.reduce<Record<number, PostSummary[]>>((acc, post) => {
   const year = getPostYear(post.data.date);
   if (!acc[year]) acc[year] = [];
@@ -31,23 +35,23 @@ for (const post of posts) {
   }
 }
 const topics = [...tagCounts.entries()].sort(
-  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"),
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], locale),
 );
 const visibleTopics = topics.slice(0, VISIBLE_TOPIC_COUNT);
 const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
 ---
 
-<BaseLayout title={`Posts - ${SITE_NAME}`} description="すべての記事一覧">
-  <PageHero title="Posts" description="ブログ記事一覧です。" mascot />
+<BaseLayout title={`Posts - ${SITE_NAME}`} description={text.listDescription}>
+  <PageHero title="Posts" description={text.listIntroduction} mascot />
 
   {
     topics.length > 0 && (
       <nav class="topics shell" aria-labelledby="topics-title">
-        <h2 id="topics-title" class="topics__title type-meta">タグ</h2>
+        <h2 id="topics-title" class="topics__title type-meta">{text.tags}</h2>
         <ul class="topics__list">
           {visibleTopics.map(([tag]) => (
             <li>
-              <a href={`/tags/${tag}`} class="topic">
+              <a href={localizePath(`/tags/${tag}`, locale)} class="topic">
                 {tag}
               </a>
             </li>
@@ -55,11 +59,11 @@ const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
         </ul>
         {moreTopics.length > 0 && (
           <details class="topics__more">
-            <summary>ほかのタグ</summary>
+            <summary>{text.moreTags}</summary>
             <ul class="topics__list">
               {moreTopics.map(([tag]) => (
                 <li>
-                  <a href={`/tags/${tag}`} class="topic">
+                  <a href={localizePath(`/tags/${tag}`, locale)} class="topic">
                     {tag}
                   </a>
                 </li>

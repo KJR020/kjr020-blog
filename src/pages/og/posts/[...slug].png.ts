@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ params }) => {
       title: post.data.title,
       url: OG_IMAGE_COPY.url,
     },
+    locale: "ja",
     ...resolveOgImageAssetPaths(),
   });
 

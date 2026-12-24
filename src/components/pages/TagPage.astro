@@ -1,6 +1,8 @@
 ---
 import PageHero from "@/components/PageHero.astro";
 import PostListItem from "@/components/PostListItem.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { SITE_NAME } from "@/lib/siteCopy";
 import type { PostSummary } from "./types";
@@ -11,13 +13,15 @@ interface Props {
 }
 
 const { tag, posts } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const text = messages[locale].posts;
 /** 和文を含まないタグ名は、Postsと同じ欧文の大見出しで組む */
 const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
 ---
 
-<BaseLayout title={`${tag} - ${SITE_NAME}`} description={`${tag}タグの記事一覧`}>
+<BaseLayout title={`${tag} - ${SITE_NAME}`} description={text.taggedDescription(tag)}>
   <PageHero eyebrow="Tag" title={`#${tag}`} display={isLatinTag} mascot>
-    <a href="/posts" class="arrow-link tag-back">
+    <a href={localizePath("/posts", locale)} class="arrow-link tag-back">
       <svg class="icon"
         aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
@@ -32,7 +36,7 @@ const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
         <path d="M19 12H5" />
         <path d="m11 18-6-6 6-6" />
       </svg>
-      すべての記事
+      {text.all}
     </a>
   </PageHero>
   <div class="shell grid-16">

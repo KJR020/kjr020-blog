@@ -1,25 +1,31 @@
 ---
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggleAnimated } from "@/components/theme/ThemeToggleAnimated";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
+const currentPath = Astro.url.pathname;
+const locale = localeOf(currentPath);
+const homePath = localizePath("/", locale);
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/posts", label: "Posts" },
+  { href: homePath, label: "Home" },
+  { href: localizePath("/posts", locale), label: "Posts" },
   { href: "/design-system", label: "Design System" },
   { action: "search" as const, label: "Search" },
   { href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true },
 ];
 
-const currentPath = Astro.url.pathname;
 const isActive = (href: string) => {
-  if (href === "/") return currentPath === "/";
+  // ホームのパスは同じ言語のすべてのページのパスに前方一致するため、完全一致で比べる
+  if (href === homePath) return currentPath === href;
   return currentPath.startsWith(href);
 };
 ---
 
 <header class="site-header">
   <div class="shell site-header__inner">
-    <a href="/" class="site-brand">
+    <a href={homePath} class="site-brand">
       <img
         src="/images/kuri_photo.png"
         alt=""
@@ -30,7 +36,7 @@ const isActive = (href: string) => {
       <span class="site-brand__name">KJR020's Blog</span>
     </a>
     <div class="site-header__actions">
-      <nav class="site-nav" aria-label="サイト">
+      <nav class="site-nav" aria-label={messages[locale].layout.siteNavigation}>
         {navItems.map((item) =>
           item.action === "search" ? (
             <button type="button" data-command-palette-trigger class="site-search">
@@ -80,8 +86,8 @@ const isActive = (href: string) => {
           ),
         )}
       </nav>
-      <MobileMenu navItems={navItems} currentPath={currentPath} client:load />
-      <ThemeToggleAnimated client:load />
+      <MobileMenu navItems={navItems} currentPath={currentPath} locale={locale} client:load />
+      <ThemeToggleAnimated locale={locale} client:load />
     </div>
   </div>
 </header>

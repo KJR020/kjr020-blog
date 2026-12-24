@@ -5,6 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MobileMenu } from "@/components/MobileMenu";
+import { localizePath } from "@/i18n/locale";
 
 const mockNavItems = [
   { href: "/", label: "Home" },
@@ -16,19 +17,19 @@ const mockNavItems = [
 describe("MobileMenu", () => {
   describe("ハンバーガーボタン", () => {
     it("初期状態でハンバーガーアイコンが表示される", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
       expect(button).toBeInTheDocument();
     });
 
     it("aria-expandedが初期状態でfalse", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
       expect(button).toHaveAttribute("aria-expanded", "false");
     });
 
     it("クリックでメニューが開きaria-expandedがtrueになる", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -37,8 +38,18 @@ describe("MobileMenu", () => {
       expect(button).toHaveAttribute("aria-label", "メニューを閉じる");
     });
 
+    it("localeがenの場合、開閉の状態に合わせて英語の名前が変わる", () => {
+      render(<MobileMenu navItems={mockNavItems} locale="en" />);
+      const button = screen.getByRole("button", { name: "Open menu" });
+
+      fireEvent.click(button);
+
+      expect(button).toHaveAccessibleName("Close menu");
+      expect(screen.getByRole("navigation", { name: "Site" })).toBeInTheDocument();
+    });
+
     it("再度クリックでメニューが閉じる", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -51,12 +62,12 @@ describe("MobileMenu", () => {
 
   describe("ナビゲーションリンク", () => {
     it("メニューが閉じている状態ではナビゲーションリンクが非表示", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       expect(screen.queryByRole("link", { name: "Home" })).not.toBeInTheDocument();
     });
 
     it("メニューを開くとナビゲーションリンクが表示される", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -68,7 +79,7 @@ describe("MobileMenu", () => {
     });
 
     it("外部リンクにはtarget=_blankが設定される", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -81,12 +92,22 @@ describe("MobileMenu", () => {
 
   describe("現在地", () => {
     it.each([
-      ["/", "Home"],
-      ["/posts", "Posts"],
-      ["/posts/astro/example", "Posts"],
-    ])("%s では%sをaria-current=pageで示す", (currentPath, currentLabel) => {
-      render(<MobileMenu navItems={mockNavItems} currentPath={currentPath} />);
-      fireEvent.click(screen.getByRole("button", { name: /メニューを開く/ }));
+      { currentPath: "/", locale: "ja", currentLabel: "Home" },
+      { currentPath: "/posts", locale: "ja", currentLabel: "Posts" },
+      { currentPath: "/posts/astro/example", locale: "ja", currentLabel: "Posts" },
+      { currentPath: "/en/", locale: "en", currentLabel: "Home" },
+      { currentPath: "/en/posts/astro/example", locale: "en", currentLabel: "Posts" },
+    ] as const)("$currentPath では$currentLabelをaria-current=pageで示す", ({
+      currentPath,
+      locale,
+      currentLabel,
+    }) => {
+      const navItems = [
+        { href: localizePath("/", locale), label: "Home" },
+        { href: localizePath("/posts", locale), label: "Posts" },
+      ];
+      render(<MobileMenu navItems={navItems} currentPath={currentPath} locale={locale} />);
+      fireEvent.click(screen.getByRole("button"));
 
       for (const label of ["Home", "Posts"]) {
         const link = screen.getByRole("link", { name: label });
@@ -99,7 +120,7 @@ describe("MobileMenu", () => {
     });
 
     it("currentPathがなければどの項目も現在地にしない", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       fireEvent.click(screen.getByRole("button", { name: /メニューを開く/ }));
 
       expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
@@ -108,7 +129,7 @@ describe("MobileMenu", () => {
 
   describe("メニュー自動閉じ", () => {
     it("リンクをクリックするとメニューが閉じる", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -119,7 +140,7 @@ describe("MobileMenu", () => {
     });
 
     it("Escapeキーを押すとメニューが閉じる", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);
@@ -131,7 +152,7 @@ describe("MobileMenu", () => {
     });
 
     it("メニュー外をクリックするとメニューが閉じる", () => {
-      render(<MobileMenu navItems={mockNavItems} />);
+      render(<MobileMenu navItems={mockNavItems} locale="ja" />);
       const button = screen.getByRole("button", { name: /メニューを開く/ });
 
       fireEvent.click(button);

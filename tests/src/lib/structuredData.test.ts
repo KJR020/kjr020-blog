@@ -42,6 +42,7 @@ describe("buildPageStructuredData", () => {
         description: "Astro製ブログにPagefind検索を追加した記録です。",
         datePublished: new Date("2026-01-20T09:30:00+09:00"),
         tags: ["Astro", "Search", "Astro"],
+        locale: "ja",
       },
     });
 
@@ -64,6 +65,24 @@ describe("buildPageStructuredData", () => {
       inLanguage: "ja",
       isPartOf: { "@id": "https://kjr020.dev/#website" },
     });
+  });
+
+  it("英語の記事では、BlogPosting の inLanguage だけが en になる", () => {
+    const structuredData = buildPageStructuredData({
+      pageUrl: "https://kjr020.dev/en/posts/llm/harness-engineering/",
+      siteUrl: "https://kjr020.dev",
+      article: {
+        headline: "Harness engineering",
+        datePublished: new Date("2026-01-20T09:30:00+09:00"),
+        locale: "en",
+      },
+    });
+
+    expect(structuredData["@graph"]).toMatchObject([
+      { "@type": "WebSite", inLanguage: "ja" },
+      { "@type": "Person" },
+      { "@type": "BlogPosting", inLanguage: "en" },
+    ]);
   });
 });
 

@@ -1,8 +1,9 @@
 import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
+import { messages } from "@/i18n/messages";
 import { isPublishedPost, sortPostsByNewest } from "@/lib/posts";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/siteCopy";
+import { SITE_NAME } from "@/lib/siteCopy";
 
 export async function GET(context: APIContext) {
   const sortedPosts = sortPostsByNewest(await getCollection("posts", isPublishedPost));
@@ -12,7 +13,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: SITE_NAME,
-    description: SITE_DESCRIPTION,
+    description: messages.ja.site.description,
     site,
     trailingSlash: false,
     items: sortedPosts.map((post) => ({

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
+import type { Locale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 
 interface PagefindResultData {
@@ -27,9 +29,14 @@ interface SearchResultItem {
   excerpt: string;
 }
 
+interface CommandPaletteProps {
+  locale: Locale;
+}
+
 const PAGEFIND_PATH = "/pagefind/pagefind.js";
 
-function CommandPaletteInner() {
+function CommandPaletteInner({ locale }: CommandPaletteProps) {
+  const text = messages[locale].search;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pagefindRef = useRef<Pagefind | null>(null);
@@ -215,14 +222,14 @@ function CommandPaletteInner() {
             ref={inputRef}
             type="text"
             role="combobox"
-            aria-label="記事を検索"
+            aria-label={text.label}
             aria-autocomplete="list"
             aria-controls="command-palette-results"
             aria-activedescendant={
               results.length > 0 ? `command-palette-result-${activeIndex}` : undefined
             }
             aria-expanded={results.length > 0}
-            placeholder="記事を検索..."
+            placeholder={text.placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             // Noto Sans JPは字面が行の中央より下がるため、その分だけ上へ寄せてアイコンと揃える
@@ -231,7 +238,7 @@ function CommandPaletteInner() {
           {/* 指で操作する端末にはEscキーがないため、代わりに閉じるアイコンを見せる */}
           <button
             type="button"
-            aria-label="検索を閉じる"
+            aria-label={text.close}
             onClick={() => dialogRef.current?.close()}
             className="group -mr-3 inline-flex size-11 shrink-0 items-center justify-end pr-3 text-muted-foreground hover:text-foreground"
           >
@@ -263,17 +270,17 @@ function CommandPaletteInner() {
         >
           {pagefindError && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
-              検索インデックスを読み込めませんでした
+              {text.unavailable}
             </div>
           )}
           {!pagefindError && isLoading && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
-              検索中...
+              {text.searching}
             </div>
           )}
           {!pagefindError && !isLoading && query.trim() && results.length === 0 && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
-              検索結果が見つかりませんでした
+              {text.noResults}
             </div>
           )}
           {!pagefindError &&
@@ -309,7 +316,7 @@ function CommandPaletteInner() {
             ))}
           {!pagefindError && !isLoading && !query.trim() && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
-              キーワードを入力して検索
+              {text.hint}
             </div>
           )}
         </div>

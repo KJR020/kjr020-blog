@@ -1,9 +1,14 @@
 ---
 import Kuri from "@/components/Kuri.astro";
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const locale = localeOf(Astro.url.pathname);
+const text = messages[locale].notFound;
 ---
 
-<BaseLayout title="404 - ページが見つかりません">
+<BaseLayout title={text.title}>
   <div class="not-found shell">
     <!-- 「0」の位置にくりを立たせ、ページの代わりにくりがいる構図にする -->
     <div class="not-found__code type-display" aria-hidden="true">
@@ -11,11 +16,11 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       <span class="not-found__kuri"><Kuri size="0.72em" /></span>
       <span>4</span>
     </div>
-    <h1 class="not-found__title type-heading">お探しのページが見つかりませんでした。</h1>
+    <h1 class="not-found__title type-heading">{text.heading}</h1>
     <div class="not-found__actions">
-      <a href="/" class="not-found__primary">トップへ戻る</a>
-      <a href="/posts" class="arrow-link">
-        記事一覧
+      <a href={localizePath("/", locale)} class="not-found__primary">{text.home}</a>
+      <a href={localizePath("/posts", locale)} class="arrow-link">
+        {text.posts}
         <svg class="icon"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"

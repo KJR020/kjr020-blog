@@ -3,13 +3,17 @@
  * 記事の分類リンク。記事へのリンクとは別の操作対象として、常に輪郭を表示する。
  * 記事行の中でも独立してクリックできるよう、行全体のリンクより前面に置く。
  */
+import { localeOf, localizePath } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
+
 interface Props {
   tags: string[];
   size?: "sm" | "md";
   label?: string;
 }
 
-const { tags, size = "sm", label = "タグ" } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const { tags, size = "sm", label = messages[locale].posts.tags } = Astro.props;
 ---
 
 {
@@ -17,7 +21,7 @@ const { tags, size = "sm", label = "タグ" } = Astro.props;
     <ul class:list={["tag-list", `tag-list--${size}`]} aria-label={label}>
       {tags.map((tag) => (
         <li>
-          <a href={`/tags/${tag}`} class="tag-link">
+          <a href={localizePath(`/tags/${tag}`, locale)} class="tag-link">
             <span class="tag-link__hash" aria-hidden="true">#</span>
             {tag}
           </a>

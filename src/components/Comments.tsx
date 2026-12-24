@@ -1,15 +1,18 @@
 import Giscus from "@giscus/react";
 import { useEffect, useState } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
+import type { Locale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
 interface CommentsProps {
   repo: `${string}/${string}`;
   repoId: string;
   category: string;
   categoryId: string;
+  locale: Locale;
 }
 
-function CommentsInner({ repo, repoId, category, categoryId }: CommentsProps) {
+function CommentsInner({ repo, repoId, category, categoryId, locale }: CommentsProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -44,7 +47,7 @@ function CommentsInner({ repo, repoId, category, categoryId }: CommentsProps) {
   return (
     <section aria-labelledby="comments-title">
       <h2 id="comments-title" className="mb-6 text-xl font-bold">
-        コメント
+        {messages[locale].article.comments}
       </h2>
       <Giscus
         repo={repo}
@@ -57,7 +60,7 @@ function CommentsInner({ repo, repoId, category, categoryId }: CommentsProps) {
         emitMetadata="1"
         inputPosition="top"
         theme={theme}
-        lang="ja"
+        lang={locale}
         loading="lazy"
       />
     </section>

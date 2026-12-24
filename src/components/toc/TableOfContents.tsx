@@ -1,4 +1,5 @@
 import { withStrictMode } from "@/components/withStrictMode";
+import { messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import { MobileTOC } from "./MobileTOC";
 import { TOCList } from "./TOCList";
@@ -12,6 +13,7 @@ import { useScrollSpy } from "./useScrollSpy";
  */
 function TableOfContentsInner({
   headings,
+  locale,
   variant = "responsive",
   className,
   avatarSrc,
@@ -19,6 +21,7 @@ function TableOfContentsInner({
 }: TableOfContentsProps) {
   const headingIds = headings.map((h) => h.id);
   const { activeId } = useScrollSpy(headingIds);
+  const text = messages[locale].article;
 
   // 見出しがない場合は何も表示しない
   if (headings.length === 0) {
@@ -31,16 +34,16 @@ function TableOfContentsInner({
   return (
     <>
       {/* モバイル表示: 折りたたみアコーディオン */}
-      {showsMobile && <MobileTOC headings={headings} activeId={activeId} />}
+      {showsMobile && <MobileTOC headings={headings} locale={locale} activeId={activeId} />}
 
       {/* デスクトップ表示: スティッキーサイドバー */}
       {showsDesktop && (
         <div className={cn("hidden lg:block", "sticky top-24", className)}>
-          <h2 className="mb-4 pl-12 text-xs font-bold text-muted-foreground">目次</h2>
+          <h2 className="mb-4 pl-12 text-xs font-bold text-muted-foreground">{text.contents}</h2>
 
           <nav
             className="max-h-[calc(100vh-11rem)] overflow-y-auto pl-8"
-            aria-label="目次"
+            aria-label={text.contents}
             data-toc-scroll-container="true"
           >
             <TOCList

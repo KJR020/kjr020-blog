@@ -25,9 +25,10 @@ flowchart LR
 - 記事ページの`client:only="react"`指定で、コメント欄をブラウザ側で描画する
 - Giscusの読み込みには遅延読み込みを指定する
 
-## 記事との対応とテーマ
+## 記事との対応、言語、テーマ
 
 - 記事URLの`pathname`を使ってDiscussionを対応づける
+- コメント欄の見出しとGiscusの画面を、ページの言語に合わせる
 - サイトのライトモード・ダークモードにコメント欄のテーマを合わせる
   - `MutationObserver`で`html`要素の`class`属性を監視し、`dark`クラスの有無からテーマを切り替える
 
@@ -44,7 +45,7 @@ Giscusへ渡す設定値は[コメントコンポーネント](../../src/compone
 ## 関連ファイル
 
 - [記事ページ](../../src/components/pages/PostPage.astro) - 環境変数の読み取りとコメント欄の配置
-- [コメントコンポーネント](../../src/components/Comments.tsx) - 表示条件、Giscusへの設定、テーマの連動
+- [コメントコンポーネント](../../src/components/Comments.tsx) - 表示条件、Giscusへの設定、言語とテーマの連動
 - [コメント基盤へのGiscus採用](adr/0001-adopt-giscus.md) - 採用時の前提、比較、判断
 
 ## 参考資料

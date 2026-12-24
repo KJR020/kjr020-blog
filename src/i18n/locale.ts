@@ -1,0 +1,17 @@
+/** 画面の言語。日本語版のURLには接頭辞がなく、英語版は`/en/`の下に置く。 */
+export type Locale = "ja" | "en";
+
+/** URLのパスから、そのページの言語を返す。最初の階層が`en`のページだけを英語とする。 */
+export function localeOf(pathname: string): Locale {
+  return pathname.split("/")[1] === "en" ? "en" : "ja";
+}
+
+/** 日本語版のパスを、指定した言語のパスに変える。 */
+export function localizePath(path: `/${string}`, locale: Locale): string {
+  return locale === "ja" ? path : `/${locale}${path}`;
+}
+
+/** ブラウザで表示しているページの言語を返す。記事を加工するスクリプトから使う。 */
+export function documentLocale(): Locale {
+  return document.documentElement.lang === "en" ? "en" : "ja";
+}

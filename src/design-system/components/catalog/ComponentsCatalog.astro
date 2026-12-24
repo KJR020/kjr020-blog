@@ -279,7 +279,7 @@ const scrapboxPages = [
         <div class="command-option" role="option" aria-selected="false">Astroブログにコールアウト機能を追加した<small>記事表現を拡張する</small></div>
       </div>
       <p class="demo-instruction">このページでも<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>でCommand Paletteを開けます。</p>
-      <CommandPalette client:load />
+      <CommandPalette locale="ja" client:load />
     </div>
     <SourceRow files={["src/components/search/CommandPalette.tsx"]} />
   </div>
@@ -302,7 +302,7 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo navigation-actions-demo">
-      <div><span>Theme Toggle</span><ThemeToggleAnimated client:load /></div>
+      <div><span>Theme Toggle</span><ThemeToggleAnimated locale="ja" client:load /></div>
       <div><span>Mobile Menu</span><button type="button" aria-label="メニューを開く" aria-expanded="false">☰</button></div>
       <dl>
         <div><dt>Theme state</dt><dd>選んだテーマをlocalStorageとhtml要素のclassへ反映する</dd></div>
@@ -400,7 +400,7 @@ const scrapboxPages = [
       </li>
     </ul>
     <div class="demo toc-specimen">
-      <TableOfContents headings={tocHeadings} variant="responsive" client:load />
+      <TableOfContents headings={tocHeadings} locale="ja" variant="responsive" client:load />
       <div class="toc-specimen-summary"><strong>Wide</strong><span>画面内に追従・内部スクロール・常時表示</span><strong>CompactとMedium</strong><span>記事ヘッダー直後・折りたたみ・aria-expanded</span></div>
     </div>
     <SourceRow files={["src/components/toc/TableOfContents.tsx", "src/components/toc/MobileTOC.tsx"]} />
