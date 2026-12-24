@@ -215,6 +215,25 @@
   line-height: var(--lh-body);
 }
 
+/* 音声は、再生する前に何の音声か分かるよう、名前を操作部の上に置く */
+.article-reading-content .article-audio {
+  display: grid;
+  gap: var(--phi-neg2);
+  margin-block: var(--phi-1);
+}
+
+.article-reading-content .article-audio figcaption {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  line-height: var(--lh-body);
+}
+
+.article-audio audio {
+  inline-size: 100%;
+}
+
 .article-image-dialog {
   /* 小さい画像でも、キャプションを読める幅を残す */
   inline-size: fit-content;
