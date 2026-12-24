@@ -3,7 +3,7 @@ import { getTitleOutdent } from "@/lib/titleOutdent";
 
 describe(getTitleOutdent, () => {
   it.for([
-    { title: "Promise.allの使い方", outdent: 0.09 },
+    { title: "Promise.allの使い方", outdent: 0.089 },
     { title: "pytestの使い方", outdent: 0.07 },
     { title: "#設計", outdent: 0.04 },
     { title: "ブログを移管した", outdent: 0.05 },

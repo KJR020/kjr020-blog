@@ -3,7 +3,8 @@
  * 左の空きが0.1emより広い`『`や`ト`は載せない。合わせると、2行目が左へ大きく出るため
  */
 const SIDE_BEARINGS: [pattern: RegExp, bearing: number][] = [
-  [/[BDEFHIKLMNPRU1]/, 0.09],
+  // globals.cssの--cap-side-bearingと同じ値
+  [/[BDEFHIKLMNPRU1]/, 0.089],
   [/[bhiklmnpru]/, 0.07],
   [/[CGOQa678]/, 0.05],
   [/[SZcdegoqz029#]/, 0.04],
