@@ -11,7 +11,7 @@ import { type Browser, chromium, type Page } from "playwright";
 const full = process.argv.includes("--full");
 const directory = await mkdtemp(path.join(tmpdir(), "cosense-cache-"));
 const started = performance.now();
-const expectedCacheControl = "public, max-age=300, s-maxage=600";
+const expectedCacheControl = "public, max-age=300";
 let generation = 1;
 let upstreamCalls = 0;
 let upstreamStatus = 200;
@@ -134,15 +134,21 @@ try {
 
   generation = 2;
   await seed(599);
-  const callsBeforeExpiry = upstreamCalls;
-  assert.equal((await observe("Age=599 HIT")).generation, "generation-2");
+  const callsBeforeRefresh = upstreamCalls;
   generation = 3;
+  assert.equal((await observe("599s HIT")).generation, "generation-2");
+  assert.equal(upstreamCalls, callsBeforeRefresh);
   await delay(2_100);
-  assert.equal((await observe("Age=599 expired MISS")).generation, "generation-3");
-  assert.equal(upstreamCalls, callsBeforeExpiry + 1);
+  assert.equal((await observe("601s HIT and refresh")).generation, "generation-2");
+  assert.equal(upstreamCalls, callsBeforeRefresh + 1);
+  assert.equal((await observe("refreshed HIT")).generation, "generation-3");
+  assert.equal(upstreamCalls, callsBeforeRefresh + 1);
 
-  await seed(599);
+  await seed(86_399);
   upstreamStatus = 503;
+  const refreshFailure = await observe("86399s HIT and refresh failure");
+  assert.equal(refreshFailure.status, 200);
+  assert.equal(refreshFailure.generation, "generation-3");
   await delay(2_100);
   const failure = await observe("expired upstream failure");
   assert.equal(failure.status, 502);
@@ -174,6 +180,15 @@ try {
       expiredRequests: await requests(),
       upstreamCalls,
     }),
+  );
+
+  await seed(10_800);
+  generation = 5;
+  assert.equal((await browserFetch())[0].title, "generation-4");
+  assert.equal(
+    (await browserFetch())[0].title,
+    "generation-5",
+    "A browser must not reuse a list older than 300s",
   );
   await httpPage.close();
 
@@ -211,30 +226,32 @@ try {
     const page = await browser.newPage();
     await page.goto(origin);
     await page.locator('output[data-fetching="false"]').waitFor();
-    generation = 5;
+    generation = 6;
     await observe("full: saved");
     console.log(
       "Full verification waits until 310s and 612s after saving; the production TTL is unchanged.",
     );
     await delay(Math.max(0, 310_000 - (performance.now() - savedAt)));
     await remount(page);
-    assert.equal(await page.locator("output").textContent(), "generation-4");
+    assert.equal(await page.locator("output").textContent(), "generation-5");
     assert.equal(upstreamCalls, callsAtSave);
     await observe("full: 310s shared HIT");
     await delay(Math.max(0, 612_000 - (performance.now() - savedAt)));
     assert.equal(
       await page.locator("output").textContent(),
-      "generation-4",
+      "generation-5",
       "An open page must not periodically update",
     );
     await remount(page);
     assert.equal(await page.locator("output").textContent(), "generation-5");
     assert.equal(upstreamCalls, callsAtSave + 1);
-    await observe("full: 612s shared expired and query remounted");
+    const refreshed = await observe("full: 612s shared HIT and refresh");
+    assert.equal(refreshed.generation, "generation-6");
+    assert.equal(upstreamCalls, callsAtSave + 1);
     await page.close();
   }
   console.log(
-    "PASS: Cache API expiration, browser HTTP freshness, and React Query refetch behavior",
+    "PASS: Cache API refresh and expiration, browser HTTP freshness, and React Query refetch behavior",
   );
 } finally {
   await browser?.close();

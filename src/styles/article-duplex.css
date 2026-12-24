@@ -5,46 +5,16 @@
   --duplex-text: var(--callout-tip);
 }
 
-[data-duplex-figure] .article-figure {
-  inline-size: 100%;
-}
-
-.duplex-panel {
-  display: grid;
-  gap: var(--phi-0);
-  padding: var(--phi-0);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-  font-size: var(--font-size-small);
-  line-height: var(--lh-body);
-}
-
-/* 記事本文の余白(.prose)を打ち消す。CSSの読み込み順に左右されないよう、詳細度を上げる */
-.article-reading-content .duplex-panel :is(p, ol, li, dl, dt, dd, fieldset) {
-  margin: 0;
-  padding: 0;
-}
-
-.duplex-panel [data-kind="user"] {
+[data-duplex-figure] [data-kind="user"] {
   --duplex-color: var(--duplex-user);
 }
 
-.duplex-panel [data-kind="agent"] {
+[data-duplex-figure] [data-kind="agent"] {
   --duplex-color: var(--duplex-agent);
 }
 
-.duplex-panel [data-kind="text"] {
+[data-duplex-figure] [data-kind="text"] {
   --duplex-color: var(--duplex-text);
-}
-
-.duplex-panel .duplex-status {
-  font-weight: var(--font-weight-label);
-}
-
-.duplex-panel .duplex-note {
-  color: var(--muted-foreground);
-  font-size: var(--font-size-caption);
 }
 
 /* ---------- 選択肢 ---------- */
@@ -102,7 +72,7 @@
 }
 
 /* 記事本文の番号(.prose ol)を打ち消す。CSSの読み込み順に左右されないよう、詳細度を上げる */
-.duplex-panel .duplex-pipeline ol {
+.figure-panel .duplex-pipeline ol {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--duplex-gap);
@@ -208,16 +178,6 @@
 }
 
 /* ---------- ストリーム ---------- */
-.duplex-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--phi-neg1);
-}
-
-.duplex-actions button {
-  min-block-size: 2.75rem;
-}
-
 .duplex-talk {
   touch-action: none;
   user-select: none;
