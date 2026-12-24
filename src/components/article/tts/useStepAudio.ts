@@ -35,6 +35,8 @@ export function useStepAudio(path: string) {
     // 止めてから画面が更新されるまでの間に、読み込みが終わることもある
     const isCurrent = () => isPathCurrent && audio === audioRef.current;
     const switchTo = async () => {
+      // 選んだ回の音を読み込む間に、前の回の音が鳴り続けないようにする。位置は残る
+      if (isStepAudio(audio)) audio.pause();
       try {
         const url = await loadOnce(urlsRef.current, path);
         if (!isCurrent()) return;
@@ -43,17 +45,14 @@ export function useStepAudio(path: string) {
         audio.currentTime = position;
         await audio.play();
       } catch {
-        if (!isCurrent()) return;
-        // 前に選んだ回の音が、鳴ったままにならないようにする
-        stop();
-        setStatus("error");
+        if (isCurrent()) setStatus("error");
       }
     };
     void switchTo();
     return () => {
       isPathCurrent = false;
     };
-  }, [path, status, stop]);
+  }, [path, status]);
 
   useEffect(() => stop, [stop]);
 

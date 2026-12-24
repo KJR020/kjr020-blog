@@ -101,6 +101,18 @@ describe("FlowFigure", () => {
     expect(audio.currentTime).toBe(1.5);
   });
 
+  it("聴いている途中でつまみを動かすと、選んだ回の音を読み込む間は、前の回の音を止める", async () => {
+    render(<FlowFigure />);
+    await listen();
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause).mockClear();
+    loadAudioUrl.mockReturnValue(new Promise(() => {}));
+
+    fireEvent.change(slider(), { target: { value: "40" } });
+
+    expect(pause).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "音を止める" })).toBeVisible();
+  });
+
   it("流し始めると音を止め、聴き始めると流れを止める", async () => {
     render(<FlowFigure />);
     await listen();
