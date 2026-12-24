@@ -1,5 +1,6 @@
 ---
 import SourceRow from "../SourceRow.astro";
+import PageSheet from "../specimens/PageSheet.astro";
 import ArticleReadingSpec from "./ArticleReadingSpec.astro";
 
 const codeExample = `const phi = 1.618;
@@ -7,11 +8,11 @@ const spacing = phi ** 2;`;
 ---
 
 <section class="spec" id="article">
-  <h2>7. 記事コンテンツ</h2>
+  <h2>記事コンテンツ</h2>
   <p class="src">記事コンテンツは、Markdownで書いた要素を、役割に合ったHTML構造と共通のスタイルで表示します。読み順と情報の意味を保ちます。</p>
 
   <div class="spec-item" id="markdown-content">
-    <h3>7-1. Markdown本文</h3>
+    <h3>Markdown本文</h3>
     <ul class="src rule-list">
       <li>
         <strong>幅</strong>
@@ -47,7 +48,7 @@ const spacing = phi ** 2;`;
   </div>
 
   <div class="spec-item" id="callout">
-    <h3>7-2. Callout</h3>
+    <h3>Callout</h3>
     <p class="src">Calloutは、本文の流れを止めずに補足を示すために使います。</p>
     <p class="src">remark-calloutで変換します。</p>
     <ul class="src rule-list">
@@ -74,7 +75,7 @@ const spacing = phi ** 2;`;
   </div>
 
   <div class="spec-item" id="link-card">
-    <h3>7-3. Link Card</h3>
+    <h3>Link Card</h3>
     <p class="src">Link Cardは、外部参照の移動先を本文中で示すために使います。</p>
     <p class="src">remark-link-cardで変換します。</p>
     <ul class="src rule-list">
@@ -129,7 +130,7 @@ const spacing = phi ** 2;`;
   </div>
 
   <div class="spec-item" id="code-image">
-    <h3>7-4. Code Copy / Image</h3>
+    <h3>Code Copy / Image</h3>
     <ul class="src rule-list">
       <li>
         <strong>Code block</strong>
@@ -146,7 +147,7 @@ const spacing = phi ** 2;`;
       </li>
     </ul>
     <div class="demo code-image-grid">
-      <div class="code-sample code-sample-inline">
+      <div class="code-sample">
         <div class="article-code-example">
           <span class="article-code-language" aria-label="コードの言語">JavaScript</span>
           <div class="code-block-wrapper">
@@ -167,7 +168,7 @@ const spacing = phi ** 2;`;
 </section>
 
 <section class="spec" id="pages">
-  <h2>8. ページの型</h2>
+  <h2>ページの型</h2>
   <p class="src">
     ページの型は、同じ種類のページで情報の順序と主要な操作をそろえるために定めます。
   </p>
@@ -176,7 +177,8 @@ const spacing = phi ** 2;`;
   </p>
 
   <div class="spec-item" id="home-page">
-    <h3>8-1. ホーム</h3>
+    <h3>ホーム</h3>
+    <div class="sheet-figure"><PageSheet page="home" /></div>
     <p class="src">ホームは、ブログを紹介し、最新の記事とCosenseのメモへ案内します。</p>
     <ul class="src rule-list">
       <li>
@@ -192,13 +194,11 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="ホームのページ構造">
-      <div class="wire"><div class="wire-title"></div><div class="wire-line wire-medium"></div><div class="wire-card"></div><div class="wire-card"></div><div class="wire-line wire-short"></div></div>
-    </article>
   </div>
 
   <div class="spec-item" id="post-archive-page">
-    <h3>8-2. 記事一覧</h3>
+    <h3>記事一覧</h3>
+    <div class="sheet-figure"><PageSheet page="archive" /></div>
     <p class="src">記事一覧は、記事を時系列またはタグで探せるようにします。</p>
     <ul class="src rule-list">
       <li>
@@ -209,15 +209,13 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="記事一覧のページ構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-two-col"><div><div class="wire-card"></div><div class="wire-card"></div></div><div class="wire-line"></div></div></div>
-    </article>
   </div>
 
   <ArticleReadingSpec />
 
   <div class="spec-item" id="search-page">
-    <h3>8-4. 検索ユーティリティ</h3>
+    <h3>検索ユーティリティ</h3>
+    <div class="sheet-figure"><PageSheet page="search" /></div>
     <p class="src">検索はCommand Paletteで提供します。HeaderのSearchを押すか、<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>を押したときに開きます。</p>
     <ul class="src rule-list">
       <li>
@@ -233,13 +231,11 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="検索ユーティリティの構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-card"></div><div class="wire-line"></div><div class="wire-line"></div></div>
-    </article>
   </div>
 
   <div class="spec-item" id="policy-state-page">
-    <h3>8-5. ポリシー・状態</h3>
+    <h3>ポリシー・状態</h3>
+    <div class="sheet-figure"><PageSheet page="notFound" /></div>
     <ul class="src rule-list">
       <li>
         <strong>Privacy Policy</strong>
@@ -254,8 +250,5 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo page-card" aria-label="ポリシー・状態のページ構造">
-      <div class="wire"><div class="wire-title wire-short"></div><div class="wire-card"></div><div class="wire-line wire-medium"></div></div>
-    </article>
   </div>
 </section>

@@ -1,0 +1,73 @@
+---
+import { readToken } from "../../tokens";
+
+/** 余白の標本。φの段を、実際の大きさの正方形にして1本の線の上へ並べる */
+interface Props {
+  steps: readonly { exponent: string; token: string }[];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="spacing-scale">
+  {steps.map(({ exponent, token }) => (
+    <li class="spacing-scale__step">
+      <span class="spacing-scale__square" style={`--size: var(${token})`} aria-hidden="true"></span>
+      <strong>{exponent}</strong>
+      <code>{token}</code>
+      <span>{readToken(token)}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .spacing-scale {
+    display: grid;
+    /* 最後の段だけは列より大きくなるため、正方形の幅をそのまま列の幅にする */
+    grid-template-columns: repeat(7, minmax(0, 1fr)) max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .spacing-scale__step {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    line-height: 1.6;
+  }
+
+  .spacing-scale__square {
+    display: flex;
+    align-items: flex-end;
+    border-block-end: 1px solid var(--foreground);
+  }
+
+  .spacing-scale__square::before {
+    inline-size: var(--size);
+    block-size: var(--size);
+    background: var(--foreground);
+    content: "";
+  }
+
+  .spacing-scale strong {
+    margin-block-start: var(--phi-neg1);
+    color: var(--foreground);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-label);
+  }
+
+  /* 40rem未満では、7等分した列にφ³の正方形(67.8px)が収まらない */
+  @container book (width < 40rem) {
+    .spacing-scale {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 0;
+    }
+
+    .spacing-scale__step:nth-child(n + 4) {
+      padding-block-start: var(--phi-1);
+    }
+  }
+</style>
