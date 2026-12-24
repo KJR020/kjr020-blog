@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import type { AstroIntegration } from "astro";
 
 /**
@@ -25,9 +25,14 @@ function coversCachedCharacter(unicodeRange: string): boolean {
   });
 }
 
-/** Astroはどのページにも同じ`@font-face`を埋め込むため、1ページから全部の書体が分かる */
-function findCachedFontUrls(html: string): string[] {
-  const urls = (html.match(FONT_FACE) ?? []).flatMap((fontFace) => {
+async function readStylesheets(assetsDir: URL): Promise<string> {
+  const files = (await readdir(assetsDir)).filter((file) => file.endsWith(".css"));
+  const stylesheets = files.map((file) => readFile(new URL(file, assetsDir), "utf8"));
+  return (await Promise.all(stylesheets)).join("");
+}
+
+function findCachedFontUrls(css: string): string[] {
+  const urls = (css.match(FONT_FACE) ?? []).flatMap((fontFace) => {
     const url = /url\("([^"]+)"\)/.exec(fontFace)?.[1];
     const unicodeRange = /unicode-range:([^;}]+)/.exec(fontFace)?.[1];
     return url && unicodeRange && coversCachedCharacter(unicodeRange) ? [url] : [];
@@ -48,7 +53,7 @@ export function assetCacheHeaders(): AstroIntegration {
     name: "kjr020:asset-cache-headers",
     hooks: {
       "astro:build:done": async ({ dir }) => {
-        const fontUrls = findCachedFontUrls(await readFile(new URL("index.html", dir), "utf8"));
+        const fontUrls = findCachedFontUrls(await readStylesheets(new URL("_astro/", dir)));
         if (fontUrls.length === 0) throw new Error("英数字を含むWebフォントが見つかりません");
 
         const paths = ["/_astro/*.css", "/_astro/*.js", ...fontUrls];
