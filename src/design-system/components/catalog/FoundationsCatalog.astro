@@ -17,7 +17,7 @@ const colorFields = [
     role: "ページの面",
     text: "--foreground",
     columns: 6,
-    rows: 2,
+    rows: 3,
     inset: { token: "--card", label: "Card", role: "部品の面" },
   },
   {
@@ -26,7 +26,7 @@ const colorFields = [
     role: "本文と主要操作",
     text: "--background",
     columns: 3,
-    rows: 2,
+    rows: 3,
   },
   {
     token: "--link",
@@ -60,6 +60,13 @@ const colorFields = [
     token: "--input",
     label: "Input",
     role: "入力欄の輪郭",
+    text: "--foreground",
+    columns: 3,
+  },
+  {
+    token: "--scrollbar-thumb",
+    label: "Scrollbar thumb",
+    role: "スクロールバーのつまみ",
     text: "--foreground",
     columns: 3,
   },
@@ -262,6 +269,11 @@ const shows = (section: FoundationSection) => sections.includes(section);
             </ul>
           </li>
           <li>赤は、破壊的な操作とエラーに使う</li>
+          <li>スクロールバーは、細い灰色のつまみだけを表示し、つまみが通る溝は塗らない
+            <ul>
+              <li>本文より目立たせないため</li>
+            </ul>
+          </li>
           <li>Calloutの4色は、記事内のCalloutだけに使う</li>
         </ul>
       </li>

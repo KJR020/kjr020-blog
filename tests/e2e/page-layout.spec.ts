@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "playwright/test";
+import { expect, type Locator, type Page, test } from "playwright/test";
+import { measureDifference, readPixels } from "./helpers/pixels";
 
 /** 要素の内容領域の左右の端 */
 async function getContentEdges(locator: Locator) {
@@ -36,6 +37,45 @@ for (const width of [375, 1024, 1440]) {
 
     expect(catalog.left).toBeCloseTo(header.left, 0);
     expect(catalog.right).toBeCloseTo(header.right, 0);
+  });
+}
+
+/** 題名の先頭の字が見え始める位置。枠の左端ではなく、描かれた字の左端を測る */
+async function findFirstLetterLeft(page: Page, title: Locator): Promise<number> {
+  const { left, top, height } = await title.evaluate((element) => {
+    const textNodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, (node) =>
+      node.nodeValue?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+    );
+    const textNode = textNodes.nextNode() as Text;
+    const start = textNode.data.search(/\S/);
+    const range = document.createRange();
+    range.setStart(textNode, start);
+    range.setEnd(textNode, start + 1);
+    return range.getBoundingClientRect();
+  });
+  const x = Math.floor(left) - 10;
+  const rows = await readPixels(page, { x, y: top, width: 40, height });
+  const background = rows[0][0];
+  const firstInkColumn = rows[0].findIndex((_, column) =>
+    rows.some((row) => measureDifference(row[column], background) > 80),
+  );
+  return x + firstInkColumn;
+}
+
+for (const { name, path } of [
+  { name: "記事の題名", path: "/posts/__test/long-toc" },
+  { name: "日本語を含むタグの題名", path: "/__test/tags/アーキテクチャ" },
+]) {
+  test(`${name}は、先頭の字の左端を罫線の左端に揃える`, async ({ page }) => {
+    // タグの題名は下から送り出されるため、動きを止めて最後の位置で測る
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const line = (await getContentEdges(page.locator("header .shell").first())).left;
+
+    const letterLeft = await findFirstLetterLeft(page, page.locator("h1"));
+
+    expect(Math.abs(letterLeft - line)).toBeLessThanOrEqual(1);
   });
 }
 

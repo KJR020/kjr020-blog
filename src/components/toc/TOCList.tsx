@@ -15,29 +15,40 @@ export function TOCList({
 }: TOCListProps) {
   const activeRef = useRef<HTMLLIElement>(null);
 
-  // アクティブ項目が変わったら、TOCサイドバー内で見える位置にスクロール
+  // アクティブ項目か画面の高さが変わったら、TOCサイドバー内で見える位置にスクロール
   useEffect(() => {
-    if (!activeId || !activeRef.current) return;
+    const currentItem = activeRef.current;
+    const scrollContainer = currentItem?.closest<HTMLElement>("[data-toc-scroll-container]");
+    if (!activeId || !currentItem || !scrollContainer) return;
 
-    const scrollContainer = activeRef.current.closest<HTMLElement>("[data-toc-scroll-container]");
-    if (!scrollContainer) return;
+    const keepVisible = (item: HTMLElement) => {
+      const itemRect = item.getBoundingClientRect();
+      const containerRect = scrollContainer.getBoundingClientRect();
+      // 上下のぼかしに重なると読めないため、ぼかしの分(scroll-padding)だけ内側に収める
+      const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(scrollContainer);
+      const visibleTop = containerRect.top + (Number.parseFloat(scrollPaddingTop) || 0);
+      const visibleBottom = containerRect.bottom - (Number.parseFloat(scrollPaddingBottom) || 0);
+      const offset =
+        itemRect.top < visibleTop
+          ? itemRect.top - visibleTop
+          : itemRect.bottom > visibleBottom
+            ? itemRect.bottom - visibleBottom
+            : 0;
 
-    const itemRect = activeRef.current.getBoundingClientRect();
-    const containerRect = scrollContainer.getBoundingClientRect();
-    // 上下の余白は薄く見せる範囲なので、項目をその内側に収める
-    const { paddingTop, paddingBottom } = getComputedStyle(scrollContainer);
-    const visibleTop = containerRect.top + (Number.parseFloat(paddingTop) || 0);
-    const visibleBottom = containerRect.bottom - (Number.parseFloat(paddingBottom) || 0);
-    const offset =
-      itemRect.top < visibleTop
-        ? itemRect.top - visibleTop
-        : itemRect.bottom > visibleBottom
-          ? itemRect.bottom - visibleBottom
-          : 0;
+      if (offset !== 0) {
+        scrollContainer.scrollBy({ behavior: "smooth", top: offset });
+      }
+    };
 
-    if (offset !== 0) {
-      scrollContainer.scrollBy({ behavior: "smooth", top: offset });
-    }
+    // キーボードで選んでいる項目があれば優先する。現在位置に合わせると、選んだ項目が画面外へ流れる
+    const handleResize = () => {
+      const focusedItem = scrollContainer.querySelector(":focus-visible")?.closest("li");
+      keepVisible(focusedItem ?? currentItem);
+    };
+
+    keepVisible(currentItem);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [activeId]);
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();

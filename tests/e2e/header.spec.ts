@@ -253,7 +253,8 @@ test("Wideでは、写真を1列目、移動先を5列目、検索を13〜15列�
     await page.goto("/");
     const { columns, photo, navigation, search } = await measureHeader(page);
 
-    expect(Math.abs(photo.left - columns.first), `${width}px`).toBeLessThanOrEqual(1);
+    // 丸い写真は、列に揃えると題名より内側に見えるため、2px外へ出す
+    expect(photo.left - columns.first, `${width}px`).toBeCloseTo(-2, 1);
     expect(Math.abs(navigation.left - columns.fifth), `${width}px`).toBeLessThanOrEqual(1);
     expect(Math.abs(search.box.left - columns.thirteenth), `${width}px`).toBeLessThanOrEqual(1);
     expect(Math.abs(search.box.right - columns.fifteenthEnd), `${width}px`).toBeLessThanOrEqual(1);
@@ -319,19 +320,45 @@ test("Headerのボタンを、写真と同じ高さに置く", async ({ page }) 
   }
 });
 
-test("テーマ切り替えのアイコンの右端を、内容の右端に揃える", async ({ page }) => {
+test("丸い写真を、内容の左端より2px外へ出す", async ({ page }) => {
   await page.goto("/");
 
-  const icon = page.getByRole("button", { name: "テーマを切り替える" }).locator("svg").first();
-  await expect(icon).toBeAttached();
-  const difference = await icon.evaluate((element) => {
+  const difference = await page.locator(".site-brand img").evaluate((element) => {
     const footer = document.querySelector(".site-footer__legal");
     if (!footer) throw new Error("Footerがありません");
-    return element.getBoundingClientRect().right - footer.getBoundingClientRect().right;
+    return element.getBoundingClientRect().left - footer.getBoundingClientRect().left;
   });
 
-  expect(Math.abs(difference)).toBeLessThanOrEqual(1);
+  expect(difference).toBeCloseTo(-2, 1);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`${colorScheme}で、テーマ切り替えのアイコンの絵の右端を、内容の右端に揃える`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "テーマを切り替える" });
+    await expect(button).toBeVisible();
+
+    const difference = await button.evaluate((element) => {
+      const icon = [...element.querySelectorAll("svg")].find(
+        (svg) => getComputedStyle(svg).opacity === "1",
+      );
+      const footer = document.querySelector(".site-footer__legal");
+      if (!icon || !footer) throw new Error("アイコンかFooterがありません");
+      // 形の大きさは線の太さを含まないため、線の半分を足して、見える端にする
+      const scale = icon.getBoundingClientRect().width / icon.viewBox.baseVal.width;
+      const lineWidth = Number.parseFloat(getComputedStyle(icon).strokeWidth) * scale;
+      const shapeRight = Math.max(
+        ...[...icon.children].map((shape) => shape.getBoundingClientRect().right),
+      );
+      return shapeRight + lineWidth / 2 - footer.getBoundingClientRect().right;
+    });
+
+    expect(Math.abs(difference)).toBeLessThanOrEqual(0.5);
+  });
+}
 
 test("狭い画面でも、検索を閉じる印をダイアログの余白の内側に収める", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
