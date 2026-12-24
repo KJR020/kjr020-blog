@@ -226,10 +226,9 @@ const isActive = (href: string) => {
     color: var(--foreground);
   }
 
-  /* 現在地はリンク色・太さと、下の点で示す */
+  /* 現在地はリンク色と、下の点で示す。太くすると文字の幅が変わり、ページを移ったときに隣の項目が動く */
   .site-nav__link[aria-current="page"] {
     color: var(--link);
-    font-weight: 600;
   }
 
   .site-nav__link[aria-current="page"]::after {

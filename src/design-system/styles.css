@@ -1038,7 +1038,7 @@ ol.rule-list {
 
 .nav-demo a:hover,
 .nav-demo button:hover { background: var(--accent); color: var(--accent-foreground); }
-.nav-demo a.is-active { color: var(--link); font-weight: 600; }
+.nav-demo a.is-active { color: var(--link); }
 
 .command-demo {
   display: grid;
