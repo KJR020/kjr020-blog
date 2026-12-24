@@ -17,6 +17,7 @@ import { readAloudAudio } from "./src/integrations/readAloudAudio.ts";
 import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
+import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 
 /** @type {Record<string, string>} */
@@ -103,6 +104,7 @@ export default defineConfig({
       remarkPlugins: createRemarkPlugins({ linkCardFetchMode }),
       rehypePlugins: [
         [rehypeImageSizes, { publicDir: new URL("./public/", import.meta.url) }],
+        rehypeLinkCardsWithoutImage,
         rehypeArticleFigures,
         rehypeArticleCode,
         [rehypeMermaid, { strategy: "inline", darkScheme: "class" }],
