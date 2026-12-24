@@ -216,7 +216,8 @@ const isActive = (href: string) => {
     block-size: 2.25rem;
     align-items: center;
     gap: 0.25rem;
-    padding-inline: 0.75rem;
+    /* 横並びにする最小幅では、スクロールバーが幅を取ると全項目が1行に収まらないため、余白を詰める */
+    padding-inline: var(--phi-neg1);
     border-radius: 999px;
     color: var(--muted-foreground);
     font-size: 0.875rem;
@@ -290,6 +291,10 @@ const isActive = (href: string) => {
   }
 
   @media (min-width: 60rem) {
+    .site-nav__link {
+      padding-inline: 0.75rem;
+    }
+
     .site-search__kbd {
       display: inline-flex;
     }

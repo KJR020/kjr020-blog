@@ -105,6 +105,22 @@ test.describe("ナビゲーションを横に並べる最小幅での表示", ()
     // 折り返すと項目の高さ(2.25rem)を超える
     expect(navHeight).toBeLessThanOrEqual(36);
   });
+
+  test("スクロールバーが幅を取る環境でも、ブログ名を折り返さない", async ({ page }) => {
+    // 現在地の太字で項目の合計が最も広くなるページを使う
+    await page.goto("/design-system");
+    // テストのブラウザは幅を取るスクロールバーを出さないため、同じ幅の余白で再現する
+    await page.addStyleTag({ content: "body { padding-inline-end: 17px; }" });
+
+    const lineCount = await page.locator(".site-brand__name").evaluate((name) => {
+      return (
+        name.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(name).lineHeight)
+      );
+    });
+
+    // 項目は折り返さないため、幅が足りないとブログ名が2行になる
+    expect(lineCount).toBe(1);
+  });
 });
 
 test.describe("デスクトップビューポートでの表示", () => {
