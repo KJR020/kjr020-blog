@@ -103,3 +103,11 @@ test.describe("題名の大きさ", () => {
     expect((await measureTitle(page.locator("h1"))).fontSize).toBeCloseTo(21.8, 1);
   });
 });
+
+test("404とプライバシーポリシーの見出しを、仕様で決めた太さで表示する", async ({ page }) => {
+  await page.goto("/__test/404");
+  await expect(page.locator("h1")).toHaveCSS("font-weight", "900");
+
+  await page.goto("/privacy");
+  await expect(page.locator(".policy-section h2").first()).toHaveCSS("font-weight", "800");
+});
