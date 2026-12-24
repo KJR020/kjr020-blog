@@ -174,14 +174,17 @@ Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(N
   - 左右を同じ余白にすると、枠の中に余白を持つアイコンの側が広く空き、文字が片側へ寄って見えるため
   - Headerの検索ボタンは、見える端で測って左12px・間8px・右16pxにする。`⌘K`を表示する幅では、右の余白を`⌘K`の上下の隙間に合わせる
 - 端に置くアイコンは、押せる範囲やSVGの枠ではなく、アイコンの絵で端を揃える
-- 欧文の大見出しは、枠ではなく字の左端を罫線の左端に揃える
-  - Noto Sans JPの太い`K`・`P`・`N`は字の左に0.089emの空きを持ち、枠を揃えると字が右へずれて見えるため
+  - Headerの左端の写真だけは、罫線の左端より2px外へ出す。丸い形は左端の一点しか線に触れず、枠を揃えると題名より内側に見えるため
+- 欧文の大見出しと、記事とTagの題名は、枠ではなく字の左端を罫線の左端に揃える
+  - 字は左に空きを持ち、枠を揃えると字が右へずれて見えるため。Noto Sans JPの太い`K`・`P`・`N`の空きは0.089emで、`A`・`V`にはほとんどない
+  - 記事とTagの題名は、先頭の字の空きの分だけ、題名全体を左へ出す
+  - 左の空きが0.1emより広い`『`や`ト`などで始まる題名は、動かさない。合わせると、2行目が罫線より左へ大きく出るため
 - 入れ子の角丸は、内側の半径を「外側の半径 − 隙間」にする
   - 曲線の間隔が一定になり、隙間が均等に見えるため
 
 ### 関連実装
 
-[globals.css](../../src/styles/globals.css)、[PostListItem.astro](../../src/components/PostListItem.astro)、[PageHero.astro](../../src/components/PageHero.astro)
+[globals.css](../../src/styles/globals.css)、[PostListItem.astro](../../src/components/PostListItem.astro)、[PageHero.astro](../../src/components/PageHero.astro)、[titleOutdent.ts](../../src/lib/titleOutdent.ts)
 
 ## モーション
 

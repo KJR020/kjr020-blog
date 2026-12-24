@@ -1,0 +1,27 @@
+/**
+ * 字の左端が、字の枠から内側に入っている幅(em)。Noto Sans JPの太さ900を`palt`で詰めて実測した値。
+ * 左の空きが0.1emより広い`『`や`ト`は載せない。合わせると、2行目が左へ大きく出るため
+ */
+const SIDE_BEARINGS: [pattern: RegExp, bearing: number][] = [
+  [/[BDEFHIKLMNPRU1]/, 0.09],
+  [/[bhiklmnpru]/, 0.07],
+  [/[CGOQa678]/, 0.05],
+  [/[SZcdegoqz029#]/, 0.04],
+  [/[JTWXfstvwxy345]/, 0.02],
+  [
+    /[ぁあいぅぇきぎくぐけげこごさざどにはばぱほぼぽまもゅゆよらりァアゥウェキギゾニミュョヮワヱヲヴ]/,
+    0.08,
+  ],
+  [
+    /[うおかがそぞただちぢなぬねのひびぴみむめゃるれろゎわゐゑをィエォオカガサザシジセゼソダチヂッテナネノフブプボポメモャユラヰン]/,
+    0.05,
+  ],
+  [/[えすずせぜっつづてでへべぺょんイクグケゲスズタツヅデヌハバパヘベペホマムルヵヶヤ]/, 0.02],
+  [/\p{Script=Han}/u, 0.02],
+];
+
+/** 題名の先頭の字の左端を罫線の左端に揃えるために、題名を左へ出す量(em) */
+export function getTitleOutdent(title: string): number {
+  const [firstCharacter = ""] = title;
+  return SIDE_BEARINGS.find(([pattern]) => pattern.test(firstCharacter))?.[1] ?? 0;
+}
