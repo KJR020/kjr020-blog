@@ -111,6 +111,7 @@
    */
   --text-page-title: clamp(2.618rem, 1.6rem + 4vw, 4.236rem); /* φ² → φ³ */
   --text-article-title: clamp(1.875rem, 1.552rem + 1.378vw, 2.618rem); /* 30px → φ² */
+  --text-article-title-min: calc(var(--text-article-section) * 1.09); /* 24px → 28.2px。h2との差を保つ */
   --text-article-section: clamp(1.375rem, 1.144rem + 0.988vw, 1.618rem); /* 22px → φ */
   --text-article-subsection: clamp(1.125rem, 0.985rem + 0.598vw, 1.272rem); /* 18px → √φ */
   --text-feature-title: clamp(1.272rem, 1rem + 1.1vw, 2.058rem); /* √φ → φ√φ */
@@ -306,6 +307,8 @@
   text-wrap: balance;
   /* 日本語の文節の途中で改行しない（対応ブラウザのみ） */
   word-break: auto-phrase;
+  /* 長い語の幅でflexやgridの列が広がらないよう、最小幅の計算でも折れるものとして扱わせる */
+  overflow-wrap: anywhere;
 }
 
 /* 欧文・数字の大見出し。字間を詰め、太いウェイトで面として見せる */

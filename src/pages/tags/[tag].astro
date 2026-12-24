@@ -32,7 +32,7 @@ const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
 ---
 
 <BaseLayout title={`${tag} - ${SITE_NAME}`} description={`${tag}タグの記事一覧`}>
-  <PageHero eyebrow="Tag" title={`#${tag}`} display={isLatinTag} mascot>
+  <PageHero eyebrow="Tag" title={`#${tag}`} display={isLatinTag} singleLine mascot>
     <a href="/posts" class="arrow-link tag-back">
       <svg class="icon"
         aria-hidden="true"

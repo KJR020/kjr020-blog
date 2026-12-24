@@ -1,6 +1,6 @@
 ---
-/** 記事の題名。「生成AI」のような語を途中で改行せず、狭い画面では長い語を意味の切れ目で折る。 */
-import { splitAtBreakPoints, splitTitle } from "@/lib/titleSegments";
+/** 記事の題名。「生成AI」のような語を途中で改行しない。 */
+import { splitTitle } from "@/lib/titleSegments";
 
 interface Props {
   title: string;
@@ -9,6 +9,4 @@ interface Props {
 const segments = splitTitle(Astro.props.title);
 ---
 
-{segments.map(({ text, keepTogether }) => keepTogether
-  ? <span class="whitespace-nowrap">{text}</span>
-  : splitAtBreakPoints(text).map((part, index) => <>{index > 0 && <wbr class="md:hidden" />}{part}</>))}
+{segments.map(({ text, keepTogether }) => keepTogether ? <span class="whitespace-nowrap">{text}</span> : text)}
