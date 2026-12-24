@@ -96,13 +96,12 @@ const isActive = (href: string) => {
     font-family: var(--font-ui);
     /* ページごとのbodyの行間を引き継ぐと、文字の高さがページ間でずれる */
     line-height: 1.5;
-    view-transition-name: site-header;
   }
 
   /*
    * iOS Safariはステータスバーの裏にもページを描くため、ヘッダーの面を上へはみ出させて覆う。
    * 下端はヘッダーの透明な境界線と重ね、本文が見える隙間を作らない。
-   * 本文の文字がヘッダーの文字と重なって見えないよう、面は不透明にする。
+   * 本文の文字がヘッダーの文字と重なって読みにくくならないよう、半透明の面の後ろをぼかす。
    * 負のz-indexの面はヘッダー自身の境界線より上に描かれるため、見える境界線はこの面に持たせる
    */
   .site-header::before {
@@ -111,7 +110,9 @@ const isActive = (href: string) => {
     inset-block: -6rem -1px;
     inset-inline: 0;
     border-block-end: 1px solid transparent;
-    background: var(--background);
+    background: color-mix(in oklab, var(--background) 80%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+    backdrop-filter: saturate(1.4) blur(16px);
     content: "";
   }
 
@@ -142,6 +143,11 @@ const isActive = (href: string) => {
     align-items: center;
     justify-content: space-between;
     gap: var(--phi-0);
+    /*
+     * .site-headerに付けると、面のぼかしがヘッダーの中だけを対象にし、本文がぼけなくなる
+     * （名前を付けた要素はbackdrop rootになる）
+     */
+    view-transition-name: site-header;
   }
 
   .site-brand {
@@ -232,9 +238,13 @@ const isActive = (href: string) => {
     display: inline-flex;
     block-size: 2.25rem;
     align-items: center;
-    gap: 0.5rem;
+    /*
+     * 虫眼鏡の絵は枠より約2px内側にある。輪郭線の1pxも含めて、
+     * 見える余白を「左12px・間8px・右16px」にする
+     */
+    gap: 0.375rem;
     margin-inline: 0.382rem;
-    padding-inline: 0.75rem;
+    padding-inline: 0.5625rem 0.9375rem;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--card);

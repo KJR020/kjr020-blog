@@ -149,7 +149,7 @@ for (const { width, reason } of [
   { width: 768, reason: "⌘Kを表示しない幅" },
   { width: 1280, reason: "⌘Kを表示する幅" },
 ]) {
-  test(`検索ボタンの中身を、左右の余白が釣り合う位置に置く: ${reason}`, async ({
+  test(`検索ボタンの中身を、アイコンと文字の見える端で釣り合わせる: ${reason}`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "デスクトップのナビゲーションだけの表示");
@@ -158,25 +158,33 @@ for (const { width, reason } of [
 
     const gaps = await page.locator(".site-search").evaluate((button) => {
       const outer = button.getBoundingClientRect();
-      const icon = button.querySelector("svg")?.getBoundingClientRect();
+      const lens = button.querySelector("svg circle")?.getBoundingClientRect();
+      const handle = button.querySelector("svg path")?.getBoundingClientRect();
       const shortcut = button.querySelector("kbd")?.getBoundingClientRect();
       const label = document.createRange();
       const labelNode = [...button.childNodes].find(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
       );
-      if (!icon || !labelNode) throw new Error("検索ボタンのアイコンかラベルがありません");
+      if (!lens || !handle || !labelNode) {
+        throw new Error("検索ボタンのアイコンかラベルがありません");
+      }
       label.selectNodeContents(labelNode);
+      const labelBox = label.getBoundingClientRect();
 
       return {
-        left: icon.left - outer.left,
-        right: outer.right - label.getBoundingClientRect().right,
+        left: lens.left - outer.left,
+        between: labelBox.left - handle.right,
+        right: outer.right - labelBox.right,
         shortcutRight: shortcut?.width ? outer.right - shortcut.right : undefined,
         shortcutTop: shortcut?.width ? shortcut.top - outer.top : undefined,
       };
     });
 
+    // 形の大きさは線の太さを含まないため、1pxの差を許す
+    expect(Math.abs(gaps.left - 12)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.between - 8)).toBeLessThanOrEqual(1);
     if (gaps.shortcutRight === undefined || gaps.shortcutTop === undefined) {
-      expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+      expect(Math.abs(gaps.right - 16)).toBeLessThanOrEqual(1);
     } else {
       expect(Math.abs(gaps.shortcutRight - gaps.shortcutTop)).toBeLessThanOrEqual(1);
     }
@@ -212,4 +220,29 @@ test("狭い画面でも、検索欄のEscをダイアログの余白の内側�
   });
 
   expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+});
+
+test("Headerの面の後ろにある本文を、ぼかしの対象にする", async ({ page }) => {
+  await page.goto("/");
+
+  // 名前を付けた要素の内側では、外側の本文がぼかしの対象から外れる
+  const { backdropFilter, namedAncestors } = await page
+    .locator(".site-header")
+    .evaluate((header) => {
+      const namedAncestors: string[] = [];
+      for (let element: Element | null = header; element; element = element.parentElement) {
+        const name = getComputedStyle(element).viewTransitionName;
+        // ルート要素の既定の名前は、ページ全体を含むため影響しない
+        if (name !== "none" && element !== document.documentElement) {
+          namedAncestors.push(name);
+        }
+      }
+      return {
+        backdropFilter: getComputedStyle(header, "::before").backdropFilter,
+        namedAncestors,
+      };
+    });
+
+  expect(backdropFilter).toContain("blur");
+  expect(namedAncestors).toEqual([]);
 });
