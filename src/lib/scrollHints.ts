@@ -13,15 +13,8 @@ const ARROW_PATHS: Record<Direction, string> = {
 
 /** 記事の表のうち、横に長いものの下へ、位置を示す線と矢印を付ける。 */
 export function enhanceArticleTables(article: ParentNode): void {
-  for (const table of article.querySelectorAll<HTMLTableElement>("table")) {
-    if (table.closest(".article-table")) continue;
-
-    // 表の下の余白に重ねて置き、後ろの本文を動かさない
-    const frame = document.createElement("div");
-    frame.className = "article-table";
-    table.replaceWith(frame);
-    frame.append(table);
-    addScrollHint(table);
+  for (const scroller of article.querySelectorAll<HTMLElement>(".article-table__scroll")) {
+    addScrollHint(scroller);
   }
 }
 

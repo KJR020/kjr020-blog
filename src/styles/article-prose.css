@@ -176,13 +176,16 @@
 }
 
 /* 表スタイル */
-.prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: var(--phi-1);
-  margin-bottom: var(--phi-1);
-  display: block;
+.prose .article-table {
+  margin-block: var(--phi-1);
+}
+
+.prose .article-table__scroll {
   overflow-x: auto;
+}
+
+.prose table {
+  border-collapse: collapse;
   font-size: 0.9375rem;
   line-height: 1.7;
 }

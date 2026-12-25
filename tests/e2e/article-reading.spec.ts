@@ -1,4 +1,4 @@
-import { expect, test } from "playwright/test";
+import { expect, type Locator, test } from "playwright/test";
 
 const articlePath = "/posts/__test/article";
 
@@ -486,6 +486,49 @@ for (const width of [320, 375]) {
     }
   });
 }
+
+for (const width of [375, 768, 1280]) {
+  test(`幅${width}pxの画面で、列の少ない表の右端を本文に揃える`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(articlePath);
+    const content = page.locator(".article-reading-content");
+    // 列を短い語だけにし、内容の幅を本文より狭くする
+    const table = content.locator("table").first();
+    await table.evaluate((element) => {
+      for (const cell of element.querySelectorAll("th, td")) cell.textContent = "語";
+    });
+
+    const paragraph = await content.locator(":scope > p").first().boundingBox();
+    const row = await table.locator("tr").first().boundingBox();
+
+    expect(row?.x).toBeCloseTo(paragraph?.x ?? 0, 0);
+    expect(row?.width).toBeCloseTo(paragraph?.width ?? 0, 0);
+  });
+}
+
+test("図のキャプションの下に、節の区切りと同じ罫線を引かない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  await expect(page.locator(".article-figure figcaption").last()).toHaveCSS(
+    "border-bottom-width",
+    "0px",
+  );
+});
+
+test("狭い画面のリンクカードは、横長の画像だけを省き、文章に幅を使う", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/design-system/patterns#link-card");
+  const landscape = page.locator(".link-card-specimens .rlc-container--landscape");
+  const textOnly = page.locator(".link-card-specimens .rlc-container--text");
+  const textWidth = async (card: Locator) => (await card.locator(".rlc-info").boundingBox())?.width;
+
+  await expect(page.locator(".link-card-specimens .rlc-image").first()).toBeVisible();
+  await expect(landscape.locator(".rlc-image")).toBeHidden();
+  expect(await textWidth(landscape)).toBe(await textWidth(textOnly));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(landscape.locator(".rlc-image")).toBeVisible();
+});
 
 test("入れ子の箇条書きは、次の項目より親の項目の近くに置く", async ({ page }) => {
   await page.goto(articlePath);

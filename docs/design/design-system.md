@@ -450,6 +450,8 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
 
 英文では本文幅の上限を34ic(約578px)にし、行高も日本語より詰める。題名の下の説明文も、日本語の1.90に対して英文では1.65にする。日本語のWideと同じ43icでは1行が平均94文字になり、次の行頭を見失いやすい。34icでは平均72文字に収まる。
 
+表は、列が少なくても本文と同じ幅まで広げ、罫線の右端を本文に揃える。表ごとに右端が変わると、本文の右端が乱れて見えるため。本文より広い表は、Wide laneの右端まで広げる。
+
 本文幅の上限は、本文の文字サイズで1回だけ計算し、見出し、脚注、図、リンクカードにも同じ長さを使う。要素ごとの文字サイズで計算すると、見出しの罫線と脚注の罫線の右端が本文と揃わないため。
 
 本文には`line-break: strict`を指定し、長音と小書きの仮名を行頭に置かない。`text-wrap: pretty`も指定し、最後の行に1〜2字だけが残るのを避ける。
@@ -463,6 +465,7 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
   - 小さい画像を引き伸ばすと、GIFやスクリーンショットがぼやけるため
   - 枠だけを本文幅に残すと、画像の右側に何もない領域ができるため
 - キャプションには説明文だけを表示し、連番ラベルは付けない
+- 図と動画のキャプションの下には、罫線を引かない。節の区切り線と同じに見え、話が切れたように感じるため
 - 画像は原寸へのリンクとする。JavaScript利用時はDialogで拡大し、閉じた後は画像リンクへフォーカスを戻す
 - 拡大表示の枠は画像の幅に合わせ、キャプションの左端を画像に揃える
 - 拡大表示の閉じるボタンは、枠の右上のすぐ外に、面も輪郭もない白い印で置く。枠の中に置くと、画像に重なるか、画像の上に空きができるため
@@ -483,7 +486,8 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
   - 代わりのアイコンを大きく置くと、画像の読み込みに失敗したように見えるため
 - リンクカードの画像は高さを116pxに揃え、幅を画像の縦横比に合わせる。文章との境は`--border`の罫線で区切る
   - 書籍の表紙のような縦長の画像でも、題字を切らず、左右に空きを作らないため
-  - 幅の上限は、カードが28.5rem以上のとき220px、未満のとき116pxとする。横長の画像は、上限を超えた分を左右から切り取る
+  - 幅の上限は、カードを置く場所の幅が28.5rem以上のとき220px、未満のとき116pxとする。220pxを超える横長の画像は、左右を切り取る
+  - 28.5rem未満では、横長の画像を省き、文章だけのカードにする。116pxに切り取ると画像の中の文字を読めず、説明文も短く切れるため。縦長と正方形の画像は表示する
 
 ### 動画の埋め込み
 
@@ -643,7 +647,7 @@ Privacy Policyの章の見出しにも、h2の大きさを使う。補助的な�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeArticleTables.ts](../../src/integrations/rehypeArticleTables.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
 
 ## Tag interaction
 

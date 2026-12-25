@@ -588,6 +588,22 @@
   padding-inline-end: var(--padding-x);
 }
 
+/* 狭いカードでは、横長の画像は左右が切れ、中の文字を読めない。画像を省き、その幅を文章に使う */
+@container (width < 28.5rem) {
+  .rlc-container--landscape {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rlc-container--landscape::after,
+  .rlc-container--landscape .rlc-image-container {
+    display: none;
+  }
+
+  .rlc-container--landscape .rlc-info {
+    padding-inline-end: var(--padding-x);
+  }
+}
+
 /* ========================================
    remark-callout スタイル
    ======================================== */

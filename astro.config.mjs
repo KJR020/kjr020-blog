@@ -22,6 +22,7 @@ import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts
 import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { rehypeKeepFootnoteReference } from "./src/integrations/rehypeKeepFootnoteReference.ts";
+import { rehypeArticleTables } from "./src/integrations/rehypeArticleTables.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
 import { remarkArticleMath } from "./src/integrations/remarkArticleMath.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
@@ -118,6 +119,7 @@ export default defineConfig({
         [rehypeImageSizes, { publicDir: new URL("./public/", import.meta.url) }],
         rehypeLinkCardsWithoutImage,
         rehypeArticleFigures,
+        rehypeArticleTables,
         rehypeArticleCode,
         rehypeFootnoteLabel,
         rehypeKeepFootnoteReference,
