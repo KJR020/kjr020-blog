@@ -926,9 +926,23 @@ table.map:has(th:nth-child(5)) {
   font-weight: 500;
 }
 
-.selection-demo [aria-selected="true"] {
-  background: var(--accent);
-  color: var(--accent-foreground);
+/* 選択行の面と縦線は、CommandPalette.tsxの選択中の行に合わせる */
+.selection-demo [aria-selected="true"],
+.command-option.is-selected {
+  position: relative;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.selection-demo [aria-selected="true"]::before,
+.command-option.is-selected::before {
+  position: absolute;
+  inset-block: 0.75rem;
+  inset-inline-start: 0.25rem;
+  inline-size: 2px;
+  border-radius: 9999px;
+  background: var(--brand);
+  content: "";
 }
 
 /* ---------- 基本部品 ---------- */
@@ -1057,11 +1071,6 @@ table.map:has(th:nth-child(5)) {
   padding: var(--phi-neg1);
   border-radius: calc(var(--radius) - var(--phi-neg2));
   font-size: var(--font-size-small);
-}
-
-.command-option.is-selected {
-  background: var(--accent);
-  color: var(--accent-foreground);
 }
 
 .command-option small {
@@ -1303,8 +1312,8 @@ table.map:has(th:nth-child(5)) {
 .article-prose blockquote {
   margin: var(--phi-0) 0;
   padding-inline-start: var(--phi-0);
-  border-inline-start: 4px solid var(--border);
-  color: var(--muted-foreground);
+  border-inline-start: 2px solid var(--foreground);
+  color: var(--foreground-soft);
 }
 
 .article-prose table {

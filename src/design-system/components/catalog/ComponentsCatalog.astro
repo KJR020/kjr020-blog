@@ -312,7 +312,7 @@ const scrapboxPages = [
         <ul>
           <li>Arrow Up / Downで検索結果を選択する</li>
           <li>Enterで選択した記事へ移動する</li>
-          <li>Escapeまたは背景クリックで閉じる</li>
+          <li>Escape、入力欄の右端の閉じるボタン、背景クリックのいずれかで閉じる</li>
         </ul>
       </li>
     </ul>
@@ -343,7 +343,7 @@ const scrapboxPages = [
       <li>
         <strong>Mobile Menu</strong>
         <ul>
-          <li>メニューボタンを押すと、画面右上にメニューを重ねて表示する</li>
+          <li>メニューボタンを押すと、Headerのすぐ下に、画面の幅いっぱいのメニューを重ねて表示する</li>
           <li>外側クリックとEscapeで閉じる</li>
         </ul>
       </li>
@@ -367,7 +367,7 @@ const scrapboxPages = [
 
   <div class="spec-item" id="page-hero">
     <h3>PageHero</h3>
-    <p class="src">PageHeroは、欧文の大見出しと日本語の説明で、ページの目的を一覧本文より先に伝えます。</p>
+    <p class="src">PageHeroは、大見出しと説明で、ページの目的を一覧本文より先に伝えます。</p>
     <p class="src">mascotを指定した場合は、下端の罫線上にくりを立たせます。coverを指定した場合は、見出しをホームのブログ名と同じ大きさで組みます。</p>
     <div class="demo page-demo"><PageHero title="Posts" description="ブログ記事一覧です。" mascot /></div>
     <SourceRow files={["src/components/PageHero.astro"]} />
