@@ -50,8 +50,9 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
         dialogImage.setAttribute("src", trigger.getAttribute("href") ?? image.currentSrc);
         dialogImage.alt = image.alt;
 
-        const caption = trigger.closest("figure")?.querySelector("figcaption p")?.textContent?.trim();
-        dialogCaption.textContent = caption ?? "";
+        const caption = trigger.closest("figure")?.querySelector("figcaption p");
+        // 文字だけを写すと、数式の形が崩れ、同じ文字が2回出る
+        dialogCaption.replaceChildren(...(caption?.cloneNode(true).childNodes ?? []));
         dialogCaption.hidden = !caption;
         dialog.showModal();
         dialogScroll.scrollTo(0, 0);

@@ -96,6 +96,19 @@ describe("enhanceFootnotes", () => {
     );
   });
 
+  it("脚注の中の数式は、見た目のために重ねた文字を除き、プレビューに1回だけ入れる", () => {
+    document.body.innerHTML = `
+      <article class="prose" id="root">
+        <p><sup><a data-footnote-ref href="#footnote-1">1</a></sup></p>
+        <ol><li id="footnote-1">変数<math><mi>x</mi></math><span aria-hidden="true">x</span>の値</li></ol>
+      </article>
+    `;
+
+    enhanceFootnotes();
+
+    expect(document.querySelector(".footnote-preview")).toHaveTextContent(/^変数xの値$/);
+  });
+
   it("英語のページでは、復帰リンクの読み上げ名を英語にする", () => {
     document.documentElement.lang = "en";
     document.body.innerHTML = `

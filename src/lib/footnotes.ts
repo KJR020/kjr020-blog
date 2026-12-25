@@ -45,9 +45,12 @@ export function enhanceFootnotes(root: ParentNode = document): void {
       const footnoteClone = footnote.cloneNode(true);
 
       if (footnoteClone instanceof HTMLElement) {
-        footnoteClone.querySelectorAll("[data-footnote-backref]").forEach((backReference) => {
-          backReference.remove();
-        });
+        // 数式は、見た目のために同じ文字を重ねて出力し、重ねた側を支援技術から隠している
+        footnoteClone
+          .querySelectorAll("[data-footnote-backref], [aria-hidden='true']")
+          .forEach((excluded) => {
+            excluded.remove();
+          });
 
         const previewText = footnoteClone.textContent?.replace(/\s+/g, " ").trim();
 

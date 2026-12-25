@@ -144,3 +144,12 @@ test("文の途中の長い式は、画面の端で切れず、途中で折り�
 
   expect(hiddenWidth).toBeLessThanOrEqual(1);
 });
+
+test("拡大した画像の説明でも、式を数式として1回だけ描く", async ({ page }) => {
+  await page.goto(mathPath);
+  await page.locator("[data-article-image-trigger]").click();
+
+  const caption = page.locator("[data-article-image-dialog-caption]");
+  await expect(caption.locator(".katex-html")).toBeVisible();
+  await expect(caption.locator("math")).toHaveCount(1);
+});
