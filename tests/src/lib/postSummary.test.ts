@@ -10,7 +10,18 @@ describe("toPlainText", () => {
     ["コードブロック", "前\n```ts\nconst a = 1;\n```\n後", "前 後"],
     ["脚注参照", "本文[^1]です", "本文 です"],
     ["Callout記号", "> [!note] メモ\n> 内容", "内容"],
+    ["独立した行の数式", "前\n\n$$\ny = x^2\n$$\n\n後", "前 後"],
+    ["文の途中の数式", "決定係数$R_i^2$は1以下", "決定係数は1以下"],
   ])("%sを取り除く", (_, input, expected) => {
+    expect(toPlainText(input)).toBe(expected);
+  });
+
+  it.each([
+    ["数式と区別するために\\を付けた$", "入力は\\$5、出力は\\$25です", "入力は$5、出力は$25です"],
+    ["コードの中の$", "`$HOME`と`$HOME/$USER`を使う", "$HOMEと$HOME/$USERを使う"],
+    ["コードの中の\\$", "`echo \\$HOME`を使う", "echo \\$HOMEを使う"],
+    ["別の行にある$どうし", "月$20です。\n\n年$200です。", "月$20です。 年$200です。"],
+  ])("%sは、$として残す", (_, input, expected) => {
     expect(toPlainText(input)).toBe(expected);
   });
 });

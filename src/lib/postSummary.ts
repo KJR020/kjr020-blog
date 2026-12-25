@@ -10,6 +10,8 @@ export function toPlainText(markdown: string): string {
       // コードブロックとHTMLコメント
       .replace(/```[\s\S]*?```/g, " ")
       .replace(/<!--[\s\S]*?-->/g, " ")
+      // 数式。インラインコードはそのまま残し、数式と区別するための\$は$に戻す
+      .replace(/(`[^`]*`)|\\(\$)|\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, "$1$2")
       // HTMLタグ
       .replace(/<[^>]+>/g, " ")
       // 画像

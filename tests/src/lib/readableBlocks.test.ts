@@ -31,6 +31,16 @@ describe("collectReadableBlocks", () => {
     ).toEqual(["本文。"]);
   });
 
+  it("文の途中の数式は、見た目のために重ねた文字を除いて1回だけ読み、独立した行の式は読まない", () => {
+    const formula =
+      '<span class="katex"><math><mi>x</mi></math><span aria-hidden="true">x</span></span>';
+    expect(
+      readTexts(`
+        <p>変数${formula}の値。</p>
+        <ul><li>項目<div class="article-math">${formula}</div></li></ul>`),
+    ).toEqual(["変数xの値。", "項目"]);
+  });
+
   it("URLだけの段落を読まない", () => {
     expect(readTexts("<p>本文</p><p><a>https://example.com/a</a></p>")).toEqual(["本文"]);
   });
