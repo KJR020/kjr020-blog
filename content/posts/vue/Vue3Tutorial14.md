@@ -21,7 +21,7 @@ Slotは`<slot>`タグを使うことで、親コンポーネントから子コ�
 ```vue
 // ChildComponent.vue
 <template>
-  <slot>Fallback Content</slot> // Fallback Content:親コンポーネントからコンテンツが渡されなかった場合に表示されるデフォルトのコンテンツ
+  <slot>Fallback Content</slot> <!-- Fallback Content:親コンポーネントからコンテンツが渡されなかった場合に表示されるデフォルトのコンテンツ -->
 </template>
 ```
 
