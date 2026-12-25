@@ -141,6 +141,14 @@ jobs:
       - name: Install Playwright browsers
         # OGPのテストがastro buildを実行し、Mermaid図をChromiumで描画する。
         run: pnpm exec playwright install --with-deps chromium
+      # デプロイが保存した取得済みのWebフォントを使い、Google Fontsから取り直さない。
+      # 鍵は前方一致で探すため、いちばん新しいものが選ばれる。
+      # 保存はデプロイだけで行う。PRで保存しても、mainやほかのPRからは読めないため。
+      - name: Restore web fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-
       - name: Test
         run: pnpm test:run --passWithNoTests
       - name: Verify Cosense cache lifetime
@@ -167,6 +175,11 @@ jobs:
       - name: Install Playwright browsers
         # OGPのテストがastro buildを実行し、Mermaid図をChromiumで描画する。
         run: pnpm exec playwright install --with-deps chromium
+      - name: Restore web fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-
       - name: Run coverage
         run: pnpm test:coverage:check
 
@@ -193,6 +206,11 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Sync Astro types
         run: pnpm astro sync
+      - name: Restore web fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-
       # 変わっていない段落の音声を、前の実行から引き継ぐ。
       # 依存パッケージか生成処理が変わると、同じ文でも音声が変わりうるため、すべて作り直す。
       # 記事か読み方が変わったときは、前の音声に足りない分だけを作り、新しい鍵で保存する。
@@ -236,6 +254,12 @@ jobs:
         run: pnpm astro sync
       - name: Run design system E2E tests
         run: pnpm test:design-system
+      # コンテナの中のビルドへは、.dockerignoreの例外で渡す。
+      - name: Restore web fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-
       - name: Run E2E tests
         run: pnpm test:e2e
         env:
@@ -283,6 +307,12 @@ jobs:
         run: echo "//npm.flatt.tech/:_authToken=${{ secrets.TAKUMI_GUARD_TOKEN }}" >> ~/.npmrc
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # コンテナの中のビルドへは、.dockerignoreの例外で渡す。
+      - name: Restore web fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-
       - name: Update snapshots
         run: pnpm test:e2e:update-snapshots
         env:

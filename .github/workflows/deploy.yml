@@ -51,6 +51,18 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      # 取得済みのWebフォントを、前のデプロイから引き継ぐ。
+      # 引き継がないと約120件を毎回Google Fontsから取得し、1件でも失敗するとビルドが止まる。
+      # 書体の一覧は1週間で期限が切れ、中身が入れ替わる。鍵を固定すると新しい中身を保存できないため、実行ごとに変える。
+      # テストの中でもビルドが走るため、テストより前に置く。
+      - name: Restore web fonts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/fonts
+          key: web-fonts-${{ github.run_id }}
+          restore-keys: |
+            web-fonts-
+
       - name: Test
         run: pnpm test:run
 
