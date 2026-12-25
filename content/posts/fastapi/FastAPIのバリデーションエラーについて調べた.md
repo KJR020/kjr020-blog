@@ -94,17 +94,17 @@ FastAPIのバリデーションエラーは以下の4つのクラスが定義さ
 - `WebSocketRequestValidationError`
 - `ResponseValidationError`
 
-Pydanticの`ValidationError`を含めると以下のような継承関係になっています。
+Pythonの`Exception`を含めると以下のような継承関係になっています。
 
 ```mermaid
 classDiagram
-    namespace Pydantic {
-        class ValidationError {
+    namespace Python {
+        class Exception {
         }
     }
 
     namespace FastAPI {
-        class RequestValidationException {
+        class ValidationException {
         }
         class RequestValidationError {
         }
@@ -114,12 +114,14 @@ classDiagram
         }
     }
 
-    ValidationError <|-- RequestValidationException
-    RequestValidationException <|-- RequestValidationError
-    RequestValidationException <|-- WebSocketRequestValidationError
-    RequestValidationException <|-- ResponseValidationError
+    Exception <|-- ValidationException
+    ValidationException <|-- RequestValidationError
+    ValidationException <|-- WebSocketRequestValidationError
+    ValidationException <|-- ResponseValidationError
 
 ```
+
+どのクラスもPydanticの`ValidationError`を継承していません。
 
 ### ValidationErrorの定義を詳しくみる
 
