@@ -1,0 +1,53 @@
+---
+import PrivacyPage from "@/components/pages/PrivacyPage.astro";
+---
+
+<PrivacyPage
+  description="How this site handles personal information"
+  lastUpdated={{ label: "Last updated", date: "2026-12-24" }}
+  sections={[
+    {
+      id: "policy-analytics",
+      title: "Analytics",
+      items: [
+        "This site uses Google Analytics, a web analytics tool provided by Google.",
+        "Google Analytics uses cookies to collect data.",
+        "The data is collected anonymously and doesn't identify individuals.",
+        "You can refuse collection by disabling cookies. Check your browser's settings.",
+      ],
+      related: {
+        title: "Related links",
+        links: [
+          {
+            href: "https://marketingplatform.google.com/about/analytics/terms/us/",
+            label: "Google Analytics Terms of Service",
+          },
+          {
+            href: "https://policies.google.com/technologies/partner-sites?hl=en",
+            label: "How Google uses information from sites or apps that use our services",
+          },
+          {
+            href: "https://policies.google.com/privacy?hl=en",
+            label: "Google Privacy Policy",
+          },
+        ],
+      },
+    },
+    {
+      id: "policy-video",
+      title: "Embedded videos",
+      items: [
+        "Some posts embed YouTube videos in privacy-enhanced mode.",
+        "When a video is displayed or played, your browser connects to Google's servers.",
+      ],
+    },
+    {
+      id: "policy-disclaimer",
+      title: "Disclaimer",
+      items: [
+        "The accuracy of the information on this site isn't guaranteed.",
+        "The author isn't liable for any damage resulting from the use of this site.",
+      ],
+    },
+  ]}
+/>

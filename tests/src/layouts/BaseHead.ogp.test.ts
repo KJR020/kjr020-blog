@@ -45,6 +45,22 @@ function readStructuredData(html: string) {
   return matches.map((match) => JSON.parse(match[1]));
 }
 
+/** 出力したページを読む。引数には、出力ディレクトリからページのディレクトリまでの階層を渡す。 */
+function readDocument(...directory: string[]) {
+  const html = readFileSync(join(distDir, ...directory, "index.html"), "utf8");
+  return new DOMParser().parseFromString(html, "text/html");
+}
+
+/** 同じ内容のほかの言語のページを示すリンクを、言語からURLへの対応で返す。 */
+function readAlternateLinks(doc: Document) {
+  return Object.fromEntries(
+    Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]'), (link) => [
+      link.getAttribute("hreflang"),
+      link.getAttribute("href"),
+    ]),
+  );
+}
+
 describe("BaseHead OGP meta tags", () => {
   let rssXml = "";
 
@@ -177,6 +193,39 @@ describe("BaseHead OGP meta tags", () => {
     ).toBe(false);
   });
 
+  it("英語の記事では、OGPの言語と画像が英語版のものになる", () => {
+    const doc = readDocument("en", "posts", "database", "deadlock-dependency-graph");
+    const contentOf = (property: string) =>
+      doc.querySelector(`meta[property="${property}"]`)?.getAttribute("content");
+
+    expect(contentOf("og:locale")).toBe("en_US");
+    expect(contentOf("og:image")).toBe(
+      "https://kjr020.dev/en/og/posts/database/deadlock-dependency-graph.png",
+    );
+    expect(
+      existsSync(join(distDir, "en", "og", "posts", "database", "deadlock-dependency-graph.png")),
+    ).toBe(true);
+  });
+
+  it.each([
+    { language: "日本語", directory: ["posts", "database", "deadlock-dependency-graph"] },
+    { language: "英語", directory: ["en", "posts", "database", "deadlock-dependency-graph"] },
+  ])("訳のある$languageの記事に、両方の言語へのhreflangを出す", ({ directory }) => {
+    expect(readAlternateLinks(readDocument(...directory))).toEqual({
+      ja: "https://kjr020.dev/posts/database/deadlock-dependency-graph/",
+      en: "https://kjr020.dev/en/posts/database/deadlock-dependency-graph/",
+      "x-default": "https://kjr020.dev/en/posts/database/deadlock-dependency-graph/",
+    });
+  });
+
+  it.each([
+    { page: "訳のない記事", directory: ["posts", "general", "cookieとは"] },
+    { page: "日本語のタグ", directory: ["tags", "Cookie"] },
+    { page: "英語のタグ", directory: ["en", "tags", "Database"] },
+  ])("$pageのページには、hreflangを出さない", ({ directory }) => {
+    expect(readAlternateLinks(readDocument(...directory))).toEqual({});
+  });
+
   it("ships the default OGP image at the recommended dimensions", async () => {
     const ogImagePath = join(distDir, "og-image.png");
 
@@ -206,7 +255,7 @@ describe("BaseHead OGP meta tags", () => {
     expect(rssXml).toContain("<rss");
     expect(rssXml).toContain("<channel>");
     expect(rssDoc.querySelector("channel > title")?.textContent).toBe("KJR020's Blog");
-    expect(rssDoc.querySelector("channel > link")?.textContent).toBe("https://kjr020.dev");
+    expect(rssDoc.querySelector("channel > link")?.textContent).toBe("https://kjr020.dev/");
     expect(rssDoc.querySelector("channel > lastBuildDate")?.textContent).toBe(
       rssDoc.querySelector("channel > item > pubDate")?.textContent,
     );
@@ -240,7 +289,7 @@ describe("BaseHead OGP meta tags", () => {
     expect(pubDates).toEqual([...pubDates].sort((a, b) => b - a));
   });
 
-  it("uses canonical post links without trailing slashes in RSS items", () => {
+  it("uses canonical post links with trailing slashes in RSS items", () => {
     const rssDoc = new DOMParser().parseFromString(rssXml, "application/xml");
     const itemLinks = Array.from(rssDoc.querySelectorAll("item > link")).map((link) =>
       link.textContent?.trim(),
@@ -248,6 +297,6 @@ describe("BaseHead OGP meta tags", () => {
 
     expect(itemLinks.length).toBeGreaterThan(1);
     expect(itemLinks.every((link) => link?.startsWith("https://kjr020.dev/posts/"))).toBe(true);
-    expect(itemLinks.every((link) => !link?.endsWith("/"))).toBe(true);
+    expect(itemLinks.every((link) => link?.endsWith("/"))).toBe(true);
   });
 });

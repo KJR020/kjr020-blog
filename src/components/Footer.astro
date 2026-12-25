@@ -14,9 +14,12 @@ const { footerNavigation, analyticsNotice } = messages[locale].layout;
 const currentYear = new Date().getFullYear();
 
 const links = [
-  { href: localizePath("/posts", locale), label: "Posts" },
+  { href: localizePath("/posts/", locale), label: "Posts" },
   { href: localizePath("/rss.xml", locale), label: "RSS" },
-  { href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true },
+  // メモは日本語だけで書いているため、英語版に出さない
+  ...(locale === "ja"
+    ? [{ href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true }]
+    : []),
   { href: "https://github.com/KJR020", label: "GitHub", external: true },
   { href: "https://x.com/kjr020", label: "X", external: true },
 ];
@@ -61,7 +64,7 @@ const links = [
     <div class="site-footer__legal">
       <p>© {currentYear} KJR020</p>
       <p>
-        {analyticsNotice.beforeLink}<a href={localizePath("/privacy", locale)}>{analyticsNotice.link}</a>{analyticsNotice.afterLink}
+        {analyticsNotice.beforeLink}<a href={localizePath("/privacy/", locale)}>{analyticsNotice.link}</a>{analyticsNotice.afterLink}
       </p>
     </div>
     {/*

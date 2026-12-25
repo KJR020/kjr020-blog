@@ -12,6 +12,7 @@ import {
   createArticleTitleLayout,
   createOgImagePng,
   generateOgImage,
+  generateSiteOgImages,
   measureTitleLength,
   OG_IMAGE_COPY,
   OG_IMAGE_LAYOUT,
@@ -120,6 +121,20 @@ describe("resolveOgImageAssetPaths", () => {
   });
 });
 
+describe(generateSiteOgImages, () => {
+  it("公開ディレクトリに、言語ごとのURLと同じ場所の画像を作る", async () => {
+    const publicDirectory = await createTemporaryDirectory();
+
+    await generateSiteOgImages({ ...resolveOgImageAssetPaths(), publicDirectory });
+
+    const [ja, en] = await Promise.all([
+      readFile(join(publicDirectory, "og-image.png")),
+      readFile(join(publicDirectory, "en", "og-image.png")),
+    ]);
+    expect(en.equals(ja)).toBe(false);
+  });
+});
+
 describe("generateOgImage", () => {
   it("サイト用と記事用で異なる画像を作る", async () => {
     const [site, article] = await Promise.all([
@@ -205,9 +220,6 @@ describe("generateOgImage", () => {
 
     expect(packageJson.scripts["generate:og-image"]).toBe("tsx scripts/generate-og-image.ts");
     expect(packageJson.scripts.prebuild).toBe("tsx scripts/prepare-public-build.ts");
-    expect(prebuildSource).toContain("await generateOgImage({");
-    expect(prebuildSource).toContain(
-      'outputPath: path.join(process.cwd(), "public", "og-image.png")',
-    );
+    expect(prebuildSource).toContain("await generateSiteOgImages({");
   });
 });

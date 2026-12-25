@@ -6,13 +6,19 @@ const FOOTNOTE_BACK_REFERENCE_SELECTOR = ".prose [data-footnote-backref]";
 
 const VIEWPORT_MARGIN = 16;
 
-/** 参照の中央に置くと画面の外へ出るプレビューを、画面の余白まで横にずらす。 */
-function keepPreviewInViewport(preview: HTMLElement): void {
+/** 参照の下の中央に置くと画面の外へ出るプレビューを、横は画面の余白まで、縦は参照の上へ動かす。 */
+function keepPreviewInViewport(reference: HTMLElement, preview: HTMLElement): void {
   preview.style.removeProperty("--footnote-preview-shift");
-  const { left, width } = preview.getBoundingClientRect();
-  const rightmost = document.documentElement.clientWidth - VIEWPORT_MARGIN - width;
+  delete preview.dataset.placement;
+
+  const { left, width, bottom, height } = preview.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const rightmost = clientWidth - VIEWPORT_MARGIN - width;
   const target = Math.max(VIEWPORT_MARGIN, Math.min(left, rightmost));
   preview.style.setProperty("--footnote-preview-shift", `${target - left}px`);
+
+  const hasRoomAbove = reference.getBoundingClientRect().top - height > VIEWPORT_MARGIN;
+  if (bottom > clientHeight - VIEWPORT_MARGIN && hasRoomAbove) preview.dataset.placement = "above";
 }
 
 /**
@@ -53,7 +59,7 @@ export function enhanceFootnotes(root: ParentNode = document): void {
           preview.textContent = previewText;
           wrapper.appendChild(preview);
           for (const type of ["pointerenter", "focusin"]) {
-            wrapper.addEventListener(type, () => keepPreviewInViewport(preview));
+            wrapper.addEventListener(type, () => keepPreviewInViewport(reference, preview));
           }
 
           const describedBy = new Set(

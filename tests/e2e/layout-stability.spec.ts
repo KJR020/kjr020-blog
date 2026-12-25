@@ -55,7 +55,12 @@ async function openCompletely(page: Page, path: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const path of [articlePath, "/design-system/foundations", "/design-system/patterns"]) {
+for (const path of [
+  articlePath,
+  "/en/posts/__test/article",
+  "/design-system/foundations",
+  "/design-system/patterns",
+]) {
   test(`${path} は、スクリプトと画像が届いても内容の位置が変わらない`, async ({
     browser,
     page,

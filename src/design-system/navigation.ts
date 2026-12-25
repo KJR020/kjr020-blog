@@ -31,37 +31,37 @@ export const designSystemPages = [
   {
     id: "overview",
     label: "概要",
-    href: "/design-system",
+    href: "/design-system/",
     description: "このカタログの位置付けと、5つの章",
   },
   {
     id: "foundations",
     label: "基盤",
-    href: "/design-system/foundations",
+    href: "/design-system/foundations/",
     description: "色、文字、余白、配置。すべてのページが共有する値とルール",
   },
   {
     id: "components",
     label: "コンポーネント",
-    href: "/design-system/components",
+    href: "/design-system/components/",
     description: "ボタン、タグ、検索など、繰り返し使うUI部品",
   },
   {
     id: "patterns",
     label: "パターン",
-    href: "/design-system/patterns",
+    href: "/design-system/patterns/",
     description: "状態、記事、ページを、読者の目的に沿って組み立てる方法",
   },
   {
     id: "content",
     label: "コンテンツ",
-    href: "/design-system/content",
+    href: "/design-system/content/",
     description: "操作と状態を、自然で具体的な言葉で伝える書き方",
   },
   {
     id: "governance",
     label: "ガバナンス",
-    href: "/design-system/governance",
+    href: "/design-system/governance/",
     description: "仕様、実装、カタログを揃えて保つための役割と更新ルール",
   },
 ] as const satisfies readonly DesignSystemPage[];
@@ -213,7 +213,7 @@ export function getAdjacentChapters(pageId: DesignSystemPageId) {
 }
 
 const legacySectionGroups = {
-  "/design-system/foundations": [
+  "/design-system/foundations/": [
     "tokens",
     "color",
     "callout-colors",
@@ -235,7 +235,7 @@ const legacySectionGroups = {
     "keyboard-aria",
     "motion-loading",
   ],
-  "/design-system/components": [
+  "/design-system/components/": [
     "primitives",
     "button",
     "badge",
@@ -252,7 +252,7 @@ const legacySectionGroups = {
     "table-of-contents",
     "scrapbox-card-list",
   ],
-  "/design-system/patterns": [
+  "/design-system/patterns/": [
     "states",
     "interaction-states",
     "async-states",
@@ -265,7 +265,7 @@ const legacySectionGroups = {
     "article-reading",
     "pages",
   ],
-  "/design-system/content": [
+  "/design-system/content/": [
     "writing",
     "voice",
     "writing-principles",
@@ -273,7 +273,7 @@ const legacySectionGroups = {
     "notation",
     "state-messages",
   ],
-  "/design-system/governance": [
+  "/design-system/governance/": [
     "governance",
     "roles",
     "source-of-truth",

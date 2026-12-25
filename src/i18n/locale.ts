@@ -11,6 +11,16 @@ export function localizePath(path: `/${string}`, locale: Locale): string {
   return locale === "ja" ? path : `/${locale}${path}`;
 }
 
+/** もう一方の言語を返す。 */
+export function counterpartLocaleOf(locale: Locale): Locale {
+  return locale === "ja" ? "en" : "ja";
+}
+
+/** ホームのように両方の言語で同じ場所にあるページのパスを、もう一方の言語のパスに変える。 */
+export function counterpartPathOf(pathname: string): string {
+  return localeOf(pathname) === "ja" ? `/en${pathname}` : pathname.slice("/en".length) || "/";
+}
+
 /** 記事の原稿のファイル名から、原稿の言語を返す。英語の原稿は`*.en.md`と名付ける。 */
 export function manuscriptLocaleOf(filePath: string | undefined): Locale {
   return filePath?.endsWith(".en.md") ? "en" : "ja";

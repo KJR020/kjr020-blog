@@ -283,7 +283,7 @@ Playwrightからアニメーションを一時停止し、Web Animations APIの 
 
 現在のマスコットの動きは、デザインシステムのカタログで再生できます。
 
-<https://kjr020.dev/design-system/foundations#motion>
+<https://kjr020.dev/design-system/foundations/#motion>
 
 [^1]: 大きなサッカード（視線を素早く移す眼球運動）の速度は毎秒500度を超えることがあり、典型的な持続時間は20〜100msとされています。Sushant Puri, Aasef G Shaikh「[Basic and translational neuro-ophthalmology of visually guided saccades: disorders of velocity](https://pmc.ncbi.nlm.nih.gov/articles/PMC6377082/)」Expert Review of Ophthalmology, 2017（2026年10月確認）
 [^2]: 減衰の強さを、行き過ぎずに最短で止まる「臨界減衰」の何倍かで表した値。硬さk、減衰c、質量mのとき、c / (2√(km)) で求めます。1未満では行き過ぎて揺れながら止まり、1で行き過ぎずに最短で止まります。[Damped Oscillations - OpenStax](https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations)（2026年10月確認）

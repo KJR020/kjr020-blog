@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "playwright/test";
 
 function getAstroTag(page: Page) {
-  return page.locator('a.tag-link[href="/tags/Astro"]').first();
+  return page.locator('a.tag-link[href="/tags/Astro/"]').first();
 }
 
 async function resolveColor(page: Page, value: string) {

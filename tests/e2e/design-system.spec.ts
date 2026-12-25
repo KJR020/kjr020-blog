@@ -46,16 +46,16 @@ test("章の末尾から、並び順で隣の章へ移動できる", async ({ pa
   await page.goto("/design-system/foundations");
   await expect(adjacentChapters.getByRole("link")).toHaveCount(1);
   await adjacentChapters.getByRole("link", { name: /次の章.*コンポーネント/ }).click();
-  await expect(page).toHaveURL(/\/design-system\/components$/);
+  await expect(page).toHaveURL(/\/design-system\/components\/$/);
 
   await expect(adjacentChapters.getByRole("link")).toHaveCount(2);
   await expect(adjacentChapters.getByRole("link", { name: /前の章.*基盤/ })).toHaveAttribute(
     "href",
-    "/design-system/foundations",
+    "/design-system/foundations/",
   );
   await expect(adjacentChapters.getByRole("link", { name: /次の章.*パターン/ })).toHaveAttribute(
     "href",
-    "/design-system/patterns",
+    "/design-system/patterns/",
   );
 });
 
@@ -70,7 +70,7 @@ test("概要の索引は、章の名前と要約をリンク名にし、行の�
     chapters.getByRole("link", {
       name: "基盤 色、文字、余白、配置。すべてのページが共有する値とルール",
     }),
-  ).toHaveAttribute("href", "/design-system/foundations");
+  ).toHaveAttribute("href", "/design-system/foundations/");
   await expect(chapters).not.toContainText("開く");
 
   // 標本の中の部品は、見せるだけで操作の対象にしない
@@ -78,7 +78,7 @@ test("概要の索引は、章の名前と要約をリンク名にし、行の�
   await expect(chapters.getByRole("textbox")).toHaveCount(0);
 
   await chapters.getByText("記事を読む", { exact: true }).click({ force: true });
-  await expect(page).toHaveURL(/\/design-system\/components$/);
+  await expect(page).toHaveURL(/\/design-system\/components\/$/);
 });
 
 test("各ページの見出しの下で、そのページの目的を説明する", async ({ page }) => {
@@ -356,19 +356,32 @@ test("本文組版の標本も768pxからMediumの文字サイズを使う", asy
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/design-system/patterns#reading-typography");
 
-  const paragraph = page.locator("#reading-typography .type-candidate p");
-  await expect(paragraph).toHaveCSS("font-size", "17px");
+  const paragraphs = page.locator("#reading-typography .type-candidate p");
+  await expect(paragraphs).toHaveCount(2);
+  for (const paragraph of await paragraphs.all()) {
+    await expect(paragraph).toHaveCSS("font-size", "17px");
+  }
 });
 
-test("本文組版の標本は記事本文と同じ43icの上限で折り返す", async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto("/design-system/patterns#reading-typography");
+for (const { language, locale, measure, lineHeight } of [
+  { language: "和文", locale: "ja", measure: 43, lineHeight: 2 },
+  { language: "英文", locale: "en", measure: 34, lineHeight: 1.75 },
+]) {
+  test(`${language}の本文組版の標本は、記事本文と同じ${measure}icの上限と行高${lineHeight}で組む`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto("/design-system/patterns#reading-typography");
 
-  const paragraph = page.locator("#reading-typography .article-reading-content > p");
-  const width = await paragraph.evaluate((element) => element.getBoundingClientRect().width);
+    const paragraph = page.locator(
+      `#reading-typography .article-reading-content:lang(${locale}) > p`,
+    );
+    const width = await paragraph.evaluate((element) => element.getBoundingClientRect().width);
 
-  expect(width).toBeCloseTo(17 * 43, 0);
-});
+    expect(width).toBeCloseTo(17 * measure, 0);
+    await expect(paragraph).toHaveCSS("line-height", `${17 * lineHeight}px`);
+  });
+}
 
 test("目次は、本文の見出しを同じ順序と文言で並べる", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -429,7 +442,7 @@ test("目次から移動すると、見出しをHeaderの下に表示し、現�
 test("分割前のアンカーを新しいページへ引き継ぐ", async ({ page }) => {
   await page.goto("/design-system#typography");
 
-  await expect(page).toHaveURL(/\/design-system\/foundations#typography$/);
+  await expect(page).toHaveURL(/\/design-system\/foundations\/#typography$/);
   await expect(page.getByRole("heading", { level: 3, name: "文字階層" })).toBeVisible();
 });
 
@@ -440,7 +453,7 @@ test("旧記事読書設計URLからパターン内の統合位置へ移動す�
   ]) {
     await page.goto(legacyUrl);
 
-    await expect(page).toHaveURL(/\/design-system\/patterns#article-reading$/);
+    await expect(page).toHaveURL(/\/design-system\/patterns\/#article-reading$/);
   }
 });
 
@@ -459,7 +472,7 @@ test("実装とつながったデザインシステムを表示する", async ({
   const header = page.getByRole("banner");
   await expect(header).toBeVisible();
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
-  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts");
+  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts/");
   await expect(header.getByRole("link", { name: "Design System" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -727,7 +740,7 @@ test("Tag interactionの正規仕様を実装された標本とともに表示�
   const specification = page.locator('[data-specification="tag-interaction"]');
 
   await expect(page.getByRole("heading", { name: "Tag interaction" })).toBeVisible();
-  await expect(specification.locator('a[href="/tags/Astro"]')).toBeVisible();
+  await expect(specification.locator('a[href="/tags/Astro/"]')).toBeVisible();
   await expect(specification).toContainText("--foreground");
   await expect(specification).toContainText("--secondary");
   await expect(specification).toContainText("--duration-fast");
@@ -745,7 +758,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.locator("body")).not.toContainText("Working Draft");
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "KJR020's Blog" })).toHaveAttribute("href", "/");
-  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts");
+  await expect(header.getByRole("link", { name: "Posts" })).toHaveAttribute("href", "/posts/");
   await expect(header.getByRole("button", { name: /Search/ })).toBeVisible();
   await expect(header.getByRole("link", { name: /Cosense/ })).toHaveAttribute(
     "href",

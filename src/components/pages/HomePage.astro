@@ -5,7 +5,7 @@ import PostTitle from "@/components/PostTitle.astro";
 import { ScrapboxCardList } from "@/components/scrapbox";
 import type { ScrapboxPageData } from "@/components/scrapbox/types";
 import TagList from "@/components/TagList.astro";
-import { localeOf, localizePath } from "@/i18n/locale";
+import { counterpartPathOf, localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { formatPostDate } from "@/lib/postDate";
@@ -24,7 +24,7 @@ const locale = localeOf(Astro.url.pathname);
 const { site, posts: postsText } = messages[locale];
 ---
 
-<BaseLayout title="KJR020's Blog">
+<BaseLayout title="KJR020's Blog" counterpartPath={counterpartPathOf(Astro.url.pathname)}>
   <section class="home-hero shell" aria-labelledby="home-title">
     <h1 id="home-title" class="home-hero__wordmark type-display">
       <span class="home-hero__line"><span class="animate-rise-in">KJR020's</span></span>
@@ -53,7 +53,7 @@ const { site, posts: postsText } = messages[locale];
         </div>
         {
           posts.length > LATEST_POST_COUNT && (
-            <a href={localizePath("/posts", locale)} class="arrow-link">
+            <a href={localizePath("/posts/", locale)} class="arrow-link">
               {postsText.all}
               <svg class="icon"
                 aria-hidden="true"
@@ -85,7 +85,7 @@ const { site, posts: postsText } = messages[locale];
             </p>
             <h3 class="feature__title type-heading">
               <a
-                href={localizePath(`/posts/${featuredPost.id}`, locale)}
+                href={localizePath(`/posts/${featuredPost.id}/`, locale)}
                 class="feature__link"
               >
                 <span class="feature__title-text"><PostTitle title={featuredPost.data.title} /></span>
@@ -108,38 +108,43 @@ const { site, posts: postsText } = messages[locale];
       }
     </section>
 
-    <aside id="scrapbox" class="home-aside" aria-labelledby="notes-title">
-      <div class="home-section-head">
-        <div class="section-heading">
-          <h2 id="notes-title" class="section-heading__title">Notes</h2>
-          <p class="section-heading__sub">Cosenseのメモ書き</p>
-        </div>
-      </div>
-      <ScrapboxCardList project="KJR020" pages={scrapboxPages} limit={5} client:load />
-      <a
-        href="https://scrapbox.io/KJR020"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="arrow-link home-aside__more"
-        data-external
-      >
-        すべて見る
-        <svg class="icon icon--sm"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M7 17 17 7" />
-          <path d="M8 7h9v9" />
-        </svg>
-      </a>
-    </aside>
+    {
+      // メモは日本語だけで書いているため、英語版に出さない
+      locale === "ja" && (
+        <aside id="scrapbox" class="home-aside" aria-labelledby="notes-title">
+          <div class="home-section-head">
+            <div class="section-heading">
+              <h2 id="notes-title" class="section-heading__title">Notes</h2>
+              <p class="section-heading__sub">Cosenseのメモ書き</p>
+            </div>
+          </div>
+          <ScrapboxCardList project="KJR020" pages={scrapboxPages} limit={5} client:load />
+          <a
+            href="https://scrapbox.io/KJR020"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="arrow-link home-aside__more"
+            data-external
+          >
+            すべて見る
+            <svg class="icon icon--sm"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 17 17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </a>
+        </aside>
+      )
+    }
   </div>
 </BaseLayout>
 

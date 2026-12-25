@@ -21,7 +21,7 @@ const { tags, size = "sm", label = messages[locale].posts.tags } = Astro.props;
     <ul class:list={["tag-list", `tag-list--${size}`]} aria-label={label}>
       {tags.map((tag) => (
         <li>
-          <a href={localizePath(`/tags/${tag}`, locale)} class="tag-link">
+          <a href={localizePath(`/tags/${tag}/`, locale)} class="tag-link">
             <span class="tag-link__hash" aria-hidden="true">#</span>
             {tag}
           </a>

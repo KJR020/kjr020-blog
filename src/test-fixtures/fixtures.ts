@@ -1,7 +1,8 @@
 import type { PostSummary } from "@/components/pages/types";
 import type { ScrapboxPageData } from "@/components/scrapbox/types";
+import type { Locale } from "@/i18n/locale";
 
-export const fixturePosts: PostSummary[] = [
+const japanesePosts: PostSummary[] = [
   {
     id: "fixture/layout-boundaries",
     data: {
@@ -43,6 +44,55 @@ export const fixturePosts: PostSummary[] = [
     },
   },
 ];
+
+const englishPosts: PostSummary[] = [
+  {
+    id: "fixture/layout-boundaries",
+    data: {
+      title:
+        "A fixed fixture for keeping cards and text within their bounds even when a post title is long",
+      date: new Date("2026-03-15T00:00:00.000Z"),
+      tags: ["Visual Regression", "Layout", "A long tag name"],
+    },
+  },
+  {
+    id: "fixture/astro-components",
+    data: {
+      title: "Checking how Astro components render",
+      date: new Date("2026-02-10T00:00:00.000Z"),
+      tags: ["Astro", "Frontend"],
+    },
+  },
+  {
+    id: "fixture/testing-strategy",
+    data: {
+      title: "Dividing responsibilities between E2E tests and VRT",
+      date: new Date("2026-01-05T00:00:00.000Z"),
+      tags: ["Testing"],
+    },
+  },
+  {
+    id: "fixture/accessibility",
+    data: {
+      title: "Keyboard operation and accessibility",
+      date: new Date("2025-12-20T00:00:00.000Z"),
+      tags: ["Accessibility", "Frontend"],
+    },
+  },
+  {
+    id: "fixture/design-system",
+    data: {
+      title: "Notes on running a design system",
+      date: new Date("2025-11-08T00:00:00.000Z"),
+      tags: ["Design System"],
+    },
+  },
+];
+
+export const fixturePosts: Record<Locale, PostSummary[]> = {
+  ja: japanesePosts,
+  en: englishPosts,
+};
 
 /** 狭い画面で、題名の文節が1行に入らないタグ */
 export const fixtureTags = [

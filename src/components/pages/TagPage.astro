@@ -21,7 +21,7 @@ const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
 
 <BaseLayout title={`${tag} - ${SITE_NAME}`} description={text.taggedDescription(tag)}>
   <PageHero eyebrow="Tag" title={`#${tag}`} display={isLatinTag} singleLine mascot>
-    <a href={localizePath("/posts", locale)} class="arrow-link tag-back">
+    <a href={localizePath("/posts/", locale)} class="arrow-link tag-back">
       <svg class="icon"
         aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"

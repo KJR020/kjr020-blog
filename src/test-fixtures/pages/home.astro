@@ -1,6 +1,9 @@
 ---
 import HomePage from "@/components/pages/HomePage.astro";
+import { localeOf } from "@/i18n/locale";
 import { fixturePosts, fixtureScrapboxPages } from "../fixtures";
+
+const posts = fixturePosts[localeOf(Astro.url.pathname)];
 ---
 
-<HomePage posts={fixturePosts} scrapboxPages={fixtureScrapboxPages} />
+<HomePage posts={posts} scrapboxPages={fixtureScrapboxPages} />

@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { documentLocale, localeOf, localizePath, manuscriptLocaleOf } from "@/i18n/locale";
+import {
+  counterpartLocaleOf,
+  counterpartPathOf,
+  documentLocale,
+  localeOf,
+  localizePath,
+  manuscriptLocaleOf,
+} from "@/i18n/locale";
 
 describe(localeOf, () => {
   it.each([
@@ -19,12 +26,33 @@ describe(localeOf, () => {
 describe(localizePath, () => {
   it.each([
     { path: "/", locale: "ja", expected: "/" },
-    { path: "/posts", locale: "ja", expected: "/posts" },
+    { path: "/posts/", locale: "ja", expected: "/posts/" },
     { path: "/", locale: "en", expected: "/en/" },
-    { path: "/posts", locale: "en", expected: "/en/posts" },
+    { path: "/posts/", locale: "en", expected: "/en/posts/" },
     { path: "/rss.xml", locale: "en", expected: "/en/rss.xml" },
   ] as const)("$path を$localeのパスにすると、$expected になる", ({ path, locale, expected }) => {
     expect(localizePath(path, locale)).toBe(expected);
+  });
+});
+
+describe(counterpartLocaleOf, () => {
+  it.each([
+    { locale: "ja", expected: "en" },
+    { locale: "en", expected: "ja" },
+  ] as const)("$localeの場合、もう一方の$expectedになる", ({ locale, expected }) => {
+    expect(counterpartLocaleOf(locale)).toBe(expected);
+  });
+});
+
+describe(counterpartPathOf, () => {
+  it.each([
+    { pathname: "/", expected: "/en/" },
+    { pathname: "/posts/", expected: "/en/posts/" },
+    { pathname: "/en/", expected: "/" },
+    { pathname: "/en", expected: "/" },
+    { pathname: "/en/posts/", expected: "/posts/" },
+  ])("$pathname と同じページは、もう一方の言語では $expected になる", ({ pathname, expected }) => {
+    expect(counterpartPathOf(pathname)).toBe(expected);
   });
 });
 

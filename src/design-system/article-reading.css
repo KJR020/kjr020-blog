@@ -281,6 +281,11 @@
   line-height: 1.6;
 }
 
+/* 和文の説明と英文の題名を、同じ見本の中の要素どうしより離す */
+.type-candidate small:not(:last-child) {
+  margin-block-end: var(--phi-1);
+}
+
 @container book (width >= 40rem) {
   .type-candidate header {
     grid-template-columns: repeat(12, minmax(0, 1fr));
