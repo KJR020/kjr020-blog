@@ -36,6 +36,8 @@ y = \beta_0 + \beta_1 x
 \end{equation}
 $$
 
+脚注の中にも、番号の付いた式を書けます[^formula]。
+
 $$
 \begin{equation}
 y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_3 + \beta_4 x_4 + \beta_5 x_5 + \varepsilon
@@ -58,3 +60,11 @@ $$
   $$\sqrt{\frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2}$$
 
 - 入力は\$5、出力は\$25です
+
+[^formula]: 比率$\frac{1}{2}$を使う式です
+
+    $$
+    \begin{equation}
+    z = \frac{1}{2} y
+    \end{equation}
+    $$

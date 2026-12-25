@@ -56,6 +56,8 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
         dialogCaption.querySelectorAll("a").forEach((link) => {
           link.replaceWith(...link.childNodes);
         });
+        // リンクを外した跡で文字が分かれたままだと、字詰めが変わり、折り返す位置がずれる
+        dialogCaption.normalize();
         dialogCaption.hidden = !caption;
         dialog.showModal();
         dialogScroll.scrollTo(0, 0);

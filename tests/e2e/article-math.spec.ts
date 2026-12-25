@@ -96,7 +96,7 @@ test("サイト内検索の索引に、文の途中の式を1回だけ入れ、T
   expect(indexedText).not.toContain("VIF");
 });
 
-test("式番号は記事の先頭から順に増え、枠に収まらない式とも重ならない", async ({ page }) => {
+test("式番号は記事の先頭から脚注まで順に増え、枠に収まらない式とも重ならない", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(mathPath);
   await page.evaluate(() => document.fonts.ready);
@@ -114,7 +114,7 @@ test("式番号は記事の先頭から順に増え、枠に収まらない式�
       };
     }),
   );
-  expect(layouts.map(({ scrolls }) => scrolls)).toEqual([false, true]);
+  expect(layouts.map(({ scrolls }) => scrolls)).toEqual([false, true, false]);
   for (const { gap } of layouts) expect(gap).toBeGreaterThan(0);
 
   // CSSが生成した番号はDOMから読めない。見た目用のHTMLも支援技術に渡し、そこに届く文字で確かめる
@@ -127,7 +127,21 @@ test("式番号は記事の先頭から順に増え、枠に収まらない式�
   const numbers = nodes
     .map(({ childIds }) => (childIds ?? []).map((id) => texts.get(id)).join(""))
     .filter((text) => /^\(\d+\)$/.test(text));
-  expect(numbers.toSorted()).toEqual(["(1)", "(1)", "(2)", "(2)"]);
+  expect(numbers.toSorted()).toEqual(["(1)", "(1)", "(2)", "(2)", "(3)", "(3)"]);
+});
+
+test("脚注のプレビューは、式を形を保って見せ、読み上げる説明には1回だけ入れる", async ({
+  page,
+}) => {
+  await page.goto(mathPath);
+
+  const reference = page.locator(".prose [data-footnote-ref]");
+  await expect(reference).toHaveAccessibleDescription(/比率1 2を使う式です z = 1 2 y$/);
+
+  await reference.focus();
+  const fractions = page.locator(".footnote-preview .katex-html .frac-line");
+  await expect(fractions).toHaveCount(2);
+  await expect(fractions.first()).toBeVisible();
 });
 
 test("文の途中の長い式は、画面の端で切れず、途中で折り返す", async ({ page }) => {

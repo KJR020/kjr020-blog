@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { renderFormula } from "@/integrations/remarkArticleMath";
 import { enhanceFootnotes } from "@/lib/footnotes";
 
 describe("enhanceFootnotes", () => {
@@ -96,17 +97,25 @@ describe("enhanceFootnotes", () => {
     );
   });
 
-  it("脚注の中の数式は、見た目のために重ねた文字を除き、プレビューに1回だけ入れる", () => {
+  it("脚注の中の数式は形を保ってプレビューに写し、リンクは文字だけにする", () => {
     document.body.innerHTML = `
       <article class="prose" id="root">
         <p><sup><a data-footnote-ref href="#footnote-1">1</a></sup></p>
-        <ol><li id="footnote-1">変数<math><mi>x</mi></math><span aria-hidden="true">x</span>の値</li></ol>
+        <ol><li id="footnote-1">比率${renderFormula("\\frac{1}{2}", { displayMode: false })}の<a href="/posts/">説明</a></li></ol>
       </article>
     `;
 
     enhanceFootnotes();
 
-    expect(document.querySelector(".footnote-preview")).toHaveTextContent(/^変数xの値$/);
+    const preview = document.querySelector(".footnote-preview");
+    expect(preview?.querySelector(".katex-html .frac-line")).not.toBeNull();
+    expect([...(preview?.childNodes ?? [])].map(({ nodeName }) => nodeName)).toEqual([
+      "#text",
+      "SPAN",
+      "#text",
+    ]);
+    expect(preview?.querySelector(".katex")).toHaveAccessibleName("1 2");
+    expect(preview?.querySelector("math")).toBeNull();
   });
 
   it("英語のページでは、復帰リンクの読み上げ名を英語にする", () => {
