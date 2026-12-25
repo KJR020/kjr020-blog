@@ -89,8 +89,9 @@ const alternateLinks = counterpartPath
   });
 </script>
 
-<link rel="icon" type="image/png" href="/images/kuri_photo.png" />
-<link rel="apple-touch-icon" href="/images/kuri_photo.png" />
+{/* どちらも、著者の写真(public/images/kuri_photo.png)を縮小した画像 */}
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="canonical" href={canonicalURL} />
 {alternateLinks.map(({ hreflang, href }) => (
   <link rel="alternate" hreflang={hreflang} href={href} />

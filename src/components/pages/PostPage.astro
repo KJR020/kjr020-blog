@@ -10,6 +10,7 @@ import { hasTableOfContents, TableOfContents } from "@/components/toc";
 import { counterpartLocaleOf, localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { authorPhoto125, authorPhoto250 } from "@/lib/authorPhoto";
 import type { Post } from "@/lib/getPublishedPosts";
 import { formatPostDate } from "@/lib/postDate";
 import { SITE_NAME } from "@/lib/siteCopy";
@@ -132,7 +133,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
               headings={headings}
               locale={locale}
               variant="desktop"
-              avatarSrc="/images/kuri_photo.png"
+              avatarSrc={authorPhoto125.src}
               avatarAlt=""
               client:load
             />
@@ -144,7 +145,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     <footer class="post-end grid-16" data-pagefind-ignore>
       <div class="post-end__main">
         <section class="post-author" aria-labelledby="post-author-title">
-          <img src="/images/kuri_photo.png" alt="" width="500" height="500" class="post-author__photo" />
+          <img src={authorPhoto250.src} alt="" width="250" height="250" loading="lazy" class="post-author__photo" />
           <div>
             <h2 id="post-author-title" class="post-author__name">KJR020</h2>
             <p class="post-author__bio">{site.authorBio}</p>

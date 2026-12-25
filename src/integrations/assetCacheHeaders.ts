@@ -11,6 +11,7 @@ const CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
 const CACHED_PATHS = [
   "/_astro/*.css",
   "/_astro/*.js",
+  "/_astro/*.webp",
   "/pagefind/*.pf_meta",
   "/pagefind/*.pf_index",
   "/pagefind/*.pf_fragment",
@@ -50,7 +51,8 @@ function findCachedFontUrls(css: string): string[] {
 }
 
 /**
- * CSS、JavaScript、検索の索引、英数字を含むWebフォントを、ページを移るたびに再検証せずに使わせる。
+ * CSS、JavaScript、ビルド時に縮小した画像、検索の索引、英数字を含むWebフォントを、
+ * ページを移るたびに再検証せずに使わせる。
  * Cloudflare Workersの`_headers`として、ビルドの最後に書き出す。
  *
  * 書体は、再検証を待つ間は代わりの書体で描かれ、Webフォントが届いたときに文字の位置が動く。

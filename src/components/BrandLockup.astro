@@ -5,9 +5,18 @@
  *
  * 写真とブログ名の間の改行は空白として描かれ、間隔が広がるため、1行に続けて書く。
  */
+import type { GetImageResult } from "astro";
+import { authorPhoto125 } from "@/lib/authorPhoto";
+
+interface Props {
+  /** Headerより大きな文字で表示するときに、写真がぼやけない大きさの版を渡す */
+  photo?: GetImageResult;
+}
+
+const { photo = authorPhoto125 } = Astro.props;
 ---
 
-<span class="brand-lockup"><img class="brand-lockup__photo" src="/images/kuri_photo.png" alt="" width="500" height="500" />KJR020's Blog</span>
+<span class="brand-lockup"><img class="brand-lockup__photo" src={photo.src} alt="" width={photo.attributes.width} height={photo.attributes.height} />KJR020's Blog</span>
 
 <style>
   .brand-lockup {

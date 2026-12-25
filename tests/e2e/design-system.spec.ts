@@ -335,6 +335,19 @@ test("Headerの標本では、写真が大文字の上端と下端の線から�
   expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
 });
 
+test("Headerの標本の写真は、3倍の画面でもぼやけない大きさの画像で表示する", async ({ page }) => {
+  await page.goto("/design-system/components#global-navigation");
+
+  const { displayedWidth, imageWidth } = await page
+    .locator("#global-navigation .brand-specimen img")
+    .evaluate((photo: HTMLImageElement) => ({
+      displayedWidth: photo.clientWidth,
+      imageWidth: photo.naturalWidth,
+    }));
+
+  expect(imageWidth).toBeGreaterThanOrEqual(displayedWidth * 3);
+});
+
 test("目次標本はモバイル幅でインライン目次を開閉できる", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/design-system/components#table-of-contents");

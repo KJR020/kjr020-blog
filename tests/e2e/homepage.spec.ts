@@ -8,7 +8,7 @@ test.describe("トップページのブランド表現", () => {
     await expect(header.getByRole("link", { name: "KJR020's Blog", exact: true })).toBeVisible();
     // 著者の写真をブランドの印にする。ブログ名がリンク名を担うため、写真は装飾として扱う
     const brandMark = header.locator("a[href='/'] img");
-    await expect(brandMark).toHaveAttribute("src", "/images/kuri_photo.png");
+    await expect(brandMark).toHaveAttribute("src", /kuri_photo/);
     await expect(brandMark).toHaveAttribute("alt", "");
     await expect(brandMark).toBeVisible();
     await expect(
@@ -19,6 +19,15 @@ test.describe("トップページのブランド表現", () => {
     ).toBeVisible();
     // 紹介文には画像を添えない
     await expect(page.locator(".home-hero img")).toHaveCount(0);
+  });
+
+  test("ヘッダーの写真は、10KB未満の画像で表示する", async ({ page }) => {
+    const photoResponse = page.waitForResponse(/kuri_photo/);
+    await page.goto("/__test/home");
+    const photo = await (await photoResponse).body();
+
+    // 全ページに出る28pxの写真のために、250KBの元の写真を送らない
+    expect(photo.byteLength).toBeLessThan(10_000);
   });
 
   test("ライトテーマではOSの配色設定に関係なくロゴを反転しない", async ({ page }) => {
