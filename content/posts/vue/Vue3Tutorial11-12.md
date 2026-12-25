@@ -66,7 +66,7 @@ import ChildComp from './ChildComp.vue'
 `defineProps`を使用してpropsを定義することができます。(Composition APIかつSFCの場合)
 
 ```vue
-<!-- ChildComponent.vue -->
+<!-- ChildComp.vue -->
 <script setup>
 const props = defineProps({
   msg: String
@@ -74,11 +74,11 @@ const props = defineProps({
 </script>
 
 <template>
-  <h2>{{ msg | 'No props passed yet '}}</h2> // デフォルト値を設定. msgがない場合はNo props passed yetが表示される
+  <h2>{{ msg || 'No props passed yet' }}</h2> <!-- デフォルト値を設定. msgがない場合はNo props passed yetが表示される -->
 </template>
 ```
 
-templateの中で`{{ msg | 'No props passed yet '}}`として、propsの値を表示しています。
+templateの中で`{{ msg || 'No props passed yet' }}`として、propsの値を表示しています。
 `msg`がない場合は`No props passed yet`が表示されます。
 
 親コンポーネントから、propsに値を渡すには、
@@ -96,7 +96,7 @@ const greeting = ref('Hello from Parent!')
 </script>
 
 <template>
-  <ChildComponent :msg="greeting" /> // :msg="greeting"でpropsを渡す
+  <ChildComp :msg="greeting" /> <!-- :msg="greeting"でpropsを渡す -->
 </template>
 ```
 
