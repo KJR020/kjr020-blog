@@ -38,10 +38,18 @@
 .article-reading-content > :where(
   .article-code-example,
   pre,
-  table,
   .article-table
 ) {
   max-inline-size: none;
+}
+
+/* 表の罫線の右端を本文に揃える。本文より広い表は、Wide laneまで広げる */
+.article-reading-content .article-table table {
+  min-inline-size: 100%;
+}
+
+.article-reading-content > .article-table table {
+  min-inline-size: min(var(--article-reading-measure), var(--article-reading-lane));
 }
 
 .article-reading-content.prose :where(p, li) {
@@ -196,7 +204,6 @@
   /* キャプションの文字数でfigureが画像より広がらないよう、幅の計算から外す。 */
   contain: inline-size;
   padding-block: var(--phi-neg1);
-  border-block-end: 1px solid var(--border);
   color: var(--muted-foreground);
 }
 
@@ -223,7 +230,6 @@
 .article-reading-content .article-video figcaption {
   margin: 0;
   padding-block: var(--phi-neg1);
-  border-block-end: 1px solid var(--border);
   color: var(--muted-foreground);
   font-size: var(--font-size-small);
   line-height: var(--lh-body);
@@ -337,6 +343,10 @@
 @media (max-width: 47.999rem) {
   .article-reading-content > * {
     max-inline-size: none;
+  }
+
+  .article-reading-content > .article-table table {
+    min-inline-size: 100%;
   }
 
   .article-image-dialog {

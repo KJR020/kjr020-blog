@@ -3,6 +3,7 @@
   position: relative;
 }
 
+/* 表の下の余白に重ねて置き、後ろの本文を動かさない */
 .article-table > .scroll-hint {
   position: absolute;
   inset-block-start: 100%;

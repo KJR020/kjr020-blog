@@ -53,7 +53,7 @@ test("位置の線は、見えている範囲を全体に対する割合で示�
 
 test("横に長い表の矢印は、下の本文と重ならず、本文を動かさない", async ({ page }) => {
   await page.goto(articlePath);
-  const table = page.locator(".article-reading-content table");
+  const table = page.locator(".article-reading-content .article-table__scroll");
   // 列を増やす代わりに、画面に入らない幅まで広げる
   await table
     .locator("tr")
@@ -69,13 +69,13 @@ test("横に長い表の矢印は、下の本文と重ならず、本文を動�
     .evaluate((frame) => {
       const next = frame.nextElementSibling as HTMLElement;
       const hint = frame.querySelector(".scroll-hint") as HTMLElement;
-      const inner = frame.querySelector("table") as HTMLElement;
+      const inner = frame.querySelector(".article-table__scroll") as HTMLElement;
       return {
         hintBottom: hint.getBoundingClientRect().bottom,
         nextTop: next.getBoundingClientRect().top,
         gap: next.getBoundingClientRect().top - inner.getBoundingClientRect().bottom,
         tableMargin: Math.max(
-          Number.parseFloat(getComputedStyle(inner).marginBottom),
+          Number.parseFloat(getComputedStyle(frame).marginBottom),
           Number.parseFloat(getComputedStyle(next).marginTop),
         ),
       };

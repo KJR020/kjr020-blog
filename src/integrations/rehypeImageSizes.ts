@@ -5,6 +5,7 @@ import type { HastNode } from "./hast.ts";
 type ImageSize = { width: number; height: number };
 
 /** remark-link-cardは、カードを要素ではなくHTMLの文字列で出力する */
+const LINK_CARD = '<a class="rlc-container"';
 const LINK_CARD_IMAGE = /<img class="rlc-image" src="([^"]+)"/;
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -41,6 +42,12 @@ async function addImageSize(node: HastNode, publicDir: URL): Promise<void> {
   if (size) {
     const sizedTag = `${tag} width="${size.width}" height="${size.height}"`;
     node.value = node.value?.replace(tag, () => sizedTag);
+    if (size.width > size.height) {
+      node.value = node.value?.replace(
+        LINK_CARD,
+        '<a class="rlc-container rlc-container--landscape"',
+      );
+    }
   }
 }
 
@@ -53,6 +60,7 @@ function flatten(node: HastNode): HastNode[] {
  *
  * ブラウザは寸法を使って、画像を読み込む前から表示する場所を空ける。
  * 寸法がないと、読み込みが終わるたびに後ろの内容が動く。
+ * 横長の画像のリンクカードには`rlc-container--landscape`を付け、狭い幅で画像を省けるようにする。
  *
  * @param options.publicDir `/`から始まる画像のURLに対応するディレクトリ
  */
