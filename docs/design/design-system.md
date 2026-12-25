@@ -138,7 +138,7 @@ Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(N
 | 面 | 背景(`--paper`)はLightで白、Darkで青みのある黒にする。色味や質感を重ねず、文字との明暗の差をはっきり見せる |
 | 文字 | Lightは黒、Darkは白に近い色(`--ink`)。補助情報は`--ink-muted`で、通常文字のコントラスト4.5:1以上を保つ |
 | アクセント | 青を1色だけ使う(`--brand` / `--link`)。リンク、現在地、強調の印に限る。Tagの反応とフォーカスの輪郭は文字色にし、青がリンクの印として読めるようにする |
-| 書体 | Header、見出し、本文はNoto Sans JP。JetBrains Monoはコードに使う。同じブログ名が、Headerと大見出しで異なる字形にならないようにする |
+| 書体 | Header、見出し、本文はNoto Sans JP。JetBrains Monoはコードに、KaTeXの書体は[数式](#数式)に使う。同じブログ名が、Headerと大見出しで異なる字形にならないようにする |
 | 大見出し | Noto Sans JPの太いウェイトで字間を詰め、面として見せる(`.type-display`) |
 | ページの見出しの大きさ | ホームのブログ名と、確認用カタログの概要の見出しは`--text-wordmark`、ほかのページの見出しは`--text-page-title`とする。複数のページをまとめる入口だけを大きくし、個々のページと区別するため |
 | 見出しの太さ | 見出しはh4からh1まで、1段上がるごとに100ずつ太くする。h1は900、h2は800、h3は700、h4とルール見出しは600とし、本文は400とする。上位の見出しが下位のラベルと同じ太さだと、サイズが大きくても細く見え、階層が読み取れないため。欧文・数字の大見出し(`.type-display`)は、見出しの階層とは別に800とする。記事一覧の行の題名は、h2でもh3でも700とする。ページの見出し構成の違いで、同じ行の太さが変わらないようにするため |
@@ -421,7 +421,7 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 
 | Lane | 対象 | Article内の配置 |
 | --- | --- | --- |
-| Reading lane | 本文、見出し、リスト、Figure、Diagram | 8 / 9 |
+| Reading lane | 本文、見出し、リスト、Figure、Diagram、数式 | 8 / 9 |
 | Wide lane | Code、Table | 9 / 9 |
 
 CompactとMediumでは、目次が横に並ばないため、両方を1 columnへ戻す。日本語の本文は、題名の下の罫線や目次と右端を揃える。Article内の9 tracksは、記事本文の内側だけに存在する座標であり、ページシェルやRailの幅とは独立している。外側の配置は[Grid system](grid-system.md)で定める。
@@ -505,13 +505,57 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
 - 色は既存のトークンを使う。状態を色だけで伝えず、文でも示す
 - 説明のために簡略にした点や、実際の値ではない点を、図の中かキャプションに書く
 
+### 数式
+
+原稿に書いたTeXの数式を、ビルド時にKaTeXでHTMLへ変換する。数式を描くためのJavaScriptは、ブラウザで実行しない。この方式を選んだ理由は[数式をKaTeXでビルド時に描く](../architecture/adr/0011-render-math-with-katex.md)に記録する。
+
+原稿には次の形で書く。
+
+| 対象 | 書き方 | 例 |
+| --- | --- | --- |
+| 独立した行の式 | `$$`で囲み、前後に空行を置く | `$$y = \frac{1}{x}$$` |
+| 文の途中の式 | `$`で囲み、`$`の内側に空白を置かない | `決定係数$R_i^2$は1以下になる` |
+| 式の中の和文 | `\text{}`で囲む | `$$\text{適合率} = \frac{TP}{TP + FP}$$` |
+| 式の中の`%` | `\%`と書く | `$95\%$` |
+| 数式ではない`$` | `\$`と書く | `入力は\$5` |
+
+- 独立した行の式を複数行で書くときは、式の前後に`$$`だけの行を置く
+- 表のセルに書く式では、縦棒を`|`ではなく`\vert`と書く
+  - `|`は表の列の区切りとして読まれるため
+- 見出しには数式を書かない
+  - 目次は見出しの文字だけで作り、分数や添え字の形が残らないため
+- 数式として読めない書き方があると、ビルドは該当する部分を表示して止まる
+  - 記号のままの式や、式として描かれた金額を公開しないため
+  - TeXの誤り、`\text{}`で囲んでいない和文、`\`のない`%`、リンクや画像を埋め込む命令を対象にする
+  - 見出しの中の式、`$$`だけの行で挟んでいない複数行の式、金額の`$`どうしに挟まれた部分も対象にする
+
+式は次のとおりに表示する。
+
+- 独立した行の式は本文の左端へ揃える
+  - 長い式と短い式で、始まる位置を揃えるため
+- 独立した行の式の上下の余白は図と同じにする
+- 字はKaTeXの書体で、本文の1.21倍の大きさにする
+  - 小文字の高さを、本文の欧文に近づけるため
+- 式の中の和文は本文と同じ書体と大きさにする
+  - KaTeXの書体に和文の字はなく、指定しないと端末にある書体で描かれるため
+- 本文の幅に収まらない式は縮めず、式の枠の中だけを横にスクロールして見せる
+  - 縮めると、添え字を読めなくなるため
+- 文の途中の式が1行に収まらないときは、式の途中で折り返す
+  - 表の中の式は折り返さず、表と一緒に横へ動かす
+- 式の枠はコードの枠と同じくフォーカスを受け取り、キーボードでも横に動かせるようにする
+  - Safariが使うWebKitは、指定のない枠をTabキーの移動先に含めないため
+- 数式のCSSと書体は、数式のある記事でだけ読み込む
+- 文の途中の式は、サイト内検索と記事の読み上げに、見えている文字を1回だけ渡す
+- 独立した行の式はサイト内検索と記事の読み上げの対象にしない
+  - 文字だけを並べても、分数などの意味が伝わらないため
+
 ### 記事の読み上げ
 
 - 本文の前に`記事を読み上げる`ボタンを置く。押すまで音声を読み込まない
 - 読み上げ中は、画面の下に操作部を固定する。操作はアイコンで示し、名前をツールチップとAccessible nameで伝える
 - 読んでいる段落に背景色を付ける。直前の段落が画面内にあるときだけ、次の段落までスクロールする
 - ページ内のほかの音声が始まったら一時停止し、読んでいた段落から再開できるようにする
-- 図、表、コード、脚注は読まない
+- 図、表、コード、脚注、独立した行の数式は読まない
 
 ### 縦方向の間隔
 
@@ -584,8 +628,8 @@ Wideで目次が画面の高さに収まらないときは、目次の中だけ�
 
 ### 期待する結果
 
-- 長い見出し、横に長いコード、列の多い表を含む記事でも、本文の段落を読むために横スクロールを必要としない。320px相当の狭い表示でも同じとする
-- コード・表で横スクロールが必要な場合は、その領域内で操作できる。内容を切り取らず、全体へ到達できる
+- 長い見出し、長い数式、横に長いコード、列の多い表を含む記事でも、本文の段落を読むために横スクロールを必要としない。320px相当の狭い表示でも同じとする
+- コード・表・数式で横スクロールが必要な場合は、その領域内で操作できる。内容を切り取らず、全体へ到達できる
 - 表のセルは文節で改行し、列を1文字の幅まで縮めない。収まらない列は横スクロールで見せる
 - JavaScriptが動作しない状態でも、記事本文が表示され、画像の原寸へ到達できる
 - 画像の拡大を閉じた後、キーボードのフォーカスが元の画像リンクに戻る
@@ -593,7 +637,7 @@ Wideで目次が画面の高さに収まらないときは、目次の中だけ�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
 
 ## Tag interaction
 
@@ -774,6 +818,7 @@ AIエージェントは、既存のコードから規則を推測して同じ書
 - [確認用カタログの公開](../architecture/adr/0004-publish-design-system-catalog.md) - カタログを本番サイトで公開した判断
 - [英語版を`/en/`の下で公開する](../architecture/adr/0008-publish-english-version-under-en.md) - 英語版に出す項目と、英文の組版を決めた判断
 - [Headerと確認用カタログを共通の列に乗せる](../architecture/adr/0009-align-header-and-catalog-to-shared-grid.md) - Headerとカタログの配置、ブランドの印を決めた判断
+- [数式をKaTeXでビルド時に描く](../architecture/adr/0011-render-math-with-katex.md) - 数式を描く方式と、`$`の読み方を決めた判断
 - [Grid system](grid-system.md) - ページ骨格とレスポンシブ
 - [UIライティングガイドライン](ui-writing-guidelines.md) - UI文言の判断と表記
 - [globals.css](../../src/styles/globals.css) - グローバルトークンと記事表現

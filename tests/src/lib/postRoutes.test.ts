@@ -113,4 +113,8 @@ describe("assertPostsRendered", () => {
       "Markdownの変換に失敗した記事があります: broken/first, broken/second",
     );
   });
+
+  it("2回目のビルドではAstroが失敗の理由を表示しないため、もう一度表示する方法を示す", () => {
+    expect(() => assertPostsRendered([{ id: "broken" }])).toThrow("pnpm astro sync --force");
+  });
 });

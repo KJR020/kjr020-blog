@@ -14,3 +14,4 @@
 - [英語版を`/en/`の下で公開する](0008-publish-english-version-under-en.md) - URL、公開する記事、原稿と文言の持ち方の比較
 - [Headerと確認用カタログを共通の列に乗せる](0009-align-header-and-catalog-to-shared-grid.md) - Headerの列の割り当て、目次の位置、ブランドの印の比較
 - [共有キャッシュの古い一覧を先に返す](0010-serve-stale-notes-while-refreshing.md) - Notesを待たせずに出すための、返す期間と実装方法の比較
+- [数式をKaTeXでビルド時に描く](0011-render-math-with-katex.md) - KaTeX、MathML、MathJaxの比較と、文の途中の`$`を数式として読む理由

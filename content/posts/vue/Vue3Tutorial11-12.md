@@ -12,7 +12,7 @@ Vue3のチュートリアルを進めています。
 Reactでいう`useEffect`のようなもので、
 リアクティブな値の変化を監視して、副作用を伴う関数を実行することができる機能です。
 
-前回の記事はこちら]({{< relref "posts/Vue/Vue3Tutorial10.md" >}})
+[前回の記事はこちら](/posts/vue/vue3tutorial10/)
 
 ## Child component
 
@@ -25,7 +25,7 @@ ChildComponentと`Props`について学習します。
 
 ### Step11 Child Component
 
-Vueでは、コンポーネントの再利用するための仕組みが用意されています。
+Vueでは、コンポーネントを再利用するための仕組みが用意されています。
 それが、Child Componentです。
 子コンポーネントを作成して、親コンポーネントで使用することができます。
 
@@ -66,7 +66,7 @@ import ChildComp from './ChildComp.vue'
 `defineProps`を使用してpropsを定義することができます。(Composition APIかつSFCの場合)
 
 ```vue
-<!-- ChildComponent.vue -->
+<!-- ChildComp.vue -->
 <script setup>
 const props = defineProps({
   msg: String
@@ -74,11 +74,11 @@ const props = defineProps({
 </script>
 
 <template>
-  <h2>{{ msg | 'No props passed yet '}}</h2> // デフォルト値を設定. msgがない場合はNo props passed yetが表示される
+  <h2>{{ msg || 'No props passed yet' }}</h2> <!-- デフォルト値を設定. msgがない場合はNo props passed yetが表示される -->
 </template>
 ```
 
-templateの中で`{{ msg | 'No props passed yet '}}`として、propsの値を表示しています。
+templateの中で`{{ msg || 'No props passed yet' }}`として、propsの値を表示しています。
 `msg`がない場合は`No props passed yet`が表示されます。
 
 親コンポーネントから、propsに値を渡すには、
@@ -96,7 +96,7 @@ const greeting = ref('Hello from Parent!')
 </script>
 
 <template>
-  <ChildComponent :msg="greeting" /> // :msg="greeting"でpropsを渡す
+  <ChildComp :msg="greeting" /> <!-- :msg="greeting"でpropsを渡す -->
 </template>
 ```
 

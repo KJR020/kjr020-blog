@@ -8,6 +8,7 @@ import pagefind from "astro-pagefind";
 import { rehypeMermaid } from "@beoe/rehype-mermaid";
 // @ts-ignore
 import remarkLinkCard from "remark-link-card";
+import remarkMath from "remark-math";
 import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { messages } from "./src/i18n/messages.ts";
@@ -22,6 +23,7 @@ import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { rehypeKeepFootnoteReference } from "./src/integrations/rehypeKeepFootnoteReference.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
+import { remarkArticleMath } from "./src/integrations/remarkArticleMath.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
 import { remarkSkipNestedLinkCards } from "./src/integrations/remarkSkipNestedLinkCards.ts";
 
@@ -40,6 +42,7 @@ const calloutIcons = {
 export function createRemarkPlugins({ linkCardFetchMode }) {
   /** @type {import("@astrojs/markdown-remark").RemarkPlugins} */
   const remarkPlugins = [
+    remarkMath,
     [
       remarkCallout,
       {
@@ -49,6 +52,7 @@ export function createRemarkPlugins({ linkCardFetchMode }) {
     ],
     // 補足の囲みは1行目の改行で題名と本文を分けるため、その後に実行する
     remarkJoinJapaneseLines,
+    remarkArticleMath,
   ];
 
   if (linkCardFetchMode === "live") {

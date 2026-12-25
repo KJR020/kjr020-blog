@@ -22,6 +22,30 @@ function keepPreviewInViewport(reference: HTMLElement, preview: HTMLElement): vo
 }
 
 /**
+ * プレビューに見せる数式。式番号は、本文の式と一緒に数えられて続く番号をずらすので外す。
+ * MathMLは、隠れているプレビューを説明として読むときに見た目用の文字と重なるので、文字だけをaria-labelへ移す。
+ */
+function copyFormula(source: Element): Element {
+  const formula = document.importNode(source, true);
+  const symbols = [...formula.querySelectorAll("mi, mn, mo, mtext")];
+  formula.setAttribute("role", "math");
+  formula.setAttribute("aria-label", symbols.map(({ textContent }) => textContent).join(" "));
+  formula.querySelectorAll(".katex-mathml, .katex-tag").forEach((part) => {
+    part.remove();
+  });
+  return formula;
+}
+
+/** プレビューに見せる脚注の内容。数式は形を保って写し、ほかの要素は文字だけにする。 */
+function copyPreviewContent(source: Node): Node[] {
+  return [...source.childNodes].flatMap((node) => {
+    if (!(node instanceof Element)) return node.cloneNode();
+    if (node.matches("[data-footnote-backref]")) return [];
+    return node.matches(".katex") ? copyFormula(node) : copyPreviewContent(node);
+  });
+}
+
+/**
  * GFM脚注へ参照プレビューと正確な復帰位置を追加する。
  */
 export function enhanceFootnotes(root: ParentNode = document): void {
@@ -42,32 +66,25 @@ export function enhanceFootnotes(root: ParentNode = document): void {
     const footnote = target?.startsWith("#") ? document.getElementById(target.slice(1)) : null;
 
     if (footnote) {
-      const footnoteClone = footnote.cloneNode(true);
+      const preview = document.createElement("span");
+      preview.append(...copyPreviewContent(footnote));
+      // リンクなどを外した跡で文字が分かれたままだと、字詰めが変わり、折り返す位置がずれる
+      preview.normalize();
 
-      if (footnoteClone instanceof HTMLElement) {
-        footnoteClone.querySelectorAll("[data-footnote-backref]").forEach((backReference) => {
-          backReference.remove();
-        });
-
-        const previewText = footnoteClone.textContent?.replace(/\s+/g, " ").trim();
-
-        if (previewText) {
-          const preview = document.createElement("span");
-          preview.id = `${referenceId}-preview`;
-          preview.className = "footnote-preview";
-          preview.setAttribute("role", "tooltip");
-          preview.textContent = previewText;
-          wrapper.appendChild(preview);
-          for (const type of ["pointerenter", "focusin"]) {
-            wrapper.addEventListener(type, () => keepPreviewInViewport(reference, preview));
-          }
-
-          const describedBy = new Set(
-            (reference.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean),
-          );
-          describedBy.add(preview.id);
-          reference.setAttribute("aria-describedby", [...describedBy].join(" "));
+      if (preview.textContent?.trim()) {
+        preview.id = `${referenceId}-preview`;
+        preview.className = "footnote-preview";
+        preview.setAttribute("role", "tooltip");
+        wrapper.appendChild(preview);
+        for (const type of ["pointerenter", "focusin"]) {
+          wrapper.addEventListener(type, () => keepPreviewInViewport(reference, preview));
         }
+
+        const describedBy = new Set(
+          (reference.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean),
+        );
+        describedBy.add(preview.id);
+        reference.setAttribute("aria-describedby", [...describedBy].join(" "));
       }
     }
 
