@@ -1,0 +1,202 @@
+/* Markdownから作る記事の要素。記事と、確認用カタログの見本で使う */
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--link);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-code: var(--foreground);
+}
+
+.prose h2 {
+  margin-top: var(--phi-3);
+  margin-bottom: var(--phi-1);
+  font-size: var(--text-article-section);
+  line-height: var(--lh-tight); /* √φ = 1.272 */
+  font-weight: var(--font-weight-section);
+  font-family: var(--font-heading);
+  font-feature-settings: "palt";
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* 本文の大見出しの上に区切り線を引く。脚注の見出しは対象外 */
+.article-reading-content > h2 {
+  padding-block-start: var(--phi-1);
+  border-block-start: 1px solid var(--border);
+}
+
+/* 見出しから始まる記事では、題名の下の罫線と続けて2本並べない */
+.article-reading-content > h2:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* 区切り線の直後のh2では、同じ節の切れ目に線を2本引かない */
+.article-reading-content > hr:has(+ h2) {
+  display: none;
+}
+
+.prose h3 {
+  margin-top: var(--phi-2);
+  margin-bottom: var(--phi-neg1);
+  font-size: var(--text-article-subsection);
+  line-height: var(--lh-tight); /* √φ = 1.272 */
+  font-weight: var(--font-weight-subsection);
+  font-family: var(--font-heading);
+  font-feature-settings: "palt";
+  letter-spacing: 0.01em;
+  word-break: auto-phrase;
+}
+
+.prose h4 {
+  margin-top: var(--phi-1);
+  margin-bottom: var(--phi-neg2);
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-label);
+}
+
+/* 見出しと直後の内容を、段落どうしより近づけて1つのまとまりに見せる */
+.prose.article-reading-content :is(h2, h3, h4) + :is(p, ul, ol) {
+  margin-top: 0;
+}
+
+/* 最後の行に1〜2字だけが残るのを避ける */
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+.prose p {
+  margin-top: var(--spacing-phi-lg);
+  margin-bottom: var(--spacing-phi-lg);
+}
+
+.prose ul,
+.prose ol {
+  margin-top: var(--spacing-phi-lg);
+  margin-bottom: var(--spacing-phi-lg);
+  padding-left: 1.618rem; /* φ */
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose ul ul {
+  list-style-type: circle;
+}
+
+.prose ul ul ul {
+  list-style-type: square;
+}
+
+.prose li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* 子の一覧を、次の項目より親の項目へ近づける */
+.prose li > :is(ul, ol) {
+  margin-top: 0.25rem;
+}
+
+.prose li > p:has(+ :is(ul, ol)) {
+  margin-bottom: 0;
+}
+
+.prose li::marker {
+  color: var(--muted-foreground);
+}
+
+.prose strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, var(--brand-wash) 62%);
+}
+
+/* インラインコード */
+.prose :not(pre) > code {
+  /* 枠が前後の和文に触れて見えないよう、外側にも間を空ける */
+  margin-inline: 0.2em;
+  padding: 0.15em 0.35em;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background-color: var(--secondary);
+  font-size: 0.85em;
+}
+
+.prose a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.prose a:hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
+}
+
+/* 幅は、ビルド時にHTMLへ書いた元の画像の幅に従う。autoにすると、読み込むまで場所が空かない */
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose blockquote {
+  margin-top: var(--phi-1);
+  margin-bottom: var(--phi-1);
+  padding: 0.25rem 0 0.25rem var(--phi-1);
+  border-left: 2px solid var(--foreground);
+  color: var(--foreground-soft);
+  font-style: normal;
+}
+
+/* 縦線の長さを文章に揃える */
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  margin-block: var(--phi-3);
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* 表スタイル */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--phi-1);
+  margin-bottom: var(--phi-1);
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.prose th,
+.prose td {
+  padding: 0.618rem 1rem 0.618rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  border-bottom-color: var(--foreground);
+  font-weight: 700;
+  white-space: nowrap;
+}

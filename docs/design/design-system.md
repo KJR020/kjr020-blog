@@ -643,7 +643,7 @@ Privacy Policyの章の見出しにも、h2の大きさを使う。補助的な�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
 
 ## Tag interaction
 
@@ -715,6 +715,8 @@ Privacy Policyの章の見出しにも、h2の大きさを使う。補助的な�
   - 前面に重なる部品の標本には、部品が持つ輪郭を付ける
 - 配置の図では、主な内容を置く領域を濃い面、見出しや目次など内容を補う領域を淡い面で示す
 - 標本の近くに、実装または仕様のファイルへのリンクを置く
+- 記事の要素の標本は、記事と同じ変換とスタイルで表示する
+  - 標本用に別のスタイルを書くと、記事を変えたときに標本だけが古いまま残るため
 - 標本に添える値は、トークンを定義したCSSからビルド時に読み込み、CSSに書いた表記のまま示す
   - ブラウザで読んで書き込むと、標本の大きさが変わり、読んでいる位置が動くため
 
