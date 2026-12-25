@@ -295,6 +295,7 @@ test("記事ページの仕様をパターンページに統合して表示す�
   await expect(page.locator("#reading-layout .lane-header")).toContainText("シェルの1〜16列");
   await expect(page.locator("#reading-typography")).toBeVisible();
   await expect(page.locator("#figure-pattern")).toBeVisible();
+  await expect(page.locator("#math-pattern")).toBeVisible();
   await expect(page.locator("#code-pattern")).toBeVisible();
 });
 
@@ -789,6 +790,7 @@ test("記事ページの読書設計をパターンの共通レイアウト内�
   await expect(page.locator("#reading-layout")).toBeVisible();
   await expect(page.locator("#reading-typography")).toBeVisible();
   await expect(page.locator("#figure-pattern")).toBeVisible();
+  await expect(page.locator("#math-pattern")).toBeVisible();
   await expect(page.locator("#code-pattern")).toBeVisible();
 
   await expect(page.locator("[data-reading-lane]")).toBeVisible();
@@ -842,12 +844,13 @@ test("記事ページの仕様は他の仕様項目と同じ見出し・説明�
 
   const sections = page.locator("#article-reading > .article-reading-section");
 
-  await expect(sections).toHaveCount(5);
+  await expect(sections).toHaveCount(6);
   await expect(sections.locator(":scope > h4")).toHaveText([
     "Content model",
     "Layout",
     "Typography",
     "Figure",
+    "Math",
     "Code example",
   ]);
   // 各項目は、リード文かルールの箇条書きの少なくとも一方を持つ
@@ -855,7 +858,7 @@ test("記事ページの仕様は他の仕様項目と同じ見出し・説明�
     elements.map((element) => element.querySelectorAll(":scope > .src").length),
   );
   expect(descriptionCounts.every((count) => count > 0)).toBe(true);
-  await expect(sections.locator(":scope > .demo")).toHaveCount(5);
+  await expect(sections.locator(":scope > .demo")).toHaveCount(6);
   await expect(page.locator("#article-reading .section-heading")).toHaveCount(0);
   await expect(page.locator("#article-reading .section-lead")).toHaveCount(0);
   await expect(page.locator("#decision-log")).toHaveCount(0);

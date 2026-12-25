@@ -1,9 +1,11 @@
 ---
 import ImageLightbox from "@/components/article/ImageLightbox.astro";
+import { renderFormula } from "@/integrations/remarkArticleMath";
 import SourceRow from "../SourceRow.astro";
 import "../../article-reading.css";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
+import "@/styles/article-math.css";
 
 const codeSample = `export function getReadingWidth(viewport: number) {
   const readingMeasure = viewport >= 1024 ? "43ic" : "46ic";
@@ -14,6 +16,9 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     fontSize: viewport >= 768 ? "1.0625rem" : "1rem",
   };
 }`;
+
+const precision = String.raw`\text{適合率} = \frac{TP}{TP + FP}`;
+const logLikelihood = String.raw`\log L(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi) - \frac{n}{2} \log \sigma^2 - \frac{1}{2\sigma^2} \sum_{i=1}^{n} (x_i - \mu)^2 + \log \prod_{j=1}^{m} \int_{-\infty}^{\infty} p(x_j \mid \theta) \, p(\theta) \, d\theta`;
 ---
 
 <div class="spec-item article-reading-spec" id="article-reading">
@@ -124,7 +129,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
         </ul>
       </li>
       <li>
-        <strong>本文・画像・図</strong>
+        <strong>本文・画像・図・数式</strong>
         <ul>
           <li>Reading laneへそろえる</li>
         </ul>
@@ -165,7 +170,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
         </div>
         <div class="lane lane-reading">
           <span>Reading lane · 8 / 9</span>
-          <strong>本文・見出し・リスト・画像・図</strong>
+          <strong>本文・見出し・リスト・画像・図・数式</strong>
           <p>視線が次の行頭を見失わない幅を優先する。</p>
         </div>
         <div class="lane lane-wide">
@@ -308,6 +313,50 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </div>
   </section>
 
+  <section class="article-reading-section" id="math-pattern">
+    <h4>Math</h4>
+    <p class="src">数式は、本文と続けて読めるように、見た目の大きさを本文にそろえて描きます。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>文字</strong>
+        <ul>
+          <li>KaTeXの書体で、本文の1.21倍の大きさにする
+            <ul>
+              <li>小文字の高さが、本文の欧文とほぼ同じになるため</li>
+            </ul>
+          </li>
+          <li>式の中の和文は、本文と同じ書体と大きさにする</li>
+        </ul>
+      </li>
+      <li>
+        <strong>配置</strong>
+        <ul>
+          <li>独立した行の式は、Reading laneの左端へそろえる</li>
+          <li>上下の余白は、図と同じにする</li>
+        </ul>
+      </li>
+      <li>
+        <strong>長い式</strong>
+        <ul>
+          <li>縮めずに、式の枠の中だけで横スクロールさせる
+            <ul>
+              <li>縮めると、添え字を読めなくなるため</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="demo article-reading-content">
+      <p>
+        正しく検出した数を<Fragment set:html={renderFormula("TP", { displayMode: false })} />、誤って検出した数を<Fragment set:html={renderFormula("FP", { displayMode: false })} />とすると、適合率は次の式で求められます。
+      </p>
+      <Fragment set:html={renderFormula(precision, { displayMode: true })} />
+      <p>本文の幅に収まらない式は、式だけを横に動かして読みます。</p>
+      <Fragment set:html={renderFormula(logLikelihood, { displayMode: true })} />
+    </div>
+  </section>
+
   <section class="article-reading-section" id="code-pattern">
     <h4>Code example</h4>
     <ul class="src rule-list">
@@ -348,7 +397,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </div>
   </section>
 
-  <SourceRow files={["src/components/pages/PostPage.astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/lib/articleCode.ts", "src/styles/article-content.css"]} />
+  <SourceRow files={["src/components/pages/PostPage.astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/integrations/remarkArticleMath.ts", "src/lib/articleCode.ts", "src/styles/article-content.css", "src/styles/article-math.css"]} />
 
   <ImageLightbox />
 </div>
