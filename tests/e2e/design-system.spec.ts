@@ -939,3 +939,13 @@ test("本文標本はデザインシステムの標準面を使用する", async
   await expect(bodySpecimen).toHaveClass(/\bdemo\b/);
   await expect(bodySpecimen).not.toHaveClass(/\btype-standard\b/);
 });
+
+test("Markdown本文の標本を、記事と同じ変換とスタイルで表示する", async ({ page }) => {
+  await page.goto("/design-system/patterns#markdown-content");
+  const specimen = page.locator("#markdown-content .demo");
+
+  await expect(specimen.locator("pre.astro-code")).toBeVisible();
+  await expect(specimen.locator("blockquote")).toHaveCSS("border-left-width", "2px");
+  await expect(specimen.locator("h2")).toHaveCSS("border-top-width", "1px");
+  await expect(specimen.locator("th").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});

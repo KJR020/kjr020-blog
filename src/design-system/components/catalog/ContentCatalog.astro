@@ -2,6 +2,10 @@
 import SourceRow from "../SourceRow.astro";
 import PageSheet from "../specimens/PageSheet.astro";
 import ArticleReadingSpec from "./ArticleReadingSpec.astro";
+import { Content as MarkdownSample } from "./markdownSample.md";
+import "@/styles/article-code.css";
+import "@/styles/article-content.css";
+import "@/styles/article-prose.css";
 
 const codeExample = `const phi = 1.618;
 const spacing = phi ** 2;`;
@@ -33,18 +37,10 @@ const spacing = phi ** 2;`;
         </ul>
       </li>
     </ul>
-    <article class="demo article-prose">
-      <h2>セクション見出し</h2>
-      <p>本文は読み続けられる行間を保ち、<a href="#article">リンク</a>と<code>inline code</code>を文章の流れに含める。</p>
-      <h3>小見出し</h3>
-      <ul><li>箇条書きはdiscで示す</li><li>番号付きリストはdecimalで示す</li></ul>
-      <pre tabindex="0"><code>{codeExample}</code></pre>
-      <blockquote>引用は左4pxの境界とmuted foregroundで本文から分ける。</blockquote>
-      <div class="table-scroll">
-        <table><thead><tr><th>要素</th><th>表現</th></tr></thead><tbody><tr><td>見出し</td><td>下境界＋余白</td></tr><tr><td>コード</td><td>Mono＋テーマ背景</td></tr></tbody></table>
-      </div>
+    <article class="demo prose article-reading-content">
+      <MarkdownSample />
     </article>
-    <SourceRow files={["src/components/pages/PostPage.astro", "src/styles/globals.css"]} />
+    <SourceRow files={["src/styles/article-prose.css", "src/styles/article-content.css", "src/styles/article-code.css"]} />
   </div>
 
   <div class="spec-item" id="callout">
