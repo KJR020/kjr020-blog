@@ -19,6 +19,7 @@ import { estimateTitleWidth } from "@/lib/titleWidth";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
+import articleMathStylesheet from "@/styles/article-math.css?url";
 import "@/styles/scroll-hint.css";
 
 interface Props {
@@ -32,7 +33,7 @@ interface Props {
 const { post, olderPost, newerPost, counterpart } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 const { site, article: text } = messages[locale];
-const { Content, headings: rawHeadings } = await render(post);
+const { Content, headings: rawHeadings, remarkPluginFrontmatter } = await render(post);
 
 // 目次に載せるのはh2とh3だけにする
 const headings: HeadingItem[] = rawHeadings
@@ -71,6 +72,8 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     counterpart && localizePath(`/posts/${counterpart.id}/`, counterpartLocaleOf(locale))
   }
 >
+  {/* importすると全記事で読み込まれるため、数式のある記事にだけリンクを置く */}
+  {remarkPluginFrontmatter.hasMath && <link slot="head" rel="stylesheet" href={articleMathStylesheet} />}
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="post-page shell">
     <article class="min-w-0" data-pagefind-body>

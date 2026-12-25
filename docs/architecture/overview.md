@@ -85,7 +85,7 @@ sequenceDiagram
     CI->>CF: wrangler deployでAPIコードとdistをデプロイ
 ```
 
-Astro Content CollectionsはMarkdownのfrontmatterを型検証する。RemarkとRehypeのプラグインは、コールアウト、リンクカード、Mermaid、記事画像のfigure化、画像の寸法の書き込み、コードブロックの枠と言語名の出力を担当する。
+Astro Content CollectionsはMarkdownのfrontmatterを型検証する。RemarkとRehypeのプラグインは、コールアウト、リンクカード、Mermaid、数式の変換、記事画像のfigure化、画像の寸法の書き込み、コードブロックの枠と言語名の出力を担当する。
 
 通常のビルドでは、リンクカードの生成時に外部ページのメタデータと画像の寸法を取得する。テストでは`LINK_CARD_FETCH_MODE=offline`を指定し、この取得を切り離す。
 

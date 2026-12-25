@@ -1,0 +1,59 @@
+/* 数式のある記事でだけ読み込む。KaTeXのCSSは、数式の書体の定義も含む */
+@import "katex/dist/katex.min.css";
+
+/* 画面に収まらない式は、式の枠の中だけを横に動かす */
+.article-math {
+  /* 分数の中の和文は、KaTeXが見積もる高さより上下にはみ出す。枠で切れないよう、余白の一部を枠の内側に置く */
+  margin-block: calc(var(--phi-1) - var(--phi-neg3));
+  padding-block: var(--phi-neg3);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* KaTeXの既定は中央寄せ。図やコードと同じく、本文の左端から始める */
+.article-math > .katex-display {
+  margin: 0;
+}
+
+.article-math > .katex-display > .katex {
+  text-align: left;
+}
+
+/* 式番号は枠の右端に置く。KaTeXの既定では、枠に収まらない式に番号が重なる */
+.article-math > .katex-display > .katex > .katex-html {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.article-math > .katex-display > .katex > .katex-html > .katex-tag {
+  position: static;
+  float: right;
+  margin-inline-start: var(--phi-1);
+  /* KaTeXが番号の枠を右へ2pxはみ出させる分。ないと、短い式の枠まで横に動く */
+  padding-inline-end: 2px;
+}
+
+/* 式番号を記事の先頭から数える。KaTeXはbodyから数えるが、コンテナクエリの入れ物にした本文の中へは届かない */
+.article-reading-content > :first-child {
+  counter-reset: katexEqnNo mmlEqnNo;
+}
+
+/*
+ * 文の途中の式は、1行に収まらないときだけ、カンマの後などで折り返す。KaTeXの既定では、画面の端で切れる。
+ * 独立した行の式は枠ごと、表の中の式は表ごと横に動くので、折り返さない
+ */
+.katex:not(.katex-display > *, td > *, th > *) .katex-base {
+  inline-size: auto;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.katex:not(.katex-display > *, td > *, th > *) .katex-base > * {
+  white-space: nowrap;
+}
+
+/* 式の中の和文は、本文と同じ書体と大きさにする。1.21は、本文に対するKaTeXの文字の倍率 */
+.katex .cjk_fallback {
+  font-family: var(--font-content);
+  font-size: calc(1em / 1.21);
+}

@@ -8,7 +8,7 @@ const BLOCK_SELECTOR = "h2, h3, h4, p, li";
 const REFERENCES_HEADING = "参考";
 /** 耳で聞いても伝わりにくい部分と、本文ではない部分 */
 const SKIPPED_ANCESTORS = "figure, pre, table, [data-footnotes], [class*='rlc-']";
-const SKIPPED_DESCENDANTS = "sup, ul, ol, svg, button, [aria-hidden='true']";
+const SKIPPED_DESCENDANTS = "sup, ul, ol, svg, button, .article-math, [aria-hidden='true']";
 /** リンクカードにならなかった、URLだけの段落 */
 const BARE_URL = /^https?:\/\/\S+$/;
 
