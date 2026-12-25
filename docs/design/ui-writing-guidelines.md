@@ -206,7 +206,7 @@ Pagefind、API、proxyなどの実装語は、記事本文や開発者向けロ�
 | Search placeholder | 入力する内容 | `キーワードを入力` |
 | Result count | 件数 + 対象 | `12件の記事` |
 | Loading | 文脈上必要な進行状態 | `検索しています…` |
-| Empty state | 状態 + 必要な次の手段 | `記事が見つかりません` |
+| Empty state | 状態 + 必要な次の手段 | `検索結果が見つかりませんでした` |
 | Error | 完了できなかったこと | `検索できません` |
 | Success feedback | 完了した操作 | `コードをコピーしました` |
 | External link | 移動先を示す。近くの説明で移動先が分かる場合は省く | `Cosense`, `すべて見る` |

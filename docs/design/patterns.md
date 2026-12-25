@@ -17,7 +17,8 @@
 - **Default**
   - 面と境界で示す
 - **Hover**
-  - 面の色を変える
+  - Buttonは、面の色を変える
+    - linkのvariantは面を持たないため、下線を付ける
   - TagのHoverは[Tag interaction](design-system.md#tag-interaction)に従う
 - **Focus visible**
   - Button、Input、Navigationは、キーボードでフォーカスしたときに視認できるringを表示する
@@ -38,13 +39,13 @@
 ### 現在地と選択
 
 - **現在のページ**
-  - Headerでは、項目の文字の下に青い点を表示する
-  - 確認用カタログのSidebarでは、link色とsemiboldで示す
+  - Headerと、確認用カタログの章の移動では、`--link`の色と点の両方で示す
+    - 文字の太さを変えない理由は[ブランド表現のHeader](design-system.md#header)で定める
   - 見出しのアクセントラインを、現在地の表示に転用しない
 - **目次の現在位置**
   - 現在の見出しの項目を、foreground色とmediumの太さで示す
 - **Command Paletteの選択**
-  - 選んでいる結果の行を、accentの面で示す
+  - 選んでいる結果の行を、文字色を6%重ねた面と、左端の青い縦線で示す
 
 ## 記事コンテンツ
 
@@ -80,14 +81,10 @@ Link Cardは、外部参照の移動先を本文中で示すために使う。
 
 Markdownからremark-link-cardで変換する。
 
-- **画像の寸法**
-  - 置き場所の幅が28.5rem未満では、本文と116px四方の画像を並べる
-  - 置き場所の幅が28.5rem以上では、本文と幅220px・縦横比1.91:1の画像を並べる
-    - 28.5rem未満で幅220pxの画像を並べると、本文の列が画像の列より狭くなるため
-  - 置き場所の幅は、viewportではなくコンテナクエリで判定する
+- **画像**
+  - 画像の寸法と、画像がない場合の表示は[図・画像の挙動](design-system.md#図画像の挙動)に従う
+  - 寸法を切り替えるカードの幅は、viewportではなくコンテナクエリで判定する
     - 記事本文と確認用カタログの本文領域では、使える幅が置き場所で変わるため
-- **画像がない場合**
-  - 画像の代わりに、地球のアイコンを表示する
 
 ### Code Copy / Image
 
@@ -134,5 +131,5 @@ Markdownからremark-link-cardで変換する。
 - [コンポーネント仕様](components.md) - 部品の用途と振る舞い
 - [UIライティングガイドライン](ui-writing-guidelines.md) - 状態メッセージの文言
 - [globals.css](../../src/styles/globals.css) - Callout、Link Card、操作状態のスタイル
-- [posts/[...slug].astro](../../src/pages/posts/%5B...slug%5D.astro) - 記事本文のスタイル
+- [PostPage.astro](../../src/components/pages/PostPage.astro)、[article-content.css](../../src/styles/article-content.css) - 記事本文のスタイル
 - [PostsPage.astro](../../src/components/pages/PostsPage.astro) - 記事一覧

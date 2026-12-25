@@ -426,8 +426,9 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 
 ### 記事の構成
 
-- 記事は、1つのArticle header、1つ以上のSection、0個以上のFigureとCode example、0か1つの目次、0個以上のReferenceで構成する
-- 目次は、Sectionの見出しから生成する
+- 記事は、1つのArticle headerと、1つ以上のSectionで構成する
+- 目次は1つまでとし、Sectionの見出しから生成する
+- 図、コード、表、数式、動画、音声、操作できる図、脚注、参照は、説明に必要な場合だけ置く
 - 画像とコードは、装飾ではなく、本文と同じく意味を伝えるコンテンツとして扱う
 
 ### 幅の判断
@@ -835,7 +836,7 @@ AIエージェントは、既存のコードから規則を推測して同じ書
 - 新しい色を直接追加しない
   - まずsemantic tokenで表せるか確認する
 - 記事本文に独自のフォントを持ち込まない
-  - 見出しと本文はNoto Sans JP、コードはJetBrains Monoを使う
+  - 見出しと本文はNoto Sans JP、コードはJetBrains Mono、数式はKaTeXの書体を使う
 - 同じ役割のカードを、別の見た目で増やさない
   - Card、PostListItem、Scrapbox Card Listを使う
 - ダークテーマを後付けにしない
