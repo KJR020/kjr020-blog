@@ -40,7 +40,7 @@ test("検索が終わるまで、結果がないと表示しない", async ({ pa
   await expect(dialog.getByRole("option")).toContainText("デッドロック");
 
   const texts = await shownTexts.jsonValue();
-  expect(texts[0]).toBe("検索中...");
+  expect(texts[0]).toBe("検索しています…");
   expect(texts).not.toContain("検索結果が見つかりませんでした");
 
   await dialog.getByRole("combobox").fill("記事にない語");
