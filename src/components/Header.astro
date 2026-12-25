@@ -2,11 +2,18 @@
 import BrandLockup from "@/components/BrandLockup.astro";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ThemeToggleAnimated } from "@/components/theme/ThemeToggleAnimated";
-import { localeOf, localizePath } from "@/i18n/locale";
-import { messages } from "@/i18n/messages";
+import { counterpartLocaleOf, localeOf, localizePath } from "@/i18n/locale";
+import { languageNames, messages } from "@/i18n/messages";
 
+interface Props {
+  /** 同じ内容のページがもう一方の言語にもある場合の、そのページのパス */
+  counterpartPath?: string;
+}
+
+const { counterpartPath } = Astro.props;
 const currentPath = Astro.url.pathname;
 const locale = localeOf(currentPath);
+const counterpartLocale = counterpartLocaleOf(locale);
 const homePath = localizePath("/", locale);
 
 // 移動先が日本語だけの項目は、英語版に出さない
@@ -18,6 +25,12 @@ const navItems = [
   ...(locale === "ja"
     ? [{ href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true }]
     : []),
+  {
+    // 同じ内容のページがなければ、もう一方の言語のホームへ移る
+    href: counterpartPath ?? localizePath("/", counterpartLocale),
+    targetLocale: counterpartLocale,
+    ...languageNames[counterpartLocale],
+  },
 ];
 
 const isActive = (href: string) => {
@@ -36,9 +49,14 @@ const isActive = (href: string) => {
         item.action !== "search" && (
           <a
             href={item.href}
+            hreflang={item.targetLocale}
+            lang={item.targetLocale}
             target={item.external ? "_blank" : undefined}
             rel={item.external ? "noopener noreferrer" : undefined}
-            aria-current={!item.external && isActive(item.href) ? "page" : undefined}
+            aria-label={item.accessibleName}
+            aria-current={
+              !item.external && !item.targetLocale && isActive(item.href) ? "page" : undefined
+            }
             class="site-nav__link"
           >
             {item.label}

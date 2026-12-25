@@ -51,7 +51,8 @@ pnpm exec wrangler deploy
 デプロイ後は、本番サイト`https://kjr020.dev`とworkers.devの`https://kjr020-blog.johnjiro1114.workers.dev`を確認する。
 
 - CIの疎通確認が成功したことを確認する
-- Cosense APIが200とJSON配列を返すことを確認する
+- Cosense APIのGETを数秒あけて2回実行し、2回目が200とJSON配列を返し、`Age`がないか600未満であることを確認する
+  - Cosenseから取り直せないときも、共有キャッシュに残る1日以内の一覧を200で返すため。この場合は`Age`が600以上になる
 - 画面上のNotesを確認する
 
 CIの疎通確認はSecretに依存しない項目だけを検査する。Cosense APIとNotesは別途確認する。
@@ -70,6 +71,9 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
 - 旧記事URLからリダイレクトできる
 - `/posts`は307で`/posts/`へ転送する
 - Cosense APIのGETは200を返す
+- Cosense APIのGETを数秒あけて2回実行すると、2回目も`Cache-Control`に`max-age=300`を返し、`Age`に取得からの秒数を返す
+  - ドメインの設定による`max-age`の上書きがworkers.devでは起きないため
+  - `Age`が取得からの秒数と合わなければ、共有キャッシュが取得時刻を保てていない。この場合はリクエストのたびにCosense APIを呼び出す
 - Cosense APIのHEADは静的404を返す
 - Cosense APIのPOSTは405と`Allow: GET`を返す
 
@@ -91,11 +95,11 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
   - 漢字は代わりの書体と字幅が同じで、切り替わっても文字の位置が動かないため
   - 対象を増やすと、ブラウザが前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れるため
 
-Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは、データセンター単位で600秒保存する。ブラウザ向けのキャッシュ期間は300秒とする。ホスト名が異なる場合は、別のキャッシュを使う。エラーレスポンスは保存しない。詳細は[Cosense API Proxy](../architecture/cosense-api-proxy.md)を参照する。
+Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは、データセンター単位で1日保存する。取得から600秒以上たったJSONは、読者へ返した後に取り直す。ブラウザ向けのキャッシュ期間は300秒とする。ホスト名が異なる場合は、別のキャッシュを使う。エラーレスポンスは保存しない。詳細は[Cosense API Proxy](../architecture/cosense-api-proxy.md)を参照する。
 
 `CF-Cache-Status`だけではCosense API Proxy内の`caches.default.match`のHIT/MISSを断定しない。実装は診断用ヘッダーを公開していない。応答時間だけでもHIT/MISSを判定できない。
 
-期限切れと再取得を確認するときは、[Cosenseキャッシュの検証](cosense-cache-verification.md)に従う。ローカルの実行環境とCloudflare上の観測結果は分けて記録する。
+取り直しと期限切れを確認するときは、[Cosenseキャッシュの検証](cosense-cache-verification.md)に従う。ローカルの実行環境とCloudflare上の観測結果は分けて記録する。
 
 ## 関連ファイル
 

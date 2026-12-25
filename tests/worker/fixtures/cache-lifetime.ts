@@ -1,4 +1,5 @@
 import worker from "../../../worker";
+import { FETCHED_AT_HEADER } from "../../../worker/api/pages";
 import type { Env } from "../../../worker/env";
 
 let requests = 0;
@@ -33,10 +34,14 @@ export default {
         ctx,
       );
       if (response.status !== 200) throw new Error("Cannot seed an unsuccessful response");
-      const age = url.searchParams.get("age") ?? "0";
-      const seeded = new Response(response.body, response);
-      seeded.headers.set("Age", age);
-      await caches.default.put(key.toString(), seeded);
+      const stored = await caches.default.match(key.toString());
+      if (stored === undefined) throw new Error("Cannot find the seeded response");
+      const age = Number(url.searchParams.get("age") ?? "0");
+      const aged = new Response(stored.body, stored);
+      aged.headers.set(FETCHED_AT_HEADER, String(Date.now() - age * 1000));
+      // MiniflareのCache APIは、保存時のAgeを引いて残りの保存期間を決める。
+      aged.headers.set("Age", String(age));
+      await caches.default.put(key.toString(), aged);
       requests = 0;
       return new Response(null, { status: 204 });
     }
