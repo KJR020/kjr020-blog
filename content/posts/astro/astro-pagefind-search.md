@@ -66,9 +66,7 @@ Pagefindは、Rust製の静的サイト向け全文検索ライブラリです�
 ### 余談: Pagefindの人気度
 
 Pagefindは2022年に公開され、上記の比較対象ライブラリと比べると新しいライブラリです。
-npm trendsで他のライブラリと比較すると、ダウンロード数ではFuse.jsやLunr.jsにはまだまだ及んでいませんが、GitHub Starsは5,000を超えており、伸びている印象です。
-
-<https://npmtrends.com/algoliasearch-vs-fuse.js-vs-lunr-vs-pagefind>
+[npmcharts](https://npmcharts.com/compare/pagefind,fuse.js,lunr,algoliasearch)で他のライブラリと比較すると、ダウンロード数ではFuse.jsやLunr.jsにはまだまだ及んでいませんが、GitHub Starsは5,000を超えており、伸びている印象です。
 
 ## astro-pagefindの導入
 
