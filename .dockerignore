@@ -4,6 +4,8 @@
 coverage
 dist
 node_modules
+# 取得済みのWebフォントだけはコンテナへ渡し、Google Fontsから取り直さない。
+!node_modules/.astro/fonts
 playwright-report
 test-results
 
