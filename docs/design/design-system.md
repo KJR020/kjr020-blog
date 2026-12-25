@@ -322,14 +322,18 @@ Headerの面は、80%の`--background`を重ねて後ろをぼかす。スクロ
 - 面を持つ要素の祖先に`view-transition-name`を付けない
   - 名前を付けた要素の外側はぼかしの対象にならず、本文の文字がそのまま透けるため
 
-Headerには、ブランドリンクに続けて、移動先(`Home`、`Posts`、`Design System`、`Cosense`)、検索(`Search`)、テーマの切り替えの順に置く。
+Headerには、ブランドリンクに続けて、移動先(`Home`、`Posts`、`Design System`、`Cosense`、言語を切り替えるリンク)、検索(`Search`)、テーマの切り替えの順に置く。
 
 - Wideでは、ページと同じ16列に乗せる。列の割り当ては[Grid system](grid-system.md#header)で定める
 - 英語版には`Design System`と`Cosense`を出さない
   - 移動先が日本語だけのため。Footerの`Cosense`も同じ理由で出さない
+- 言語を切り替えるリンクは、日本語版では`EN`、英語版では`日本語`と表示する
+  - Headerに置くのは、どのページでも同じ場所で見つけられるようにするため
+  - 移動先は[英語版](../architecture/english-version.md#言語の切り替え)に定義する
 - 48rem以上では横に並べ、未満ではMenu buttonにまとめる
   - Menuの中では、`Search`を`Design System`と`Cosense`の間に置く
-- 横に並べるときは、各項目を折り返さずに1行へ収める
+- 横に並べるときは、各項目を折り返さずに1行へ収め、ブログ名と重ねない
+  - スクロールバーが幅を取る環境でも同じとする
 - 現在地は、`--link`の色と点の両方で示す。横に並べるときも、Menuの中でも同じとする
   - 文字の太さは変えない。太くすると文字の幅が変わり、ページを移ったときに隣の項目が動くため
 - 60rem未満では、Searchの`⌘K`表示を省く
