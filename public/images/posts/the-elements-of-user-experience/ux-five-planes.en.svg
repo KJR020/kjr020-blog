@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="580" viewBox="0 0 680 580" role="img" aria-labelledby="title desc" style="max-width:100%;height:auto">
+<title id="title">Garrett's five planes of user experience</title>
+<desc id="desc">Five stacked planes: strategy, scope, structure, skeleton and surface, from abstract at the bottom to concrete at the top</desc>
+<style>
+.t{font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:15px;font-weight:600}
+.s{font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:12px;font-weight:400}
+.a{font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:12px;font-weight:400;fill:#5F5E5A}
+.post{stroke:#888780;stroke-width:1.5}
+</style>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<line class="post" x1="120" y1="118" x2="120" y2="538"/>
+<line class="post" x1="450" y1="118" x2="450" y2="538"/>
+<line class="post" x1="250" y1="40" x2="250" y2="460"/>
+<line class="post" x1="580" y1="40" x2="580" y2="460"/>
+
+<polygon points="250,460 580,460 450,538 120,538" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+<text class="t" x="350" y="490" text-anchor="middle" dominant-baseline="central" fill="#633806">Strategy</text>
+<text class="s" x="350" y="511" text-anchor="middle" dominant-baseline="central" fill="#854F0B">User needs and product objectives</text>
+
+<polygon points="250,355 580,355 450,433 120,433" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+<text class="t" x="350" y="385" text-anchor="middle" dominant-baseline="central" fill="#085041">Scope</text>
+<text class="s" x="350" y="406" text-anchor="middle" dominant-baseline="central" fill="#0F6E56">Functional and content requirements</text>
+
+<polygon points="250,250 580,250 450,328 120,328" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+<text class="t" x="350" y="280" text-anchor="middle" dominant-baseline="central" fill="#712B13">Structure</text>
+<text class="s" x="350" y="301" text-anchor="middle" dominant-baseline="central" fill="#993C1D">Interaction design and information architecture</text>
+
+<polygon points="250,145 580,145 450,223 120,223" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+<text class="t" x="350" y="175" text-anchor="middle" dominant-baseline="central" fill="#3C3489">Skeleton</text>
+<text class="s" x="350" y="196" text-anchor="middle" dominant-baseline="central" fill="#534AB7">Layout and navigation</text>
+
+<polygon points="250,40 580,40 450,118 120,118" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text class="t" x="350" y="70" text-anchor="middle" dominant-baseline="central" fill="#0C447C">Surface</text>
+<text class="s" x="350" y="91" text-anchor="middle" dominant-baseline="central" fill="#185FA5">Visual design</text>
+
+<line x1="620" y1="70" x2="620" y2="510" stroke="#888780" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text class="a" x="620" y="48" text-anchor="middle">Concrete</text>
+<text class="a" x="620" y="536" text-anchor="middle">Abstract</text>
+</svg>
