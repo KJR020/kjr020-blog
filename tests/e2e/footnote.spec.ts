@@ -189,4 +189,25 @@ test.describe("記事脚注スタイル", () => {
       expect(isOnOneLine, `幅${width}px`).toBe(true);
     }
   });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`${colorScheme}の脚注のプレビューを、濃い罫線で本文と分ける`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/posts/__test/article");
+
+      const colors = await page
+        .locator(".footnote-preview")
+        .first()
+        .evaluate((element) => {
+          const probe = document.body.appendChild(document.createElement("i"));
+          probe.style.color = "var(--border-strong)";
+          probe.style.backgroundColor = "var(--background)";
+          const { color: strong, backgroundColor: page } = getComputedStyle(probe);
+          const { borderTopColor: border, backgroundColor: surface } = getComputedStyle(element);
+          return { strong, page, border, surface };
+        });
+      expect(colors.border).toBe(colors.strong);
+      if (colorScheme === "dark") expect(colors.surface).not.toBe(colors.page);
+    });
+  }
 });

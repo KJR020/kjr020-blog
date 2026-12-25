@@ -117,3 +117,9 @@ test("404とプライバシーポリシーの見出しを、仕様で決めた�
   await page.goto("/privacy");
   await expect(page.locator(".policy-section h2").first()).toHaveCSS("font-weight", "800");
 });
+
+test("狭い画面では、プライバシーポリシーの見出しを20pxにする", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/privacy");
+  await expect(page.locator(".policy-section h2").first()).toHaveCSS("font-size", "20px");
+});

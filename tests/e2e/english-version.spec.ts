@@ -93,3 +93,35 @@ for (const { language, home, article, title } of [
     await expect(page).toHaveURL(new RegExp(`${article}$`));
   });
 }
+
+test("Notesのない英語版のホームでは、Postsを右端まで広げる", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const rightGap = () =>
+    page.locator(".home-main").evaluate((element) => {
+      const parent = (element.parentElement as Element).getBoundingClientRect();
+      const padding = Number.parseFloat(
+        getComputedStyle(element.parentElement as Element).paddingInlineEnd,
+      );
+      return parent.right - padding - element.getBoundingClientRect().right;
+    });
+
+  await page.goto("/en/__test/home");
+  expect(await rightGap()).toBeCloseTo(0, 0);
+
+  await page.goto("/__test/home");
+  expect(await rightGap()).toBeGreaterThan(200);
+});
+
+test("英語の記事の説明文は、日本語より行間を詰める", async ({ page }) => {
+  const lineHeightRatio = () =>
+    page.locator(".post-lead").evaluate((element) => {
+      const { lineHeight, fontSize } = getComputedStyle(element);
+      return Number.parseFloat(lineHeight) / Number.parseFloat(fontSize);
+    });
+
+  await page.goto("/en/posts/__test/article");
+  expect(await lineHeightRatio()).toBeCloseTo(1.65, 2);
+
+  await page.goto("/posts/__test/article");
+  expect(await lineHeightRatio()).toBeCloseTo(1.9, 2);
+});

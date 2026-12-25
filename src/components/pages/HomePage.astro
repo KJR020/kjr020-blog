@@ -234,6 +234,11 @@ const { site, posts: postsText } = messages[locale];
     min-inline-size: 0;
   }
 
+  /* Notesを出さない英語版では、空く列まで使う */
+  .home-main:only-child {
+    grid-column: 1 / -1;
+  }
+
   .home-aside {
     grid-column: 13 / span 4;
     min-inline-size: 0;
