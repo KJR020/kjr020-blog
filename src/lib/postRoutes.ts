@@ -16,7 +16,9 @@ type PostRouteEntry = {
  * ブラウザテストで固定の記事を開くため、`TEST_FIXTURES=true`を指定したテストビルドだけに含める。
  */
 export function getFixturePostIds(): readonly string[] {
-  return process.env.TEST_FIXTURES === "true" ? ["__test/article", "__test/long-toc"] : [];
+  return process.env.TEST_FIXTURES === "true"
+    ? ["__test/article", "__test/long-toc", "__test/math"]
+    : [];
 }
 
 /**

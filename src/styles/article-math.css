@@ -1,0 +1,26 @@
+/* 数式のある記事でだけ読み込む。KaTeXのCSSは、数式の書体の定義も含む */
+@import "katex/dist/katex.min.css";
+
+/* 画面に収まらない式は、式の枠の中だけを横に動かす */
+.article-math {
+  /* 分数の中の和文は、KaTeXが見積もる高さより上下にはみ出す。枠で切れないよう、余白の一部を枠の内側に置く */
+  margin-block: calc(var(--phi-1) - var(--phi-neg3));
+  padding-block: var(--phi-neg3);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* KaTeXの既定は中央寄せ。図やコードと同じく、本文の左端から始める */
+.article-math > .katex-display {
+  margin: 0;
+}
+
+.article-math > .katex-display > .katex {
+  text-align: left;
+}
+
+/* 式の中の和文は、本文と同じ書体と大きさにする。1.21は、本文に対するKaTeXの文字の倍率 */
+.katex .cjk_fallback {
+  font-family: var(--font-content);
+  font-size: calc(1em / 1.21);
+}
