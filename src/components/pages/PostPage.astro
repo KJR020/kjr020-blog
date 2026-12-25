@@ -582,13 +582,19 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   @media (min-width: 48rem) {
     .post-end__main {
-      /* 本文と同じ幅。43icは本文の文字(17px)で計算する */
-      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
+      /* 本文と同じ幅。46icは本文の文字(17px)で計算する */
+      max-inline-size: min(46 * 1.0625rem, 100%);
+    }
+
+    /* 英文の本文は、どの幅でも34icまで */
+    .post-end__main:lang(en) {
+      max-inline-size: calc(34 * 1.0625rem);
     }
   }
 
   @media (min-width: 64rem) {
     .post-end__main {
+      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
       grid-column: 1 / span 12;
     }
   }

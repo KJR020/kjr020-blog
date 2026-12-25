@@ -108,7 +108,8 @@
 
 .prose .footnote-preview {
   position: absolute;
-  inset-block-end: calc(100% + 0.65rem);
+  /* 注を付けた文を隠さないよう、下に出す。下に空きがないときは、footnotes.tsが上へ移す */
+  inset-block-start: calc(100% + 0.5rem);
   /* 画面の外へ出る分は、footnotes.tsが計算して戻す */
   inset-inline-start: calc(50% + var(--footnote-preview-shift, 0px));
   z-index: 20;
@@ -126,11 +127,16 @@
   line-height: 1.6;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 0.25rem);
+  transform: translate(-50%, -0.25rem);
   transition:
     opacity 150ms ease-out,
     transform 150ms ease-out,
     visibility 150ms;
+}
+
+.prose .footnote-preview[data-placement="above"] {
+  inset-block: auto calc(100% + 0.65rem);
+  transform: translate(-50%, 0.25rem);
 }
 
 .prose .footnote-reference:hover .footnote-preview,

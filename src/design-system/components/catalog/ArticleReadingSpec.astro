@@ -6,7 +6,7 @@ import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 
 const codeSample = `export function getReadingWidth(viewport: number) {
-  const readingMeasure = viewport >= 768 ? "43ic" : "100%";
+  const readingMeasure = viewport >= 1024 ? "43ic" : "46ic";
 
   return {
     readingMeasure,
@@ -183,7 +183,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
 
     <div class="responsive-rule">
       <div><strong>Wide</strong><span>Reading lane + Wide lane + 目次</span></div>
-      <div><strong>Medium</strong><span>目次は記事ヘッダー直後の折りたたみ領域</span></div>
+      <div><strong>Medium</strong><span>本文を右端まで使う。目次は記事ヘッダー直後の折りたたみ領域</span></div>
       <div><strong>Compact</strong><span>1カラム。目次は記事ヘッダー直後の折りたたみ領域</span></div>
     </div>
   </section>
@@ -216,9 +216,9 @@ const codeSample = `export function getReadingWidth(viewport: number) {
       <li>
         <strong>行長</strong>
         <ul>
-          <li>本文幅の上限は43icとする
+          <li>本文幅の上限は、Mediumでは46ic、ほかでは43icとする
             <ul>
-              <li>英文は34icとする</li>
+              <li>英文は、どの幅でも34icとする</li>
             </ul>
           </li>
         </ul>
@@ -226,7 +226,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
     </ul>
 
     <article class="demo type-candidate" data-reading-lane>
-      <header><span>本文 · 和文</span><strong>16–17px / 1.90–2.00 / 43ic</strong></header>
+      <header><span>本文 · 和文</span><strong>16–17px / 1.90–2.00 / 43–46ic</strong></header>
       <div class="article-reading-content">
         <p>
           Pagefindは静的サイト向けの全文検索ライブラリです。ビルド後のHTMLを解析して検索インデックスを生成するため、専用サーバーを必要としません。
@@ -268,6 +268,7 @@ const codeSample = `export function getReadingWidth(viewport: number) {
         <ul>
           <li>画像は、原寸画像へのリンクにする</li>
           <li>JavaScript利用時は、Dialogで拡大し、小さな文字や細部を確認できるようにする</li>
+          <li>拡大表示の枠は、画像の幅に合わせる</li>
           <li>狭い画面では原寸(上限45rem)で見せ、画像だけを動かせるようにする</li>
           <li>拡大を閉じた後は、元の画像リンクへフォーカスを戻す</li>
         </ul>

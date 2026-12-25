@@ -248,8 +248,10 @@
 }
 
 .article-image-dialog {
-  inline-size: min(92vw, 80rem);
-  max-inline-size: none;
+  /* 小さい画像でも、キャプションを読める幅を残す */
+  inline-size: fit-content;
+  min-inline-size: min(92vw, 24rem);
+  max-inline-size: min(92vw, 80rem);
   max-block-size: 92dvh;
   margin: auto;
   padding: 0;
@@ -274,6 +276,8 @@
   max-block-size: 92dvh;
   gap: var(--phi-neg1);
   padding: var(--phi-0);
+  /* 閉じるボタンを画像に重ねない */
+  padding-block-start: calc(2.75rem + var(--phi-neg1) * 2);
 }
 
 .article-image-dialog-scroll {
@@ -288,7 +292,7 @@
 .article-image-dialog-panel img {
   display: block;
   max-inline-size: 100%;
-  max-block-size: calc(92dvh - 5rem);
+  max-block-size: calc(92dvh - 8rem);
   inline-size: auto;
   block-size: auto;
   justify-self: center;
@@ -296,7 +300,9 @@
 }
 
 .article-image-dialog-panel p {
-  max-inline-size: 56rem;
+  /* 長いキャプションで枠を画像より広げない */
+  inline-size: 0;
+  min-inline-size: 100%;
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--font-size-small);
@@ -336,14 +342,13 @@
 
   .article-image-dialog {
     inline-size: calc(100vw - 1rem);
+    max-inline-size: none;
     max-block-size: calc(100dvh - 1rem);
   }
 
-  /* 画像を動かして端まで見られるよう、閉じるボタンを画像に重ねない */
   .article-image-dialog-panel {
     grid-template-rows: minmax(0, 1fr) auto;
     max-block-size: calc(100dvh - 1rem);
-    padding-block-start: calc(2.75rem + var(--phi-neg1) * 2);
   }
 
   /* 本文より大きく見せ、画面に入らない分は画像だけを動かして見る */
@@ -373,6 +378,14 @@
 
   .article-reading-content:lang(en) {
     line-height: 1.75;
+  }
+}
+
+/* 目次が横に並ばない幅では、題名の罫線や目次と同じ右端まで本文に使う */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .article-reading-content {
+    --article-reading-measure: 46ic;
+    --article-reading-lane: 100%;
   }
 }
 

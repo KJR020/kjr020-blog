@@ -142,4 +142,34 @@ test.describe("記事脚注スタイル", () => {
         .toBeLessThanOrEqual(304.5);
     });
   }
+
+  for (const { place, distance, side } of [
+    { place: "中ほど", distance: 300, side: "下" },
+    { place: "下端", distance: 60, side: "上" },
+  ] as const) {
+    test(`画面の${place}にある脚注のプレビューは、番号の${side}に表示する`, async ({ page }) => {
+      await page.goto("/posts/__test/article");
+      const reference = page.locator(".prose [data-footnote-ref]").first();
+      // 番号の下端から画面の下端までの距離を決める
+      await reference.evaluate((element, rest) => {
+        const { bottom } = element.getBoundingClientRect();
+        window.scrollBy({ top: bottom - window.innerHeight + rest, behavior: "instant" });
+        element.focus({ preventScroll: true });
+      }, distance);
+
+      const preview = reference.locator("xpath=..").locator('[role="tooltip"]');
+      await expect(preview).toBeVisible();
+      const [referenceBox, previewBox] = await Promise.all([
+        reference.boundingBox(),
+        preview.boundingBox(),
+      ]);
+      if (!referenceBox || !previewBox) throw new Error("脚注の番号かプレビューがありません");
+
+      if (side === "下") {
+        expect(previewBox.y).toBeGreaterThanOrEqual(referenceBox.y + referenceBox.height);
+      } else {
+        expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(referenceBox.y);
+      }
+    });
+  }
 });
