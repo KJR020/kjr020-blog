@@ -28,8 +28,8 @@ django-admin startproject mysite
 ### path関数
 
 include関数は、URLconfへの参照が可能。include()に遭遇すると、
-そのポイントまでに一致したURLの部分を切り落とし、次の処理のために残りの文字列をインクルードされたURLconfへ渡す
-背景にある考えは、URLをプラグ&プレイ可能にすることらしい
+そのポイントまでに一致したURLの部分を切り落とし、次の処理のために残りの文字列をインクルードされたURLconfへ渡す。
+背景にある考えは、URLをプラグ&プレイ可能にすることらしい。
 pollsは独自のURLconfを持っている
 
 - 4つの引数を取る。`route`と`view`は必須。`kwargs`, `name`はoptional
