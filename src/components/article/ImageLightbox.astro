@@ -51,8 +51,11 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
         dialogImage.alt = image.alt;
 
         const caption = trigger.closest("figure")?.querySelector("figcaption p");
-        // 文字だけを写すと、数式の形が崩れ、同じ文字が2回出る
+        // 数式の形を保つため、要素ごと写す。リンクは本文の説明から開けるので、文字だけにする
         dialogCaption.replaceChildren(...(caption?.cloneNode(true).childNodes ?? []));
+        dialogCaption.querySelectorAll("a").forEach((link) => {
+          link.replaceWith(...link.childNodes);
+        });
         dialogCaption.hidden = !caption;
         dialog.showModal();
         dialogScroll.scrollTo(0, 0);
