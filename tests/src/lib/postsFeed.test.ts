@@ -25,17 +25,17 @@ describe(createPostsFeed, () => {
       locale: "ja",
       language: "ja-jp",
       description: "KJR020の技術ブログ",
-      siteUrl: "https://kjr020.dev",
+      siteUrl: "https://kjr020.dev/",
       feedUrl: "https://kjr020.dev/rss.xml",
-      postUrl: "https://kjr020.dev/posts/llm/harness",
+      postUrl: "https://kjr020.dev/posts/llm/harness/",
     },
     {
       locale: "en",
       language: "en-us",
       description: "KJR020's tech blog",
-      siteUrl: "https://kjr020.dev/en",
+      siteUrl: "https://kjr020.dev/en/",
       feedUrl: "https://kjr020.dev/en/rss.xml",
-      postUrl: "https://kjr020.dev/en/posts/llm/harness",
+      postUrl: "https://kjr020.dev/en/posts/llm/harness/",
     },
   ] as const)("localeが$localeの場合、説明、言語、URLがその言語版になる", async ({
     locale,
@@ -54,5 +54,14 @@ describe(createPostsFeed, () => {
       feed.getElementsByTagNameNS("http://www.w3.org/2005/Atom", "link")[0]?.getAttribute("href"),
     ).toBe(feedUrl);
     expect(feed.querySelector("item > link")?.textContent).toBe(postUrl);
+  });
+
+  it("guidは、配信済みの記事が未読に戻らないよう、末尾に/のないURLのまま変えない", async () => {
+    const feed = await readFeed("ja");
+    const guid = feed.querySelector("item > guid");
+
+    expect(guid?.textContent).toBe("https://kjr020.dev/posts/llm/harness");
+    // 記事を開くURLとして使われると転送を挟むため、識別子としてだけ使わせる
+    expect(guid?.getAttribute("isPermaLink")).toBe("false");
   });
 });

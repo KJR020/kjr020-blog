@@ -55,7 +55,7 @@ const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
         <ul class="topics__list">
           {visibleTopics.map(([tag]) => (
             <li>
-              <a href={localizePath(`/tags/${tag}`, locale)} class="topic">
+              <a href={localizePath(`/tags/${tag}/`, locale)} class="topic">
                 {tag}
               </a>
             </li>
@@ -67,7 +67,7 @@ const moreTopics = topics.slice(VISIBLE_TOPIC_COUNT);
             <ul class="topics__list">
               {moreTopics.map(([tag]) => (
                 <li>
-                  <a href={localizePath(`/tags/${tag}`, locale)} class="topic">
+                  <a href={localizePath(`/tags/${tag}/`, locale)} class="topic">
                     {tag}
                   </a>
                 </li>

@@ -26,9 +26,9 @@ describe(localeOf, () => {
 describe(localizePath, () => {
   it.each([
     { path: "/", locale: "ja", expected: "/" },
-    { path: "/posts", locale: "ja", expected: "/posts" },
+    { path: "/posts/", locale: "ja", expected: "/posts/" },
     { path: "/", locale: "en", expected: "/en/" },
-    { path: "/posts", locale: "en", expected: "/en/posts" },
+    { path: "/posts/", locale: "en", expected: "/en/posts/" },
     { path: "/rss.xml", locale: "en", expected: "/en/rss.xml" },
   ] as const)("$path を$localeのパスにすると、$expected になる", ({ path, locale, expected }) => {
     expect(localizePath(path, locale)).toBe(expected);

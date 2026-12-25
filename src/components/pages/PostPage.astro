@@ -154,7 +154,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
           <nav class="post-pager" aria-label={text.adjacentPosts}>
             {adjacentPosts.map((item) => (
               <a
-                href={localizePath(`/posts/${item.post.id}`, locale)}
+                href={localizePath(`/posts/${item.post.id}/`, locale)}
                 class:list={["post-pager__link", `post-pager__link--${item.direction}`]}
                 rel={item.direction === "older" ? "prev" : "next"}
               >

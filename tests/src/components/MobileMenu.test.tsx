@@ -9,7 +9,7 @@ import { localizePath } from "@/i18n/locale";
 
 const mockNavItems = [
   { href: "/", label: "Home" },
-  { href: "/posts", label: "Posts" },
+  { href: "/posts/", label: "Posts" },
   { action: "search" as const, label: "Search" },
   { href: "https://scrapbox.io/kjr020/", label: "Scrapbox", external: true },
 ];
@@ -93,10 +93,10 @@ describe("MobileMenu", () => {
   describe("現在地", () => {
     it.each([
       { currentPath: "/", locale: "ja", currentLabel: "Home" },
-      { currentPath: "/posts", locale: "ja", currentLabel: "Posts" },
-      { currentPath: "/posts/astro/example", locale: "ja", currentLabel: "Posts" },
+      { currentPath: "/posts/", locale: "ja", currentLabel: "Posts" },
+      { currentPath: "/posts/astro/example/", locale: "ja", currentLabel: "Posts" },
       { currentPath: "/en/", locale: "en", currentLabel: "Home" },
-      { currentPath: "/en/posts/astro/example", locale: "en", currentLabel: "Posts" },
+      { currentPath: "/en/posts/astro/example/", locale: "en", currentLabel: "Posts" },
     ] as const)("$currentPath では$currentLabelをaria-current=pageで示す", ({
       currentPath,
       locale,
@@ -104,7 +104,7 @@ describe("MobileMenu", () => {
     }) => {
       const navItems = [
         { href: localizePath("/", locale), label: "Home" },
-        { href: localizePath("/posts", locale), label: "Posts" },
+        { href: localizePath("/posts/", locale), label: "Posts" },
       ];
       render(<MobileMenu navItems={navItems} currentPath={currentPath} locale={locale} />);
       fireEvent.click(screen.getByRole("button"));

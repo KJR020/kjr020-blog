@@ -255,7 +255,7 @@ describe("BaseHead OGP meta tags", () => {
     expect(rssXml).toContain("<rss");
     expect(rssXml).toContain("<channel>");
     expect(rssDoc.querySelector("channel > title")?.textContent).toBe("KJR020's Blog");
-    expect(rssDoc.querySelector("channel > link")?.textContent).toBe("https://kjr020.dev");
+    expect(rssDoc.querySelector("channel > link")?.textContent).toBe("https://kjr020.dev/");
     expect(rssDoc.querySelector("channel > lastBuildDate")?.textContent).toBe(
       rssDoc.querySelector("channel > item > pubDate")?.textContent,
     );
@@ -289,7 +289,7 @@ describe("BaseHead OGP meta tags", () => {
     expect(pubDates).toEqual([...pubDates].sort((a, b) => b - a));
   });
 
-  it("uses canonical post links without trailing slashes in RSS items", () => {
+  it("uses canonical post links with trailing slashes in RSS items", () => {
     const rssDoc = new DOMParser().parseFromString(rssXml, "application/xml");
     const itemLinks = Array.from(rssDoc.querySelectorAll("item > link")).map((link) =>
       link.textContent?.trim(),
@@ -297,6 +297,6 @@ describe("BaseHead OGP meta tags", () => {
 
     expect(itemLinks.length).toBeGreaterThan(1);
     expect(itemLinks.every((link) => link?.startsWith("https://kjr020.dev/posts/"))).toBe(true);
-    expect(itemLinks.every((link) => !link?.endsWith("/"))).toBe(true);
+    expect(itemLinks.every((link) => link?.endsWith("/"))).toBe(true);
   });
 });

@@ -19,7 +19,7 @@ const text = messages[locale].notFound;
     <h1 class="not-found__title type-heading">{text.heading}</h1>
     <div class="not-found__actions">
       <a href={localizePath("/", locale)} class="not-found__primary">{text.home}</a>
-      <a href={localizePath("/posts", locale)} class="arrow-link">
+      <a href={localizePath("/posts/", locale)} class="arrow-link">
         {text.posts}
         <svg class="icon"
           aria-hidden="true"

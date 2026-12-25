@@ -230,6 +230,67 @@ describe("findPublicBuildOutputProblems", () => {
     });
   });
 
+  describe("サイト内のリンク", () => {
+    function pageWithLink(href: string) {
+      return `<html lang="ja"><body><a class="arrow-link" href="${href}">リンク</a></body></html>`;
+    }
+
+    it.each([
+      "/posts",
+      "/posts#year-2026",
+      "/posts?year=2026",
+      "../posts",
+      "https://kjr020.dev/posts",
+    ])("出力したページへのリンク %s は、パスの末尾に/がないことを報告する", (href) => {
+      expect(problemsOf({ "privacy/index.html": pageWithLink(href) })).toEqual([
+        `${href}: パスの末尾に/がないため、リンクを開くたびに転送を挟みます(privacy/index.html)`,
+      ]);
+    });
+
+    it.each([
+      "/posts/iamとは",
+      "/posts/iam%E3%81%A8%E3%81%AF",
+      "/posts/python-3.14",
+    ])("記事へのリンク %s は、IDの文字によらず報告する", (href) => {
+      expect(
+        problemsOf({
+          "index.html": pageWithLink(href),
+          "posts/iamとは/index.html": articleHtml,
+          "posts/python-3.14/index.html": articleHtml,
+        }),
+      ).toEqual([`${href}: パスの末尾に/がないため、リンクを開くたびに転送を挟みます(index.html)`]);
+    });
+
+    it("同じリンクが複数のページにあれば、1件にまとめてページの数を示す", () => {
+      expect(
+        problemsOf({
+          "index.html": pageWithLink("/posts"),
+          "posts/index.html": pageWithLink("/posts"),
+          "privacy/index.html": pageWithLink("/posts"),
+        }),
+      ).toEqual([
+        "/posts: パスの末尾に/がないため、リンクを開くたびに転送を挟みます(index.htmlほか2ページ)",
+      ]);
+    });
+
+    it.each([
+      { href: "/posts/", reason: "パスの末尾に/がある" },
+      { href: "/posts/#year-2026", reason: "パスの末尾に/がある" },
+      { href: "/rss.xml", reason: "ページではなくファイルを指す" },
+      { href: "#posts", reason: "同じページの中を指す" },
+      { href: "https://example.com/posts", reason: "ほかのサイトを指す" },
+      { href: "http://localhost:{port}/posts", reason: "URLとして読めない" },
+    ])("$href は、$reasonため報告しない", ({ href }) => {
+      expect(problemsOf({ "privacy/index.html": pageWithLink(href) })).toEqual([]);
+    });
+
+    it("コメントの中のリンクは報告しない", () => {
+      const html = `<html lang="ja"><body><!-- <a href="/posts">Posts</a> --></body></html>`;
+
+      expect(problemsOf({ "privacy/index.html": html })).toEqual([]);
+    });
+  });
+
   describe("テスト用fixture", () => {
     it.each([
       { file: "__test/home/index.html", html: japaneseHtml },

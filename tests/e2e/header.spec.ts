@@ -32,7 +32,7 @@ test.describe("モバイルビューポートでのメニュー動作", () => {
     await expect(homeLink).toBeVisible();
     await expect(mobileNav.getByRole("link", { name: "Design System" })).toHaveAttribute(
       "href",
-      "/design-system",
+      "/design-system/",
     );
 
     await menuButton.click();
@@ -137,7 +137,7 @@ test.describe("デスクトップビューポートでの表示", () => {
     const postsLink = desktopNav.getByRole("link", { name: "Posts" });
     await expect(postsLink).toBeVisible();
     const designSystemLink = desktopNav.getByRole("link", { name: "Design System" });
-    await expect(designSystemLink).toHaveAttribute("href", "/design-system");
+    await expect(designSystemLink).toHaveAttribute("href", "/design-system/");
   });
 
   test("ハンバーガーメニューが非表示", async ({ page }) => {

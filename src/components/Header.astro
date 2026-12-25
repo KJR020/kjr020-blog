@@ -11,7 +11,8 @@ interface Props {
 }
 
 const { counterpartPath } = Astro.props;
-const currentPath = Astro.url.pathname;
+// 開発サーバーは末尾に`/`のないURLもそのまま開くため、リンクのパスと比べられる形に揃える
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
 const locale = localeOf(currentPath);
 const counterpartLocale = counterpartLocaleOf(locale);
 const homePath = localizePath("/", locale);
@@ -19,8 +20,8 @@ const homePath = localizePath("/", locale);
 // 移動先が日本語だけの項目は、英語版に出さない
 const navItems = [
   { href: homePath, label: "Home" },
-  { href: localizePath("/posts", locale), label: "Posts" },
-  ...(locale === "ja" ? [{ href: "/design-system", label: "Design System" }] : []),
+  { href: localizePath("/posts/", locale), label: "Posts" },
+  ...(locale === "ja" ? [{ href: "/design-system/", label: "Design System" }] : []),
   { action: "search" as const, label: "Search" },
   ...(locale === "ja"
     ? [{ href: "https://scrapbox.io/kjr020/", label: "Cosense", external: true }]
