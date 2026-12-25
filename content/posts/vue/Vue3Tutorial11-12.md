@@ -12,7 +12,7 @@ Vue3のチュートリアルを進めています。
 Reactでいう`useEffect`のようなもので、
 リアクティブな値の変化を監視して、副作用を伴う関数を実行することができる機能です。
 
-前回の記事はこちら]({{< relref "posts/Vue/Vue3Tutorial10.md" >}})
+[前回の記事はこちら](/posts/vue/vue3tutorial10/)
 
 ## Child component
 

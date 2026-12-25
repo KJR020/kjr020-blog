@@ -158,15 +158,7 @@ class ResponseValidationError(ValidationException):
 ### エラーの中身
 
 エラーの構造に関しては、
-ドキュメントには説明がなかったのでソースコードを読んでみました。
-
-((
-
-この記事を書いた後から、実はpydantic側で`error｀の構造が定義されているということを知りました。
-
-<https://docs.pydantic.dev/2.5/errors/errors/>
-
-))
+ドキュメントには説明がなかったのでソースコードを読んでみました。[^1]
 
 `fastapi/openapi/utils.py`を見ると、ValidationErrorの構造が定義されていました。
 
@@ -271,3 +263,5 @@ ValidationErrorの各フィールドについて調べてみました。
 仕組みを調べてみると理解が深まって良かったです。
 FastAPI（正確にはPydantic）のバリデーションエラーは構造化されているので各フィールドの意味を押さえておくと
 認知的負荷が下がるのでエラーが発生したときに必要な情報を素早く読み取れて、デバッグの効率が上がるように思います。
+
+[^1]: この記事を書いた後から、実はpydantic側で`error`の構造が定義されているということを知りました。<https://docs.pydantic.dev/2.5/errors/errors/>
