@@ -70,6 +70,11 @@
   vertical-align: super;
 }
 
+/* 番号や、番号に続く句点を行頭に出さない */
+.prose .footnote-anchor {
+  white-space: nowrap;
+}
+
 .prose [data-footnote-ref] {
   position: relative;
   z-index: 2;
@@ -125,6 +130,7 @@
   font-size: var(--font-size-small);
   font-weight: 400;
   line-height: 1.6;
+  white-space: normal;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -0.25rem);

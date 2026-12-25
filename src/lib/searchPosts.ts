@@ -32,13 +32,32 @@ function matchesOnlySingleCharacters({ excerpt }: PagefindData): boolean {
   return words.length > 0 && words.every((word) => word.length <= 1);
 }
 
+/**
+ * 抜粋の端を整える。Pagefindは「24,000」や「2301.02111」を途中で切るため、数字と英字のまとまりを
+ * 最後まで補い、本文が続いている側に「…」を付ける。
+ */
+function tidyExcerpt({ excerpt, content }: PagefindData): string {
+  const plain = excerpt.replace(/<\/?mark>/g, "");
+  const start = content.indexOf(plain);
+  if (start < 0 || plain === "") return excerpt;
+
+  const before = content.slice(0, start);
+  const after = content.slice(start + plain.length);
+  const head = /^[\w.,:]/.test(plain) ? (/\w[\w.,:]*$/.exec(before)?.[0] ?? "") : "";
+  const tail = /\w$/.test(plain) ? (/^(?:[.,:]?\w)+/.exec(after)?.[0] ?? "") : "";
+  const opening = before.slice(0, before.length - head.length).trim() ? "…" : "";
+  const closing = after.slice(tail.length).trim() ? "…" : "";
+  return `${opening}${head}${excerpt.trim()}${tail}${closing}`;
+}
+
 async function search(pagefind: Pagefind, query: string): Promise<PagefindData[]> {
   const { results } = await pagefind.search(query);
-  return Promise.all(results.slice(0, MAX_RESULTS).map((result) => result.data()));
+  const hits = await Promise.all(results.slice(0, MAX_RESULTS).map((result) => result.data()));
+  return hits.map((hit) => ({ ...hit, excerpt: tidyExcerpt(hit) }));
 }
 
 /**
- * 記事を検索する。Pagefindの結果を、次の2点で補う。
+ * 記事を検索する。Pagefindの結果を、抜粋の端を整えたうえで、次の2点で補う。
  *
  * - 一致する語がないと、検索語の先頭と重なる語で探し直すため、「kubernetes」が「k」に一致した
  *   記事まで返る。検索語を含まず、1文字だけに一致した記事を除く

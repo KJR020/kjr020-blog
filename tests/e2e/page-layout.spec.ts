@@ -91,3 +91,22 @@ test("404では、くりを「0」の位置だけに置く", async ({ page }) =>
   await expect(page.locator("main [data-kuri]")).toHaveCount(1);
   await expect(page.locator("footer [data-kuri]")).toHaveCount(0);
 });
+
+test("プライバシーポリシーの折り返したリンクでは、外部リンクの矢印を最後の文字の直後に置く", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/privacy/");
+  const link = page.getByRole("link", { name: "Google のサービスを使用する" });
+
+  const { lines, gap } = await link.evaluate((element) => {
+    const text = document.createRange();
+    text.selectNodeContents(element.firstChild as Node);
+    const rects = [...text.getClientRects()];
+    const arrow = element.querySelector("svg")?.getBoundingClientRect();
+    return { lines: rects.length, gap: (arrow?.left ?? 0) - (rects.at(-1)?.right ?? 0) };
+  });
+  expect(lines).toBeGreaterThan(1);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(8);
+});

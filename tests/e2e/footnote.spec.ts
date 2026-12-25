@@ -172,4 +172,21 @@ test.describe("記事脚注スタイル", () => {
       }
     });
   }
+
+  test("脚注の番号を、直前の文字と同じ行に置く", async ({ page }) => {
+    await page.goto("/posts/__test/article/");
+    const anchor = page.locator(".footnote-anchor").first();
+    await expect(anchor).toContainText("す");
+
+    for (let width = 320; width <= 460; width += 10) {
+      await page.setViewportSize({ width, height: 700 });
+      const isOnOneLine = await anchor.evaluate((element) => {
+        const character = document.createRange();
+        character.selectNodeContents(element.firstChild as Node);
+        const number = element.querySelector("[data-footnote-ref]") as Element;
+        return character.getBoundingClientRect().right <= number.getBoundingClientRect().left + 1;
+      });
+      expect(isOnOneLine, `幅${width}px`).toBe(true);
+    }
+  });
 });

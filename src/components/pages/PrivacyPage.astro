@@ -45,8 +45,7 @@ const locale = localeOf(Astro.url.pathname);
                 {related.links.map((link) => (
                   <li>
                     <a href={link.href} target="_blank" rel="noopener noreferrer">
-                      {link.label}
-                      <svg class="icon icon--sm"
+                      {link.label}&#8288;<svg class="icon icon--sm"
                         aria-hidden="true"
                         xmlns="http://www.w3.org/2000/svg"
                         width="12"
@@ -139,14 +138,18 @@ const locale = localeOf(Astro.url.pathname);
   }
 
   .policy-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
     color: var(--link);
     font-size: var(--font-size-small);
     text-decoration: underline;
     text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
     text-underline-offset: 0.25em;
+  }
+
+  /* 折り返したリンクでも、矢印を最後の文字の直後に置く */
+  .policy-links .icon {
+    display: inline-block;
+    margin-inline-start: 0.3rem;
+    vertical-align: -0.05em;
   }
 
   .policy-links a:hover {
