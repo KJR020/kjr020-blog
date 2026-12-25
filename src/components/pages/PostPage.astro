@@ -18,6 +18,7 @@ import { estimateTitleWidth } from "@/lib/titleWidth";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
+import "@/styles/scroll-hint.css";
 
 interface Props {
   post: Post;
@@ -202,12 +203,14 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   import { enhanceArticleAudio } from "@/lib/articleAudio";
   import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
   import { enhanceFootnotes } from "@/lib/footnotes";
+  import { enhanceArticleTables } from "@/lib/scrollHints";
 
   function initializePostContent() {
     const article = document.querySelector(".article-reading-content");
     if (article) {
       enhanceArticleCodeBlocks(article);
       enhanceArticleAudio(article);
+      enhanceArticleTables(article);
     }
     enhanceFootnotes();
 

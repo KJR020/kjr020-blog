@@ -1,6 +1,7 @@
 ---
 import { localeOf } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
+import "@/styles/scroll-hint.css";
 
 const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
   messages[localeOf(Astro.url.pathname)].article;
@@ -22,6 +23,8 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
 </dialog>
 
 <script>
+  import { addScrollHint } from "@/lib/scrollHints";
+
   function initializeArticleImageDialog() {
     const dialog = document.querySelector<HTMLDialogElement>("[data-article-image-dialog]");
     const dialogImage = dialog?.querySelector<HTMLImageElement>("[data-article-image-dialog-image]");
@@ -59,6 +62,7 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
     if (dialog.dataset.articleImageDialogBound === "true") return;
     dialog.dataset.articleImageDialogBound = "true";
 
+    addScrollHint(dialogScroll);
     closeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
