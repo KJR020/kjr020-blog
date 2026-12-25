@@ -21,6 +21,7 @@ import { rehypeArticleCode } from "./src/integrations/rehypeArticleCode.ts";
 import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts";
 import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
+import { rehypeKeepFootnoteReference } from "./src/integrations/rehypeKeepFootnoteReference.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
 import { remarkArticleMath } from "./src/integrations/remarkArticleMath.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
@@ -119,6 +120,7 @@ export default defineConfig({
         rehypeArticleFigures,
         rehypeArticleCode,
         rehypeFootnoteLabel,
+        rehypeKeepFootnoteReference,
         [rehypeMermaid, { strategy: "inline", darkScheme: "class" }],
       ],
       remarkRehype: {

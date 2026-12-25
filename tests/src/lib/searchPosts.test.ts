@@ -51,4 +51,17 @@ describe("searchPosts", () => {
       "graphlib",
     ]);
   });
+
+  it("途中で切れた数字と英字を補い、本文が続いている側に「…」を付ける", async () => {
+    const content = "論文（arXiv:2301.02111）の音声は1秒あたり24,000個。続きの文";
+    const paper = post("論文", content, "02111）の<mark>音声</mark>は1秒あたり24,00");
+    const [hit] = await searchPosts(pagefindReturning({ 音声: [paper] }), "音声");
+    expect(hit?.excerpt).toBe("…arXiv:2301.02111）の<mark>音声</mark>は1秒あたり24,000…");
+  });
+
+  it("本文の全体が入った抜粋には「…」を付けない", async () => {
+    const short = post("短い記事", "音声の話。", "<mark>音声</mark>の話。");
+    const [hit] = await searchPosts(pagefindReturning({ 音声: [short] }), "音声");
+    expect(hit?.excerpt).toBe("<mark>音声</mark>の話。");
+  });
 });
