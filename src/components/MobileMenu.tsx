@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 interface LinkNavItem {
   href: string;
   label: string;
+  /** `label`だけでは移動先が分からない場合に、支援技術へ伝える名前。`label`の文言を含める */
+  accessibleName?: string;
   external?: boolean;
+  /** もう一方の言語のページへ移るリンクの、移動先の言語 */
+  targetLocale?: Locale;
   action?: never;
 }
 
@@ -135,10 +139,15 @@ function MobileMenuInner({ navItems, locale, currentPath }: MobileMenuProps) {
                   ) : (
                     <a
                       href={item.href}
+                      hrefLang={item.targetLocale}
+                      lang={item.targetLocale}
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noopener noreferrer" : undefined}
+                      aria-label={item.accessibleName}
                       aria-current={
-                        !item.external && isCurrent(item.href, locale, currentPath)
+                        !item.external &&
+                        !item.targetLocale &&
+                        isCurrent(item.href, locale, currentPath)
                           ? "page"
                           : undefined
                       }

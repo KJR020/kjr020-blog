@@ -100,6 +100,26 @@ test("ダークテーマではダーク用のMermaid図を表示する", async (
   await expect(diagram.locator(".beoe-light svg")).toBeHidden();
 });
 
+test("Mermaid図のラベルを、折り返して枠からはみ出させない", async ({ page }) => {
+  // サイトの書体は図の寸法を測った書体より幅が広く、空白を含む英語のラベルは折り返しやすい
+  await page.goto("/en/posts/__test/article");
+  await page.evaluate(() => document.fonts.ready);
+
+  const labelFrames = page.locator(".article-reading-content > .mermaid .beoe-light foreignObject");
+  const overflowingLabels = await labelFrames.evaluateAll((frames) =>
+    frames
+      .filter((frame) => {
+        const label = frame.firstElementChild;
+        if (!label) return false;
+        return label.getBoundingClientRect().height > frame.getBoundingClientRect().height + 1;
+      })
+      .map((frame) => frame.textContent?.trim()),
+  );
+
+  await expect(labelFrames.filter({ hasText: "Markdown file" })).toHaveCount(1);
+  expect(overflowingLabels).toEqual([]);
+});
+
 test("Mermaid図を本文と同じReading laneへ揃える", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium");
   await page.goto(articlePath);
@@ -114,22 +134,12 @@ test("Mermaid図を本文と同じReading laneへ揃える", async ({ page }, te
   expect(diagramBox?.width).toBeCloseTo(paragraphBox?.width ?? 0, 0);
 });
 
-test("768pxからMediumの本文組版へ切り替える", async ({ page }) => {
+test("768pxからMediumの文字サイズへ切り替える", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto(articlePath);
 
-  const content = page.locator(".article-reading-content");
-  const paragraph = content.locator(":scope > p").first();
-  const [contentBox, paragraphBox] = await Promise.all([
-    content.boundingBox(),
-    paragraph.boundingBox(),
-  ]);
-  const fontSize = await paragraph.evaluate((element) =>
-    Number.parseFloat(getComputedStyle(element).fontSize),
-  );
-
-  expect(fontSize).toBe(17);
-  expect(paragraphBox?.width).toBeLessThan(contentBox?.width ?? 0);
+  const paragraph = page.locator(".article-reading-content > p").first();
+  await expect(paragraph).toHaveCSS("font-size", "17px");
 });
 
 test("デスクトップでは記事ヘッダーの下に本文と目次を並べる", async ({ page }) => {
@@ -567,10 +577,17 @@ test("記事の題名に、Markdownのコードを示す記号を表示しない
   await expect(page).toHaveTitle(/^[^`]+$/);
 });
 
-for (const width of [768, 1440]) {
-  test(`幅${width}pxの画面で、記事の終わりを本文と同じ幅に収める`, async ({ page }) => {
+for (const { language, path, width } of [
+  { language: "日本語", path: articlePath, width: 768 },
+  { language: "日本語", path: articlePath, width: 1440 },
+  { language: "英語", path: `/en${articlePath}`, width: 768 },
+  { language: "英語", path: `/en${articlePath}`, width: 1440 },
+]) {
+  test(`幅${width}pxの画面で、${language}の記事の終わりを本文と同じ幅に収める`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto(articlePath);
+    await page.goto(path);
 
     const box = (selector: string) =>
       page
@@ -624,4 +641,48 @@ test("見出しの段が下がっても、直後の本文を離さない", async
   );
 
   expect(gaps).toEqual([...gaps].sort((a, b) => b - a));
+});
+
+for (const width of [768, 834]) {
+  test(`目次が横に並ばない幅${width}pxでは、本文を題名の罫線と同じ右端まで使う`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(articlePath);
+
+    const rightOf = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => element.getBoundingClientRect().right);
+    const [text, header] = await Promise.all([
+      rightOf(".article-reading-content > p"),
+      rightOf(".post-article-header"),
+    ]);
+
+    expect(text).toBeCloseTo(header, 0);
+  });
+}
+
+test("広い画面の拡大表示では、枠を画像の幅に合わせ、閉じるボタンを画像に重ねない", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(articlePath);
+  await page.getByRole("link", { name: "画像を拡大: テスト画像" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "画像を拡大表示" });
+  const image = dialog.locator("img");
+  await expect(image).toHaveJSProperty("naturalWidth", 500);
+  const [frameBox, imageBox, captionBox, closeBox] = await Promise.all([
+    dialog.boundingBox(),
+    image.boundingBox(),
+    dialog.locator("p").boundingBox(),
+    dialog.getByRole("button", { name: "拡大表示を閉じる" }).boundingBox(),
+  ]);
+  if (!frameBox || !imageBox || !captionBox || !closeBox) throw new Error("拡大表示がありません");
+
+  expect(frameBox.width - imageBox.width).toBeLessThan(40);
+  expect(captionBox.x).toBeCloseTo(imageBox.x, 0);
+  expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(imageBox.y);
 });

@@ -1,5 +1,5 @@
 import { Mic, Pause, Play } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   advanceDuplexConversation,
@@ -7,6 +7,7 @@ import {
   type DuplexFrame,
   describeDuplexFrame,
 } from "@/lib/duplexConversation";
+import { useLeaveViewport } from "../useLeaveViewport";
 
 /** 実際の1フレームは80ミリ秒。目で追えるよう4倍の時間をかけて進める */
 const FRAME_INTERVAL_MS = 320;
@@ -28,16 +29,10 @@ export function StreamsFigure() {
     return () => window.clearInterval(timer);
   }, [isRunning]);
 
-  // 画面の外で動き続けて、読書中の注意を引かないようにする
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setIsRunning(false);
-    });
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
+  useLeaveViewport(
+    panelRef,
+    useCallback(() => setIsRunning(false), []),
+  );
 
   const talk = (talking: boolean) => {
     isUserTalkingRef.current = talking;
@@ -53,8 +48,8 @@ export function StreamsFigure() {
   };
 
   return (
-    <div className="duplex-panel" ref={panelRef}>
-      <div className="duplex-actions">
+    <div className="figure-panel" ref={panelRef}>
+      <div className="figure-actions">
         <Button variant="outline" onClick={() => setIsRunning((running) => !running)}>
           {isRunning ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           {isRunning ? "止める" : "流す"}
@@ -109,10 +104,10 @@ export function StreamsFigure() {
         </div>
       </div>
 
-      <p className="duplex-status" aria-live="polite">
+      <p className="figure-status" aria-live="polite">
         {describeDuplexFrame(currentFrame)}
       </p>
-      <p className="duplex-note">
+      <p className="figure-note">
         横1行が1本のストリーム、縦1列が80ミリ秒。約1/4の速さで進む。薄いマスは無音とPAD
       </p>
     </div>

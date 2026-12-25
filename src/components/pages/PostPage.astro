@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, render } from "astro:content";
+import { render } from "astro:content";
 import ImageLightbox from "@/components/article/ImageLightbox.astro";
 import { Comments } from "@/components/Comments";
 import PostTitle from "@/components/PostTitle.astro";
@@ -7,9 +7,10 @@ import { ReadAloud } from "@/components/read-aloud";
 import TagList from "@/components/TagList.astro";
 import type { HeadingItem } from "@/components/toc";
 import { hasTableOfContents, TableOfContents } from "@/components/toc";
-import { localeOf, localizePath } from "@/i18n/locale";
+import { counterpartLocaleOf, localeOf, localizePath } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Post } from "@/lib/getPublishedPosts";
 import { formatPostDate } from "@/lib/postDate";
 import { SITE_NAME } from "@/lib/siteCopy";
 import { getTitleOutdent } from "@/lib/titleOutdent";
@@ -19,12 +20,14 @@ import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
 
 interface Props {
-  post: CollectionEntry<"posts">;
-  olderPost?: CollectionEntry<"posts">;
-  newerPost?: CollectionEntry<"posts">;
+  post: Post;
+  olderPost?: Post;
+  newerPost?: Post;
+  /** もう一方の言語で公開している、同じ内容の記事 */
+  counterpart?: Post;
 }
 
-const { post, olderPost, newerPost } = Astro.props;
+const { post, olderPost, newerPost, counterpart } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 const { site, article: text } = messages[locale];
 const { Content, headings: rawHeadings } = await render(post);
@@ -38,6 +41,7 @@ const headings: HeadingItem[] = rawHeadings
     level: h.depth as 2 | 3,
   }));
 const showsTableOfContents = hasTableOfContents(headings);
+const readsAloud = post.collection === "posts" && post.data.readAloud;
 
 const formattedDate = formatPostDate(post.data.date, locale);
 
@@ -61,6 +65,9 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   articleHeadline={post.data.title}
   articlePublishedTime={post.data.date}
   articleTags={post.data.tags}
+  counterpartPath={
+    counterpart && localizePath(`/posts/${counterpart.id}/`, counterpartLocaleOf(locale))
+  }
 >
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="post-page shell">
@@ -104,7 +111,7 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
       >
         {/* 記事本文 */}
         <div class="post-reading-main min-w-0">
-          {post.data.readAloud && (
+          {readsAloud && (
             <div data-pagefind-ignore data-read-aloud>
               <ReadAloud client:load />
             </div>
@@ -192,12 +199,16 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 </BaseLayout>
 
 <script>
+  import { enhanceArticleAudio } from "@/lib/articleAudio";
   import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
   import { enhanceFootnotes } from "@/lib/footnotes";
 
   function initializePostContent() {
     const article = document.querySelector(".article-reading-content");
-    if (article) enhanceArticleCodeBlocks(article);
+    if (article) {
+      enhanceArticleCodeBlocks(article);
+      enhanceArticleAudio(article);
+    }
     enhanceFootnotes();
 
     // 操作できる図は、図のある記事でだけ読み込む
@@ -205,6 +216,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     if (duplexFigures.length > 0) {
       void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>
         mountDuplexFigures(duplexFigures),
+      );
+    }
+    const ttsFigures = document.querySelectorAll<HTMLElement>("[data-tts-figure]");
+    if (ttsFigures.length > 0) {
+      void import("@/components/article/tts").then(({ mountTtsFigures }) =>
+        mountTtsFigures(ttsFigures),
       );
     }
   }
@@ -319,6 +336,11 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     .post-lead {
       /* 本文と同じ幅。43icは本文の文字(17px)で、12列の幅は16列の幅から計算する */
       max-inline-size: min(43 * 1.0625rem, (75% - var(--grid-gutter) / 4) * 8 / 9);
+    }
+
+    .post-lead:lang(en) {
+      /* 英文の本文は34icまで。12列の幅より常に狭いため、列の幅とは比べない */
+      max-inline-size: calc(34 * 1.0625rem);
     }
   }
 
@@ -560,13 +582,19 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 
   @media (min-width: 48rem) {
     .post-end__main {
-      /* 本文と同じ幅。43icは本文の文字(17px)で計算する */
-      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
+      /* 本文と同じ幅。46icは本文の文字(17px)で計算する */
+      max-inline-size: min(46 * 1.0625rem, 100%);
+    }
+
+    /* 英文の本文は、どの幅でも34icまで */
+    .post-end__main:lang(en) {
+      max-inline-size: calc(34 * 1.0625rem);
     }
   }
 
   @media (min-width: 64rem) {
     .post-end__main {
+      max-inline-size: min(43 * 1.0625rem, 100% * 8 / 9);
       grid-column: 1 / span 12;
     }
   }

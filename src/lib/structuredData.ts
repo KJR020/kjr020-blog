@@ -95,7 +95,8 @@ export function buildPageStructuredData({
       url: normalizedSiteUrl,
       name: siteName,
       description: siteDescription,
-      inLanguage: "ja",
+      // 日本語版と英語版を合わせて1つのサイトとして表す
+      inLanguage: ["ja", "en"],
       publisher: { "@id": personId },
     },
     {

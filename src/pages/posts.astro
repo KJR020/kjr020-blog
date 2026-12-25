@@ -2,7 +2,7 @@
 import PostsPage from "@/components/pages/PostsPage.astro";
 import { getPublishedPostSummaries } from "@/lib/getPublishedPosts";
 
-const posts = await getPublishedPostSummaries();
+const posts = await getPublishedPostSummaries("ja");
 ---
 
 <PostsPage posts={posts} />

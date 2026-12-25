@@ -87,6 +87,9 @@ graph TB
 
 Homeでは、ブログ名と紹介文、最新記事(Posts)、Cosenseのメモ(Notes)を順に示す。
 
+- 英語版のHomeにはNotesを出さない
+  - メモを日本語だけで書いているため
+  - Postsの列の幅は日本語版から変えない
 - 検索は、HeaderのSearchまたは⌘K / Ctrl Kから開くCommand Paletteで提供する
   - 入力欄の右端に閉じるボタンを置く。指で操作する端末では`×`のアイコン、それ以外では`Esc`を表示する
 - Homeに検索結果やTag一覧を常設しない
@@ -319,12 +322,18 @@ Headerの面は、80%の`--background`を重ねて後ろをぼかす。スクロ
 - 面を持つ要素の祖先に`view-transition-name`を付けない
   - 名前を付けた要素の外側はぼかしの対象にならず、本文の文字がそのまま透けるため
 
-Headerには、ブランドリンクに続けて、移動先(`Home`、`Posts`、`Design System`、`Cosense`)、検索(`Search`)、テーマの切り替えの順に置く。
+Headerには、ブランドリンクに続けて、移動先(`Home`、`Posts`、`Design System`、`Cosense`、言語を切り替えるリンク)、検索(`Search`)、テーマの切り替えの順に置く。
 
 - Wideでは、ページと同じ16列に乗せる。列の割り当ては[Grid system](grid-system.md#header)で定める
+- 英語版には`Design System`と`Cosense`を出さない
+  - 移動先が日本語だけのため。Footerの`Cosense`も同じ理由で出さない
+- 言語を切り替えるリンクは、日本語版では`EN`、英語版では`日本語`と表示する
+  - Headerに置くのは、どのページでも同じ場所で見つけられるようにするため
+  - 移動先は[英語版](../architecture/english-version.md#言語の切り替え)に定義する
 - 48rem以上では横に並べ、未満ではMenu buttonにまとめる
   - Menuの中では、`Search`を`Design System`と`Cosense`の間に置く
-- 横に並べるときは、各項目を折り返さずに1行へ収める
+- 横に並べるときは、各項目を折り返さずに1行へ収め、ブログ名と重ねない
+  - スクロールバーが幅を取る環境でも同じとする
 - 現在地は、`--link`の色と点の両方で示す。横に並べるときも、Menuの中でも同じとする
   - 文字の太さは変えない。太くすると文字の幅が変わり、ページを移ったときに隣の項目が動くため
 - 60rem未満では、Searchの`⌘K`表示を省く
@@ -344,7 +353,8 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 | 記事用 | ブログ名を上端に、記事タイトルをその下に置く |
 | メタ情報 | 罫線の下に置く。記事用では左に公開日、右に`kjr020.dev`を置く。サイト用では左に`kjr020.dev`だけを置く |
 | 文言 | 技術スタックなど、ホームの説明に含まれない補助文言は表示しない |
-| ルート | 全体ページは`/og-image.png`、記事は`/og/posts/{記事ID}.png` |
+| 言語 | 英語版では紹介文と公開日を英語で書く。配置と文字サイズの決め方は日本語版と同じにする |
+| ルート | 全体ページは`/og-image.png`、記事は`/og/posts/{記事ID}.png`。英語版はどちらも先頭に`/en`を付ける |
 
 記事タイトルは、次の規則で文字サイズと改行位置を決める。
 
@@ -414,7 +424,7 @@ OGPは、ブログ名、ページの主題、サイトURL、くりを組み合�
 | Reading lane | 本文、見出し、リスト、Figure、Diagram | 8 / 9 |
 | Wide lane | Code、Table | 9 / 9 |
 
-Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本文の内側だけに存在する座標であり、ページシェルやRailの幅とは独立している。外側の配置は[Grid system](grid-system.md)で定める。
+CompactとMediumでは、目次が横に並ばないため、両方を1 columnへ戻す。日本語の本文は、題名の下の罫線や目次と右端を揃える。Article内の9 tracksは、記事本文の内側だけに存在する座標であり、ページシェルやRailの幅とは独立している。外側の配置は[Grid system](grid-system.md)で定める。
 
 各行に置く要素は1つだけなので、9 tracksはCSS Gridではなく、Article幅に対する比率(8 / 9)として実装する。CSS Gridでは要素間のmarginが相殺されず、段落間や見出しの前後が指定値の2倍に開く。
 
@@ -422,14 +432,21 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 
 本文の幅はReading laneの利用可能幅を超えず、次の上限に収める。
 
-| モード | 文字サイズ | 行高 | 本文幅の上限 |
-| --- | ---: | ---: | ---: |
-| Compact | 16px | 1.90 | 43ic |
-| Medium以上 | 17px | 2.00 | 43ic |
+| 本文の言語 | モード | 文字サイズ | 行高 | 本文幅の上限 |
+| --- | --- | ---: | ---: | ---: |
+| 日本語 | Compact | 16px | 1.90 | 43ic |
+| 日本語 | Medium | 17px | 2.00 | 46ic |
+| 日本語 | Wide | 17px | 2.00 | 43ic |
+| 英語 | Compact | 16px | 1.70 | 34ic |
+| 英語 | Medium以上 | 17px | 1.75 | 34ic |
 
 `ic`は使用フォントの「水」の送り幅を基準とする単位である。43icは全角文字を基準とした幅の目安であり、実際に収まる文字数を保証しない。これらは現時点の標準仕様であり、読みやすさの評価に応じて見直す。
 
-43icは1icを17pxとした場合に約731pxとなり、Reading laneの上限(Article 894pxの8 / 9で約795px)に収まる。行長は43icで抑え、余った幅は本文と目次の間の余白にする。
+日本語のMediumの上限を46ic(約782px)とするのは、縦に持ったタブレットの幅(834pxまで)で、本文を右端まで届かせるため。それより広い画面では、行を長くせずに右側を余白にする。
+
+Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上限(Article 894pxの8 / 9で約795px)に収まる。行長は43icで抑え、余った幅は本文と目次の間の余白にする。
+
+英文では本文幅の上限を34ic(約578px)にし、行高も日本語より詰める。日本語のWideと同じ43icでは1行が平均94文字になり、次の行頭を見失いやすい。34icでは平均72文字に収まる。
 
 本文幅の上限は、本文の文字サイズで1回だけ計算し、見出し、脚注、図、リンクカードにも同じ長さを使う。要素ごとの文字サイズで計算すると、見出しの罫線と脚注の罫線の右端が本文と揃わないため。
 
@@ -445,10 +462,15 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
   - 枠だけを本文幅に残すと、画像の右側に何もない領域ができるため
 - キャプションには説明文だけを表示し、連番ラベルは付けない
 - 画像は原寸へのリンクとする。JavaScript利用時はDialogで拡大し、閉じた後は画像リンクへフォーカスを戻す
-- Compactの拡大表示では、画像を原寸(上限45rem)で見せ、画面に入らない分は画像だけを動かして見る。閉じるボタンは画像に重ねない
+- 拡大表示の枠は画像の幅に合わせ、キャプションの左端を画像に揃える。閉じるボタンは画像に重ねない
+- Compactの拡大表示では、枠を画面の幅まで広げて画像を原寸(上限45rem)で見せ、画面に入らない分は画像だけを動かして見る
   - 画面の幅へ縮めると、本文の中の表示より小さくなり、図の文字を読めないため
 - Mermaid図は本文と同じ横幅へ揃える。インラインSVGとして描画するため拡大表示の対象外とし、本文幅に収まる情報量で作図する
   - 面、線、文字には、ビジュアル言語の色と書体を使う。Mermaidの既定の配色は使わない
+- 脚注の番号にポインターかフォーカスを合わせると、注の内容を番号の下に表示する
+  - 上に出すと、注を付けた文を隠すため。画面の下端に収まらないときだけ、上に表示する
+- 画像を取得できないリンクカードは、画像の場所を空けず、文章だけのカードにする
+  - 代わりのアイコンを大きく置くと、画像の読み込みに失敗したように見えるため
 - リンクカードの画像は高さを116pxに揃え、幅を画像の縦横比に合わせる。文章との境は`--border`の罫線で区切る
   - 書籍の表紙のような縦長の画像でも、題字を切らず、左右に空きを作らないため
   - 幅の上限は、カードが28.5rem以上のとき220px、未満のとき116pxとする。横長の画像は、上限を超えた分を左右から切り取る
@@ -458,6 +480,15 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 - 外部の動画は`figure.article-video`に入れ、本文と同じ幅の16:9で表示する
 - YouTubeは`youtube-nocookie.com`から読み込み、自動再生しない。`loading="lazy"`を付け、画面に近づくまで読み込まない
 - `figcaption`に出典のリンクを置く。動画を表示できない環境でも、元の動画を開けるようにする
+
+### 音声の埋め込み
+
+聴き比べなど、音声そのものが説明の対象になる場合に、`figure.article-audio`で埋め込む。1つの`figure`に音声を1つ置く。
+
+- ブラウザ標準の操作部を、本文と同じ幅で表示する
+- `figcaption`を操作部の上に置き、再生する前に何の音声か分かるようにする。同じ文言を`audio`の`aria-label`にも付ける
+- 自動再生しない。`preload="none"`を付け、画面に近づくまで読み込まない
+- ページ内で同時に鳴る音声は1つにする。再生を始めると、ほかの埋め込み音声、操作できる図の音声、記事の読み上げは止まる
 
 ### 操作できる図
 
@@ -473,6 +504,7 @@ Compactでは両方を1 columnへ戻す。Article内の9 tracksは、記事本�
 - 本文の前に`記事を読み上げる`ボタンを置く。押すまで音声を読み込まない
 - 読み上げ中は、画面の下に操作部を固定する。操作はアイコンで示し、名前をツールチップとAccessible nameで伝える
 - 読んでいる段落に背景色を付ける。直前の段落が画面内にあるときだけ、次の段落までスクロールする
+- ページ内のほかの音声が始まったら一時停止し、読んでいた段落から再開できるようにする
 - 図、表、コード、脚注は読まない
 
 ### 縦方向の間隔
@@ -555,7 +587,7 @@ Wideで目次が画面の高さに収まらないときは、目次の中だけ�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-code.css](../../src/styles/article-code.css)
 
 ## Tag interaction
 
@@ -734,6 +766,7 @@ AIエージェントは、既存のコードから規則を推測して同じ書
 
 - [記事の本文幅と目次表示の簡素化](../architecture/adr/0003-simplify-article-reading-layout.md) - 本文幅の変更とWideの目次開閉を廃止した判断
 - [確認用カタログの公開](../architecture/adr/0004-publish-design-system-catalog.md) - カタログを本番サイトで公開した判断
+- [英語版を`/en/`の下で公開する](../architecture/adr/0008-publish-english-version-under-en.md) - 英語版に出す項目と、英文の組版を決めた判断
 - [Headerと確認用カタログを共通の列に乗せる](../architecture/adr/0009-align-header-and-catalog-to-shared-grid.md) - Headerとカタログの配置、ブランドの印を決めた判断
 - [Grid system](grid-system.md) - ページ骨格とレスポンシブ
 - [UIライティングガイドライン](ui-writing-guidelines.md) - UI文言の判断と表記

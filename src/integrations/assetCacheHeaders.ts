@@ -7,6 +7,15 @@ import type { AstroIntegration } from "astro";
  */
 const CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400";
 
+/** 内容のハッシュがファイル名に入るもの。入らない`pagefind.js`などは、古い版が残るため含めない */
+const CACHED_PATHS = [
+  "/_astro/*.css",
+  "/_astro/*.js",
+  "/pagefind/*.pf_meta",
+  "/pagefind/*.pf_index",
+  "/pagefind/*.pf_fragment",
+];
+
 /**
  * どれかを含む書体に、期限を付ける。どのページにも出る英数字、空白、タグの`#`、Footerの`©`と、
  * 記事の題名に出る記号。題名は字が大きく、記号の字幅が変わると折り返す位置まで変わる。
@@ -41,10 +50,10 @@ function findCachedFontUrls(css: string): string[] {
 }
 
 /**
- * CSS、JavaScript、英数字を含むWebフォントを、ページを移るたびに再検証せずに使わせる。
+ * CSS、JavaScript、検索の索引、英数字を含むWebフォントを、ページを移るたびに再検証せずに使わせる。
  * Cloudflare Workersの`_headers`として、ビルドの最後に書き出す。
  *
- * 再検証を待つ間は代わりの書体で描かれ、Webフォントが届いたときに文字の位置が動く。
+ * 書体は、再検証を待つ間は代わりの書体で描かれ、Webフォントが届いたときに文字の位置が動く。
  * 漢字は代わりの書体と字幅が同じで動かないため、対象にしない。対象を増やすと、ブラウザが
  * 前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れる。
  */
@@ -56,8 +65,9 @@ export function assetCacheHeaders(): AstroIntegration {
         const fontUrls = findCachedFontUrls(await readStylesheets(new URL("_astro/", dir)));
         if (fontUrls.length === 0) throw new Error("英数字を含むWebフォントが見つかりません");
 
-        const paths = ["/_astro/*.css", "/_astro/*.js", ...fontUrls];
-        const rules = paths.map((path) => `${path}\n  Cache-Control: ${CACHE_CONTROL}\n`);
+        const rules = [...CACHED_PATHS, ...fontUrls].map(
+          (path) => `${path}\n  Cache-Control: ${CACHE_CONTROL}\n`,
+        );
         await writeFile(new URL("_headers", dir), rules.join(""));
       },
     },

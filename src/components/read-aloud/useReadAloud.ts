@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { takeOverPlayback, unlockAudio } from "@/lib/audioPlayback";
 import { collectReadableBlocks, type ReadableBlock } from "@/lib/readableBlocks";
 import { loadSpeech } from "./loadSpeech";
 
@@ -16,8 +17,6 @@ type Session = {
 };
 
 const ACTIVE_CLASS = "read-aloud-active";
-/** 0.05秒の無音（8kHz、8ビット、モノラルのWAV） */
-const SILENCE = `data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA${"gICA".repeat(133)}`;
 
 /** 記事本文の音声を先頭から順に読み込み、読んでいる段落を示しながら再生する。 */
 export function useReadAloud(articleSelector: string) {
@@ -47,6 +46,17 @@ export function useReadAloud(articleSelector: string) {
 
   useEffect(() => stop, [stop]);
 
+  /** 一時停止する。ほかの音声が始まったときにも呼ばれる */
+  const pause = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+    // 読み込みや、鳴り始めるのを待っている指示を取り消す
+    requestRef.current++;
+    session.audio.pause();
+    // 読み上げできないことは、ほかの音声が始まっても示し続ける
+    setStatus((current) => (current === "error" ? current : "paused"));
+  }, []);
+
   const playAt = useCallback(
     async (index: number) => {
       const session = sessionRef.current;
@@ -56,21 +66,24 @@ export function useReadAloud(articleSelector: string) {
         return;
       }
 
+      takeOverPlayback(pause);
       const request = ++requestRef.current;
       session.audio.pause();
       session.playingIndex = null;
       setPosition(index);
-      if (!session.ready.has(index)) setStatus("loading");
+      const isReady = session.ready.has(index);
+      // 読み込み済みなら、操作部をそのまま使えるようにする。前の段落の失敗は引き継がない
+      setStatus((current) => (isReady && current !== "error" ? current : "loading"));
       markActive(session.blocks, index);
 
       try {
         const url = await loadSpeechAt(session, index);
         if (request !== requestRef.current) return;
         session.audio.src = url;
-        session.playingIndex = index;
         session.audio.playbackRate = rateRef.current;
         await session.audio.play();
         if (request !== requestRef.current) return;
+        session.playingIndex = index;
         setStatus("playing");
         // 段落の切れ目で待たせないよう、次の段落を先に読み込む。失敗は再生するときに扱う
         if (index + 1 < session.blocks.length) loadSpeechAt(session, index + 1).catch(() => {});
@@ -78,7 +91,7 @@ export function useReadAloud(articleSelector: string) {
         if (request === requestRef.current) setStatus("error");
       }
     },
-    [stop],
+    [pause, stop],
   );
 
   const start = useCallback(() => {
@@ -106,16 +119,29 @@ export function useReadAloud(articleSelector: string) {
     void playAt(0);
   }, [articleSelector, playAt, stop]);
 
-  const toggle = useCallback(() => {
-    const audio = sessionRef.current?.audio;
-    if (!audio) return;
-    if (status === "playing") {
-      audio.pause();
-      setStatus("paused");
-    } else if (status === "paused") {
-      void audio.play().then(() => setStatus("playing"));
+  /** 止めた位置から再開する。段落が鳴り始める前に止めたときは、その段落の先頭から始める */
+  const resume = useCallback(async () => {
+    const session = sessionRef.current;
+    if (!session) return;
+    if (session.playingIndex === null) {
+      await playAt(position);
+      return;
     }
-  }, [status]);
+
+    takeOverPlayback(pause);
+    const request = ++requestRef.current;
+    try {
+      await session.audio.play();
+      if (request === requestRef.current) setStatus("playing");
+    } catch {
+      if (request === requestRef.current) setStatus("error");
+    }
+  }, [pause, playAt, position]);
+
+  const toggle = useCallback(() => {
+    if (status === "playing") pause();
+    else if (status === "paused") void resume();
+  }, [pause, resume, status]);
 
   const changeRate = useCallback((nextRate: number) => {
     rateRef.current = nextRate;
@@ -152,14 +178,4 @@ function markActive(blocks: readonly ReadableBlock[], index: number): void {
 function isInViewport(element: Element): boolean {
   const { top, bottom } = element.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
-}
-
-/**
- * 押した直後に無音を再生し、音声を読み込んだ後の再生を許可させる。
- *
- * Safariは、操作から時間が経ってからの再生を止めるため。
- */
-function unlockAudio(audio: HTMLAudioElement): void {
-  audio.src = SILENCE;
-  audio.play().catch(() => {});
 }

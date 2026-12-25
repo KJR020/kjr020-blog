@@ -16,6 +16,8 @@ interface Props {
   articlePublishedTime?: Date | string;
   articleModifiedTime?: Date | string;
   articleTags?: string[];
+  /** 同じ内容のページがもう一方の言語にもある場合の、そのページのパス */
+  counterpartPath?: string;
   /** フッターに、眠っているくりを立たせる */
   footerMascot?: boolean;
 }
@@ -29,6 +31,7 @@ const {
   articlePublishedTime,
   articleModifiedTime,
   articleTags,
+  counterpartPath,
   footerMascot = true,
 } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
@@ -46,6 +49,7 @@ const locale = localeOf(Astro.url.pathname);
       articlePublishedTime={articlePublishedTime}
       articleModifiedTime={articleModifiedTime}
       articleTags={articleTags}
+      counterpartPath={counterpartPath}
     />
     <slot name="head" />
     {/*
@@ -57,7 +61,7 @@ const locale = localeOf(Astro.url.pathname);
   </head>
   <body class="flex min-h-screen flex-col bg-background text-foreground antialiased overflow-x-clip">
     <a href="#main" class="skip-link">{messages[locale].layout.skipLink}</a>
-    <Header />
+    <Header counterpartPath={counterpartPath} />
     <main id="main" class="relative flex-1">
       <slot />
     </main>

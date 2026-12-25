@@ -193,6 +193,16 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Sync Astro types
         run: pnpm astro sync
+      # 変わっていない段落の音声を、前の実行から引き継ぐ。
+      # 依存パッケージか生成処理が変わると、同じ文でも音声が変わりうるため、すべて作り直す。
+      # 記事か読み方が変わったときは、前の音声に足りない分だけを作り、新しい鍵で保存する。
+      - name: Restore read-aloud audio
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/read-aloud
+          key: read-aloud-${{ hashFiles('pnpm-lock.yaml', 'src/integrations/readAloudAudio.ts') }}-${{ hashFiles('content/posts/**', 'src/lib/readableBlocks.ts', 'src/lib/speechText.ts') }}
+          restore-keys: |
+            read-aloud-${{ hashFiles('pnpm-lock.yaml', 'src/integrations/readAloudAudio.ts') }}-
       - name: Build
         run: pnpm build
         env:
