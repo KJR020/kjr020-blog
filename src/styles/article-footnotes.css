@@ -112,13 +112,10 @@
 }
 
 .prose .footnote-preview {
-  position: absolute;
-  /* 注を付けた文を隠さないよう、下に出す。下に空きがないときは、footnotes.tsが上へ移す */
-  inset-block-start: calc(100% + 0.5rem);
-  /* 画面の外へ出る分は、footnotes.tsが計算して戻す */
-  inset-inline-start: calc(50% + var(--footnote-preview-shift, 0px));
-  z-index: 20;
-  visibility: hidden;
+  /* 位置は、footnotes.tsが開くときに計算する */
+  position: fixed;
+  inset: auto;
+  margin: 0;
   width: min(22rem, calc(100vw - 2rem));
   padding: var(--phi-neg1) var(--phi-0);
   border: 1px solid var(--border-strong);
@@ -136,11 +133,12 @@
   white-space: normal;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, -0.25rem);
+  transform: translateY(-0.25rem);
   transition:
     opacity 150ms ease-out,
     transform 150ms ease-out,
-    visibility 150ms;
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
 }
 
 /* 黒い背景では影が見えないため、面を少し明るくして本文と分ける */
@@ -148,16 +146,23 @@
   background: color-mix(in oklab, var(--popover) 90%, white);
 }
 
-.prose .footnote-preview[data-placement="above"] {
-  inset-block: auto calc(100% + 0.65rem);
-  transform: translate(-50%, 0.25rem);
+.prose .footnote-preview:popover-open {
+  opacity: 1;
+  transform: none;
 }
 
-.prose .footnote-reference:hover .footnote-preview,
-.prose .footnote-reference:focus-within .footnote-preview {
-  visibility: visible;
-  opacity: 1;
-  transform: translate(-50%, 0);
+@starting-style {
+  .prose .footnote-preview:popover-open {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* popoverに対応しないブラウザでは、文章の途中に開いたままにしない */
+@supports not selector(:popover-open) {
+  .prose .footnote-preview {
+    display: none;
+  }
 }
 
 .prose [data-footnote-backref] {
