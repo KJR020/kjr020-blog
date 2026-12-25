@@ -95,3 +95,52 @@ test("サイト内検索の索引に、文の途中の式を1回だけ入れ、T
   expect(indexedText).not.toMatch(/[\\^{}]/);
   expect(indexedText).not.toContain("VIF");
 });
+
+test("式番号は記事の先頭から順に増え、枠に収まらない式とも重ならない", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(mathPath);
+  await page.evaluate(() => document.fonts.ready);
+
+  const numbered = page.locator(".article-math").filter({ has: page.locator(".katex-tag") });
+  const layouts = await numbered.evaluateAll((frames) =>
+    frames.map((frame) => {
+      const formulaEnd = frame.querySelector(".katex-base:nth-last-child(2)");
+      const number = frame.querySelector(".katex-tag");
+      return {
+        scrolls: frame.scrollWidth > frame.clientWidth,
+        gap:
+          (number?.getBoundingClientRect().left ?? Number.NaN) -
+          (formulaEnd?.getBoundingClientRect().right ?? Number.NaN),
+      };
+    }),
+  );
+  expect(layouts.map(({ scrolls }) => scrolls)).toEqual([false, true]);
+  for (const { gap } of layouts) expect(gap).toBeGreaterThan(0);
+
+  // CSSが生成した番号はDOMから読めない。見た目用のHTMLも支援技術に渡し、そこに届く文字で確かめる
+  await numbered.locator(".katex-html").evaluateAll((parts) => {
+    for (const part of parts) part.removeAttribute("aria-hidden");
+  });
+  const session = await page.context().newCDPSession(page);
+  const { nodes } = await session.send("Accessibility.getFullAXTree");
+  const texts = new Map(nodes.map(({ nodeId, name }) => [nodeId, String(name?.value ?? "")]));
+  const numbers = nodes
+    .map(({ childIds }) => (childIds ?? []).map((id) => texts.get(id)).join(""))
+    .filter((text) => /^\(\d+\)$/.test(text));
+  expect(numbers.toSorted()).toEqual(["(1)", "(1)", "(2)", "(2)"]);
+});
+
+test("文の途中の長い式は、画面の端で切れず、途中で折り返す", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(mathPath);
+  await page.evaluate(() => document.fonts.ready);
+
+  const paragraph = page.locator("p").filter({ hasText: "とまとめて書きます" });
+  const hiddenWidth = await paragraph.evaluate((element) => {
+    const parts = [...element.querySelectorAll(".katex-html *")];
+    const formulaEnd = Math.max(...parts.map((part) => part.getBoundingClientRect().right));
+    return formulaEnd - element.getBoundingClientRect().right;
+  });
+
+  expect(hiddenWidth).toBeLessThanOrEqual(1);
+});

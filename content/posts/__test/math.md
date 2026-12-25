@@ -28,6 +28,24 @@ $$
 
 式の後ろに続く段落です。
 
+## 式番号
+
+$$
+\begin{equation}
+y = \beta_0 + \beta_1 x
+\end{equation}
+$$
+
+$$
+\begin{equation}
+y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_3 + \beta_4 x_4 + \beta_5 x_5 + \varepsilon
+\end{equation}
+$$
+
+## 文の途中の長い式
+
+説明変数は、$(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_{10}, x_{11}, x_{12})$とまとめて書きます。
+
 ## 箇条書きと金額
 
 - 箇条書きの中の式も、枠の中だけを動かします
