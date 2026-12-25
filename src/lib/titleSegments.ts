@@ -4,10 +4,12 @@ export interface TitleSegment {
   keepTogether: boolean;
 }
 
-// 「生成AI」のように漢字と欧文の略語が続く語と、「Agent-First」のようにハイフンでつないだ欧文の語。
-// 長い語は、狭い画面で余白へはみ出さないよう対象にしない
+// 次の語を対象にする。長い語は、狭い画面で余白へはみ出さないよう対象にしない
+// - かぎ括弧で囲んだ短い語句と、続く助詞（「なんか違う」を）
+// - 漢字と欧文の略語が続く語（生成AI）
+// - ハイフンでつないだ欧文の語（Agent-First）
 const COMPOUND_WORD =
-  /\p{Script=Han}{1,4}[A-Z]{2,}(?![A-Za-z])|(?<![A-Za-z-])[A-Za-z]{1,10}-[A-Za-z]{1,10}(?![A-Za-z-])/gu;
+  /「[^「」]{1,8}」[をがはにのでと]?|\p{Script=Han}{1,4}[A-Z]{2,}(?![A-Za-z])|(?<![A-Za-z-])[A-Za-z]{1,10}-[A-Za-z]{1,10}(?![A-Za-z-])/gu;
 
 /** 題名を、途中で改行しない語とそれ以外に分ける。`word-break: auto-phrase`は、和文と欧文の間やハイフンの後ろで折るため。 */
 export function splitTitle(title: string): TitleSegment[] {
