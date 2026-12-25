@@ -22,6 +22,7 @@ import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
 import { remarkJoinJapaneseLines } from "./src/integrations/remarkJoinJapaneseLines.ts";
+import { remarkSkipNestedLinkCards } from "./src/integrations/remarkSkipNestedLinkCards.ts";
 
 /** @type {Record<string, string>} */
 const calloutIcons = {
@@ -50,6 +51,7 @@ export function createRemarkPlugins({ linkCardFetchMode }) {
   ];
 
   if (linkCardFetchMode === "live") {
+    remarkPlugins.push(remarkSkipNestedLinkCards);
     remarkPlugins.push([remarkLinkCard, { cache: false, shortenUrl: true }]);
   }
 
