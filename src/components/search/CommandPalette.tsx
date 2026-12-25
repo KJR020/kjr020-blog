@@ -11,6 +11,14 @@ interface SearchResultItem {
   excerpt: string;
 }
 
+interface CompletedSearch {
+  /** 検索を終えた語。入力中の語と違う間は、まだ検索の途中 */
+  searchedQuery: string;
+  results: SearchResultItem[];
+}
+
+const NO_SEARCH: CompletedSearch = { searchedQuery: "", results: [] };
+
 interface CommandPaletteProps {
   locale: Locale;
 }
@@ -22,13 +30,12 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pagefindRef = useRef<Pagefind | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResultItem[]>([]);
+  const [{ searchedQuery, results }, setSearch] = useState(NO_SEARCH);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
   const [pagefindError, setPagefindError] = useState(false);
+  const isSearching = query.trim() !== "" && searchedQuery !== query;
 
   const loadPagefind = useCallback(async (): Promise<Pagefind | null> => {
     if (pagefindRef.current) return pagefindRef.current;
@@ -81,7 +88,7 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
 
     const handleClose = () => {
       setQuery("");
-      setResults([]);
+      setSearch(NO_SEARCH);
       setActiveIndex(0);
     };
 
@@ -108,31 +115,29 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
   // Debounced search
   useEffect(() => {
     if (!query.trim()) {
-      setResults([]);
+      setSearch(NO_SEARCH);
       setActiveIndex(0);
       return;
     }
 
-    clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      setIsLoading(true);
+    // 入力が変わった後に届いた、前の語の結果で上書きしない
+    let isCurrent = true;
+    const timer = setTimeout(async () => {
       const pf = await loadPagefind();
-      if (!pf) {
-        setIsLoading(false);
-        return;
-      }
-      try {
-        const hits = await searchPosts(pf, query);
-        setResults(hits.map(({ url, meta, excerpt }) => ({ url, title: meta.title, excerpt })));
-        setActiveIndex(0);
-      } catch {
-        setResults([]);
-      } finally {
-        setIsLoading(false);
-      }
+      if (!pf) return;
+      const hits = await searchPosts(pf, query).catch(() => []);
+      if (!isCurrent) return;
+      setSearch({
+        searchedQuery: query,
+        results: hits.map(({ url, meta, excerpt }) => ({ url, title: meta.title, excerpt })),
+      });
+      setActiveIndex(0);
     }, 200);
 
-    return () => clearTimeout(debounceRef.current);
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
   }, [query, loadPagefind]);
 
   // Scroll active result into view
@@ -156,7 +161,7 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
         break;
       case "Enter":
         e.preventDefault();
-        if (results[activeIndex]) {
+        if (!isSearching && results[activeIndex]) {
           window.location.href = results[activeIndex].url;
         }
         break;
@@ -248,18 +253,17 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
               {text.unavailable}
             </div>
           )}
-          {!pagefindError && isLoading && (
+          {!pagefindError && isSearching && results.length === 0 && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               {text.searching}
             </div>
           )}
-          {!pagefindError && !isLoading && query.trim() && results.length === 0 && (
+          {!pagefindError && !isSearching && query.trim() && results.length === 0 && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               {text.noResults}
             </div>
           )}
           {!pagefindError &&
-            !isLoading &&
             results.map((result, index) => (
               <div
                 key={result.url}
@@ -291,7 +295,7 @@ function CommandPaletteInner({ locale }: CommandPaletteProps) {
                 />
               </div>
             ))}
-          {!pagefindError && !isLoading && !query.trim() && (
+          {!pagefindError && !query.trim() && (
             <div className="px-3 py-6 text-center text-sm text-balance text-muted-foreground [word-break:auto-phrase]">
               {text.hint}
             </div>
