@@ -159,7 +159,7 @@ test("文の途中の長い式は、画面の端で切れず、途中で折り�
   expect(hiddenWidth).toBeLessThanOrEqual(1);
 });
 
-test("拡大した画像の説明では、式を数式として1回だけ描き、リンクは文字だけにする", async ({
+test("拡大した画像の説明では、式を数式として1回だけ描き、ほかは文字だけにする", async ({
   page,
 }) => {
   await page.goto(mathPath);
@@ -168,6 +168,6 @@ test("拡大した画像の説明では、式を数式として1回だけ描き�
   const caption = page.locator("[data-article-image-dialog-caption]");
   await expect(caption.locator(".katex-html")).toBeVisible();
   await expect(caption.locator("math")).toHaveCount(1);
-  await expect(caption).toContainText("出典はテスト用のページ");
-  await expect(caption.getByRole("link")).toHaveCount(0);
+  await expect(caption).toContainText(/^列xの変数.*の分布。出典はテスト用のページ$/);
+  await expect(caption.locator(":not(.katex, .katex *)")).toHaveCount(0);
 });

@@ -51,12 +51,12 @@ const { enlargedImage, enlargedImageArea, closeEnlargedImage } =
         dialogImage.alt = image.alt;
 
         const caption = trigger.closest("figure")?.querySelector("figcaption p");
-        // 数式の形を保つため、要素ごと写す。リンクは本文の説明から開けるので、文字だけにする
+        // 数式は形を保って写し、ほかの要素は文字だけにする
         dialogCaption.replaceChildren(...(caption?.cloneNode(true).childNodes ?? []));
-        dialogCaption.querySelectorAll("a").forEach((link) => {
-          link.replaceWith(...link.childNodes);
+        dialogCaption.querySelectorAll(":not(.katex, .katex *)").forEach((element) => {
+          element.replaceWith(...element.childNodes);
         });
-        // リンクを外した跡で文字が分かれたままだと、字詰めが変わり、折り返す位置がずれる
+        // リンクなどを外した跡で文字が分かれたままだと、字詰めが変わり、折り返す位置がずれる
         dialogCaption.normalize();
         dialogCaption.hidden = !caption;
         dialog.showModal();

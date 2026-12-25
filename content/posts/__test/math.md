@@ -51,7 +51,7 @@ $$
 ## 画像の説明
 
 ![テスト画像](/images/kuri_photo.png)
-*変数$x_i$の分布。出典は[テスト用のページ](https://example.com/)*
+*列`x`の変数$x_i$の分布。出典は[テスト用のページ](https://example.com/)*
 
 ## 箇条書きと金額
 
