@@ -3,6 +3,7 @@ import katex from "katex";
 type MdastNode = {
   type: string;
   value?: string;
+  meta?: string | null;
   position?: { start: { offset?: number }; end: { offset?: number } };
   children?: MdastNode[];
 };
@@ -14,15 +15,27 @@ type Manuscript = {
 
 /** 支援技術向けのMathMLに、KaTeXが添えるTeXの原文 */
 const TEX_SOURCE = /<annotation[^>]*>[^<]*<\/annotation>/;
+/** `\%`と書いていない`%`。TeXでは、ここから行末までが注釈として消える */
+const COMMENT_START = /(?<!\\)(?:\\\\)*%/;
+/** 複数行の式を閉じる、`$$`だけの行。引用の中では、行の先頭に`>`が付く */
+const CLOSING_FENCE = /\n[\s>]*\$\$+\s*$/;
 const MAX_QUOTE_LENGTH = 80;
 
 /** TeXの式を、記事に置くHTMLに変換する。`displayMode`では、独立した行の式として枠で囲む */
 export function renderFormula(tex: string, { displayMode }: { displayMode: boolean }): string {
+  if (COMMENT_START.test(tex)) {
+    throw new Error("%から行末までは、TeXの注釈として消えます。文字の%は\\%と書いてください");
+  }
+
   const html = katex
     .renderToString(tex, {
       displayMode,
       // 囲まずに書いた和文は、金額の$や閉じ忘れた$$で、本文を式として読んだものとみなす
       strict: (code) => (code === "unicodeTextInMathMode" ? "error" : "warn"),
+      // 許可していない命令は、既定では名前が赤い文字で描かれる
+      trust: ({ command }) => {
+        throw new Error(`${command}は使えません`);
+      },
     })
     // 同じ式がMathML、TeXの原文、見た目用のHTMLの3つで出力される。検索と読み上げにはMathMLだけを使う
     .replace(TEX_SOURCE, "")
@@ -56,14 +69,23 @@ function findSoleDisplayFormula(node: MdastNode, manuscript: string): MdastNode 
   return writtenText(formula, manuscript).startsWith("$$") ? formula : undefined;
 }
 
-/** `$5 / $25`のように、金額の`$`どうしに挟まれた部分を式として描かない */
+/** 開く`$$`と同じ行に書いた式は、読まれずに消える。`$$`を閉じ忘れると、続きの本文まで式になる */
+function assertFenced(formula: MdastNode, manuscript: string): void {
+  const written = writtenText(formula, manuscript);
+  if (formula.meta || !CLOSING_FENCE.test(written)) {
+    throw formulaError(written, "複数行の式は、$$だけの行で始め、$$だけの行で終えてください");
+  }
+}
+
+/** `$5/$25`や`5$/25$`のように、金額の`$`どうしに挟まれた部分を式として描かない */
 function assertNotPrice(formula: MdastNode, manuscript: string): void {
   const written = writtenText(formula, manuscript);
   if (written.startsWith("$$")) return;
 
-  const next = manuscript.charAt(formula.position?.end.offset ?? manuscript.length);
-  if (/\s\$$/.test(written) || /\d/.test(next)) {
-    throw formulaError(written, "閉じる$の直前に空白があるか、直後に数字が続いています");
+  const before = manuscript.charAt((formula.position?.start.offset ?? 0) - 1);
+  const after = manuscript.charAt(formula.position?.end.offset ?? manuscript.length);
+  if (/^\$\s|\s\$$/.test(written) || /\d/.test(before + after)) {
+    throw formulaError(written, "$の内側に空白があるか、外側に数字が続いています");
   }
 }
 
@@ -72,6 +94,7 @@ function toFormulaHtml(node: MdastNode, manuscript: string): string | undefined 
   const formula = display ?? (node.type === "inlineMath" ? node : undefined);
   if (!formula) return undefined;
 
+  if (node.type === "math") assertFenced(node, manuscript);
   if (!display) assertNotPrice(formula, manuscript);
   try {
     return renderFormula(formula.value ?? "", { displayMode: display !== undefined });

@@ -75,6 +75,12 @@ describe("remarkArticleMath", () => {
     });
   });
 
+  it("\\%と書いた%は、式の中に残す", async () => {
+    const { article } = await render("信頼水準は$95\\%$です");
+
+    expect(article.querySelector("math")).toHaveTextContent("95%");
+  });
+
   it("\\$と書いた金額は、数式にせず$のまま残す", async () => {
     const { article } = await render("入力は\\$5、出力は\\$25です");
 
@@ -92,12 +98,22 @@ describe("remarkArticleMath", () => {
     });
 
     it.each([
-      ["金額の$が2つあり、間が和文の場合", "入力は$5、出力は$25です", "$5、出力は$"],
-      ["金額の$が2つあり、間が英文の場合", "It costs $5 for input and $25", "$5 for input and $"],
-      ["金額の$が2つあり、間が記号だけの場合", "料金は$5/$25です", "$5/$"],
-      ["閉じる$の後ろに文字が続く場合", "`HOME`は$HOMEと$PATHで参照する", "$HOMEと$"],
-      ["閉じる$$がない場合", "$$\ny = x\n\n続きの本文", "続きの本文"],
+      ["$を前に付けた金額が2つある場合", "料金は$5/$25です", "$5/$"],
+      ["$を後ろに付けた金額が2つある場合", "料金は5$/25$です", "$/25$"],
+      ["開く$の後ろに空白がある場合", "Prices are in US$ or CA$.", "$ or CA$"],
+      ["閉じる$の前に空白がある場合", "Set $HOME and $PATH.", "$HOME and $"],
+      ["\\text{}で囲んでいない和文がある場合", "$HOMEと$PATHを参照する", "$HOMEと$"],
+      ["\\を付けていない%が式の終わりにある場合", "信頼水準は$95%$です", "$95%$"],
+      ["\\を付けていない%が式の途中にある場合", "$$\na = 95% \\\\\nb = 90\n$$", "a = 95%"],
+      ["複数行の式を、開く$$と同じ行から書いた場合", "$$y = ax\n+ b\n$$", "$$y = ax"],
+      ["閉じる$$がない場合", "$$\ny = x\n\nThe rest of the article.", "The rest of the article."],
+      [
+        "閉じ忘れた$$を、次の式の開く$$が閉じている場合",
+        "$$\ny = x\n\nThe rest of the article.\n\n$$\nz = 1\n$$",
+        "$$だけの行で終えて",
+      ],
       ["TeXにない命令がある場合", "$$\\unknown{x}$$", "\\unknown{x}"],
+      ["KaTeXが許可していない命令がある場合", "$\\href{https://example.com}{x}$", "\\href"],
       ["見出しに数式がある場合", "## 決定係数$R^2$とは", "$R^2$"],
     ])("%s、該当箇所を示して変換を止める", async (_case, markdown, written) => {
       await expect(render(markdown)).rejects.toThrow(written);
