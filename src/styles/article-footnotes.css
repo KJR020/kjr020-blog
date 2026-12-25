@@ -121,10 +121,13 @@
   visibility: hidden;
   width: min(22rem, calc(100vw - 2rem));
   padding: var(--phi-neg1) var(--phi-0);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--popover);
-  box-shadow: var(--shadow-overlay);
+  /* 幕を敷かずに本文へ重ねる小さな面なので、大きな面に合わせた--shadow-overlayより近くて濃い影にする */
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 12px 32px rgb(0 0 0 / 0.24);
   color: var(--popover-foreground);
   font-family: var(--font-heading);
   font-size: var(--font-size-small);
@@ -138,6 +141,11 @@
     opacity 150ms ease-out,
     transform 150ms ease-out,
     visibility 150ms;
+}
+
+/* 黒い背景では影が見えないため、面を少し明るくして本文と分ける */
+.dark .prose .footnote-preview {
+  background: color-mix(in oklab, var(--popover) 90%, white);
 }
 
 .prose .footnote-preview[data-placement="above"] {
