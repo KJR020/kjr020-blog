@@ -13,6 +13,7 @@ import remarkCallout from "@r4ai/remark-callout";
 import { isDesignSystemPage } from "./src/design-system/navigation.ts";
 import { messages } from "./src/i18n/messages.ts";
 import { assetCacheHeaders } from "./src/integrations/assetCacheHeaders.ts";
+import { codeHighlighting } from "./src/integrations/codeColors.ts";
 import { englishNotFoundPage, isEnglishNotFoundPage } from "./src/integrations/englishNotFoundPage.ts";
 import { fontFaceStylesheet } from "./src/integrations/fontFaceStylesheet.ts";
 import { injectedRoutes } from "./src/integrations/injectedRoutes.ts";
@@ -134,12 +135,6 @@ export default defineConfig({
     }),
     // Shikiが先にハイライトすると、rehype-mermaidがmermaidのコードブロックを検出できない。
     syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid"] },
-    shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
-      defaultColor: false,
-    },
+    shikiConfig: codeHighlighting,
   },
 });

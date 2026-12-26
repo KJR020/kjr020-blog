@@ -25,6 +25,7 @@
 
 .code-block-wrapper {
   position: relative;
+  margin-block-start: var(--phi-neg2);
 }
 
 .article-code-example {
@@ -44,7 +45,7 @@
 
 .article-code-example pre {
   max-inline-size: 100%;
-  margin-block: var(--phi-neg2) 0;
+  margin-block: 0;
   tab-size: 2;
 }
 
@@ -96,11 +97,6 @@
   padding-inline: var(--phi-0);
   color: var(--muted-foreground);
   font-size: var(--font-size-caption);
-}
-
-/* 枠の下に重ねた位置の線を避ける */
-.code-block-wrapper:has(> .scroll-hint:not([hidden])) + .copy-status:not(:empty) {
-  margin-block-start: var(--spacing-phi-lg);
 }
 
 .copy-status:not(:empty) {
