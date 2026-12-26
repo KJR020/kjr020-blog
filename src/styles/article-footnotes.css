@@ -98,6 +98,11 @@
     color 150ms ease-out;
 }
 
+/* 行の間が狭い表では、番号の枠が行を押し広げ、隣の列と文字の高さがずれる */
+.prose :is(th, td) [data-footnote-ref] {
+  margin-block: -0.25rem;
+}
+
 .prose [data-footnote-ref]::before {
   content: "[";
 }
