@@ -530,6 +530,35 @@ test("狭い画面のリンクカードは、横長の画像だけを省き、�
   await expect(landscape.locator(".rlc-image")).toBeVisible();
 });
 
+test("画像の縦横比が分からないリンクカードでも、画像の右に帯を残さない", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/design-system/patterns#link-card");
+  const card = page.locator(".link-card-specimens .rlc-container").nth(1);
+  // 横長と判定できず、狭い画面でも画像を出すカード
+  await card.evaluate((element) => element.classList.remove("rlc-container--landscape"));
+  await expect(card.locator(".rlc-image")).toBeVisible();
+
+  const gap = await card.evaluate((element) => {
+    const right = (selector: string) =>
+      element.querySelector(selector)?.getBoundingClientRect().right ?? 0;
+    return right(".rlc-image-container") - right(".rlc-image");
+  });
+  expect(gap).toBeLessThanOrEqual(0.5);
+});
+
+test("段落の先頭にある文中のコードを、ほかの行と左端で揃える", async ({ page }) => {
+  await page.goto(articlePath);
+  const offsets = await page.locator(".prose .leading-code").evaluateAll((codes) =>
+    codes.map((code) => {
+      const block = code.parentElement as HTMLElement;
+      const padding = Number.parseFloat(getComputedStyle(block).paddingLeft);
+      return code.getBoundingClientRect().left - block.getBoundingClientRect().left - padding;
+    }),
+  );
+  expect(offsets.length).toBeGreaterThan(0);
+  for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(0.5);
+});
+
 test("入れ子の箇条書きは、次の項目より親の項目の近くに置く", async ({ page }) => {
   await page.goto(articlePath);
 
@@ -760,3 +789,24 @@ for (const viewport of [
     expect(frameBox.y + frameBox.height).toBeLessThanOrEqual(viewport.height);
   });
 }
+
+test("コピーのボタンは、横に長いコードの文字を隠さない", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(articlePath);
+  const example = page.locator(".article-code-example").first();
+  await expect(example.locator(".copy-button")).toBeAttached();
+
+  const { button, code, language } = await example.evaluate((element) => {
+    const rect = (selector: string) => {
+      const { top, bottom } = element.querySelector(selector)?.getBoundingClientRect() as DOMRect;
+      return { top, bottom, center: (top + bottom) / 2 };
+    };
+    return {
+      button: rect(".copy-button"),
+      code: rect("pre"),
+      language: rect(".article-code-language"),
+    };
+  });
+  expect(button.bottom).toBeLessThanOrEqual(code.top + 0.5);
+  expect(Math.abs(button.center - language.center)).toBeLessThanOrEqual(2);
+});

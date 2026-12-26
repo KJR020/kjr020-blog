@@ -555,6 +555,8 @@
   display: grid;
   grid-column: 2;
   align-items: center;
+  /* 列の幅を画像の上限に揃える。元の画像の幅で決まると、画像の右に帯が残る */
+  max-inline-size: calc(var(--rlc-image-max) + 1px);
   border-inline-start: 1px solid var(--border);
 }
 

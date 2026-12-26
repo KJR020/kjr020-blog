@@ -23,6 +23,7 @@ import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts
 import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { rehypeKeepFootnoteReference } from "./src/integrations/rehypeKeepFootnoteReference.ts";
+import { rehypeLeadingCode } from "./src/integrations/rehypeLeadingCode.ts";
 import { rehypeArticleTables } from "./src/integrations/rehypeArticleTables.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
 import { remarkArticleMath } from "./src/integrations/remarkArticleMath.ts";
@@ -124,6 +125,7 @@ export default defineConfig({
         rehypeArticleCode,
         rehypeFootnoteLabel,
         rehypeKeepFootnoteReference,
+        rehypeLeadingCode,
         [rehypeMermaid, { strategy: "inline", darkScheme: "class" }],
       ],
       remarkRehype: {

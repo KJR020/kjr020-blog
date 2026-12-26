@@ -100,9 +100,10 @@
   margin-bottom: 0.25rem;
 }
 
-/* 子の一覧を、次の項目より親の項目へ近づける */
+/* 子の一覧を、次の項目より親の項目へ近づける。段落と同じだけ空けると、1つの一覧が2つに割れて見える */
 .prose li > :is(ul, ol) {
   margin-top: 0.25rem;
+  margin-bottom: var(--phi-neg1);
 }
 
 .prose li > p:has(+ :is(ul, ol)) {
@@ -132,6 +133,11 @@
   border-radius: 0.3rem;
   background-color: var(--secondary);
   font-size: 0.85em;
+}
+
+/* 段落や項目の先頭では、ほかの行と左端を揃える */
+.prose :not(pre) > code.leading-code {
+  margin-inline-start: 0;
 }
 
 /* 欧文は語の間に空白がある。さらに空けると、直後のコンマやピリオドが離れて見える */

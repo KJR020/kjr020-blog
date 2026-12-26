@@ -5,6 +5,7 @@ import { type DesignSystemPageId, designSystemPages, getPageHeadings } from "../
 import ChapterNavigation from "./ChapterNavigation.astro";
 import ChapterPager from "./ChapterPager.astro";
 import DesignSystemLayout from "./DesignSystemLayout.astro";
+import "@/styles/scroll-hint.css";
 
 /** 章のページの骨格。記事ページと同じく、本文を1〜12列、目次を13〜16列に置く */
 interface Props {
@@ -40,6 +41,14 @@ const headings = getPageHeadings(chapter);
     </div>
   </div>
 </DesignSystemLayout>
+
+<script>
+  import { addScrollHint } from "@/lib/scrollHints";
+
+  for (const scroller of document.querySelectorAll<HTMLElement>(".table-scroll")) {
+    addScrollHint(scroller);
+  }
+</script>
 
 <style>
   .chapter-mobile-toc {
