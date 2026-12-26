@@ -52,8 +52,9 @@ function contrastOf(a: number[], b: number[]): number {
 
 /** CSSに書いた面の色。変えたときに、文字色との組み合わせも確かめ直す */
 function readSurface(pattern: RegExp): number[] {
-  const [, hue, saturation, lightness] =
-    readFileSync("src/styles/globals.css", "utf8").match(pattern) ?? [];
+  const surface = readFileSync("src/styles/globals.css", "utf8").match(pattern);
+  if (!surface) throw new Error(`コードの面の色を読み取れない: ${pattern}`);
+  const [, hue, saturation, lightness] = surface;
   return hslToChannels(Number(hue), Number(saturation) / 100, Number(lightness) / 100);
 }
 

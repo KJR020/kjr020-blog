@@ -166,3 +166,24 @@ test("すべて見えている表と拡大画像には、矢印を付けない",
   await expect(hints).toHaveCount(2);
   for (const hint of await hints.all()) await expect(hint).toBeHidden();
 });
+
+test("1pxだけはみ出す表には、線も、線のための余白も付けない", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(articlePath);
+  const scroller = page.locator(".article-reading-content .article-table__scroll");
+  await expect(page.locator(".article-table .scroll-hint")).toBeAttached();
+
+  const { overflow, reserved } = await scroller.evaluate(async (element: HTMLElement) => {
+    const table = element.querySelector("table") as HTMLElement;
+    table.style.minWidth = `${element.clientWidth + 1}px`;
+    // スクロールに連動するアニメーションは、次の描画から効く
+    for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+    return {
+      overflow: element.scrollWidth - element.clientWidth,
+      reserved: getComputedStyle(element).marginBlockEnd,
+    };
+  });
+  expect(overflow).toBe(1);
+  expect(reserved).toBe("0px");
+  await expect(page.locator(".article-table .scroll-hint")).toBeHidden();
+});

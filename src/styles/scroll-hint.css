@@ -1,7 +1,7 @@
 /* 横に続きがある図、表、コードの下に置く、位置の線と矢印 */
 
 /*
- * スクリプトが線を付けるまで、線の高さを空けておき、後から付けても後ろの本文を動かさない。
+ * スクリプトが線の要否を決めるまで、線の高さを空けておき、後から付けても後ろの本文を動かさない。
  * スクロールに連動するアニメーションは、横に動かせる要素でだけ効く
  */
 :is(.article-table, .code-block-wrapper) {
@@ -91,10 +91,10 @@
 }
 
 /* 位置は線で示すため、同じ役割のスクロールバーを並べない */
-[data-scroll-hint] {
+[data-scroll-hint="shown"] {
   scrollbar-width: none;
 }
 
-[data-scroll-hint]::-webkit-scrollbar {
+[data-scroll-hint="shown"]::-webkit-scrollbar {
   display: none;
 }
