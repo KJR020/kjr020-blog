@@ -27,11 +27,19 @@ function codeExampleHtml(code: string): string {
 describe("enhanceArticleCodeBlocks", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+    // jsdomにはResizeObserverがない。横に続きがあるかは、E2Eテストで確かめる
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+      },
+    );
   });
 
   afterEach(() => {
     document.documentElement.removeAttribute("lang");
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

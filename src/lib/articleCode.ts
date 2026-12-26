@@ -1,5 +1,6 @@
 import { documentLocale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
+import { addScrollHint } from "@/lib/scrollHints";
 
 const copyIcon = `
   <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -56,7 +57,7 @@ function bindCopyAction(button: HTMLButtonElement, pre: HTMLPreElement, status: 
   });
 }
 
-function addCopyButton(example: HTMLElement): void {
+function enhanceCodeBlock(example: HTMLElement): void {
   const frame = example.querySelector(".code-block-wrapper");
   const pre = frame?.querySelector("pre");
   const status = example.querySelector<HTMLElement>("[data-copy-status]");
@@ -65,14 +66,15 @@ function addCopyButton(example: HTMLElement): void {
   const button = createCopyButton();
   frame.append(button);
   bindCopyAction(button, pre, status);
+  addScrollHint(pre);
 }
 
 /**
- * 記事内のコードブロックへ、コピーボタンを追加する。
+ * 記事内のコードブロックへ、コピーボタンと、横に続きがあることを示す線を追加する。
  *
- * 言語名と枠は`rehypeArticleCode`がビルド時に作る。ボタンは枠の上に重ねるため、追加しても後ろの内容は動かない。
+ * 言語名と枠は`rehypeArticleCode`がビルド時に作る。どちらも枠の上と余白に重ねるため、追加しても後ろの内容は動かない。
  * 追加済みのブロックには何もしないため、同じ要素に対して繰り返し呼べる。
  */
 export function enhanceArticleCodeBlocks(root: ParentNode = document): void {
-  root.querySelectorAll<HTMLElement>(".article-code-example").forEach(addCopyButton);
+  root.querySelectorAll<HTMLElement>(".article-code-example").forEach(enhanceCodeBlock);
 }

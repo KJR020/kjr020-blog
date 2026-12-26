@@ -1,10 +1,10 @@
-/* 横に続きがある図と表の下に置く、位置の線と矢印 */
+/* 横に続きがある図、表、コードの下に置く、位置の線と矢印 */
 .article-table {
   position: relative;
 }
 
-/* 表の下の余白に重ねて置き、後ろの本文を動かさない */
-.article-table > .scroll-hint {
+/* 表とコードの下の余白に重ねて置き、後ろの本文を動かさない */
+:is(.article-table, .code-block-wrapper) > .scroll-hint {
   position: absolute;
   inset-block-start: 100%;
   inset-inline: 0;
@@ -13,7 +13,8 @@
 .scroll-hint {
   display: flex;
   align-items: center;
-  block-size: var(--phi-1);
+  /* 下の余白より低くして、次の段落より上の図や表に近づける */
+  block-size: var(--spacing-phi-lg);
 }
 
 .scroll-hint[hidden] {

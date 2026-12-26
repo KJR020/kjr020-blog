@@ -30,7 +30,7 @@
 .article-code-example {
   min-inline-size: 0;
   max-inline-size: 56rem;
-  margin-block: 1rem;
+  margin-block: 1rem var(--phi-1);
 }
 
 .article-code-language {
@@ -90,6 +90,11 @@
   padding-inline: var(--phi-0);
   color: var(--muted-foreground);
   font-size: var(--font-size-caption);
+}
+
+/* 枠の下に重ねた位置の線を避ける */
+.code-block-wrapper:has(> .scroll-hint:not([hidden])) + .copy-status:not(:empty) {
+  margin-block-start: var(--spacing-phi-lg);
 }
 
 .copy-status:not(:empty) {
