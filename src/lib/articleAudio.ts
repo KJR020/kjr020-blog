@@ -20,9 +20,14 @@ export function enhanceArticleAudio(article: ParentNode): void {
 }
 
 function enhance(figure: HTMLElement, audio: HTMLAudioElement): void {
+  const originalUrl = audio.src;
+  /** 全体を読み込んだ音声のURL */
+  let loadedUrl: string | null = null;
+  let isLoading = false;
   /** 再生を押してから、止めるか、別の音声へ移るまでの間、trueになる */
   let isPlayRequested = false;
-  let isLoading = false;
+  /** 選んだ後、まだ移っていない再生位置。音声全体に対する割合で持つ */
+  let selectedRatio: number | null = null;
   let nextFrame = 0;
 
   const interrupt = () => {
@@ -45,8 +50,7 @@ function enhance(figure: HTMLElement, audio: HTMLAudioElement): void {
       else play();
     },
     seek: (ratio) => {
-      if (!Number.isFinite(audio.duration)) return;
-      audio.currentTime = ratio * audio.duration;
+      selectedRatio = ratio;
       update();
     },
     play,
@@ -57,15 +61,40 @@ function enhance(figure: HTMLElement, audio: HTMLAudioElement): void {
     if (audio.error && !isLoading) return "failed";
     if (!isPlayRequested) return "paused";
     const isSounding = !audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
-    return isSounding ? "playing" : "loading";
+    return isSounding && selectedRatio === null ? "playing" : "loading";
   };
+
+  /** 読み込んだ音声へ差し替える。読み込む前と、差し替えた後は、何もせずにfalseを返す */
+  const replace = (): boolean => {
+    if (loadedUrl === null || audio.src === loadedUrl) return false;
+    audio.src = loadedUrl;
+    // srcより先に変えると、ブラウザが差し替える前の音声を読み込み始める
+    audio.preload = "metadata";
+    // 差し替えると一時停止に戻るので、再生を押していたら鳴らす
+    if (isPlayRequested) audio.play().catch(() => {});
+    return true;
+  };
+  /** 選んだ位置へ移る。読み込みや長さの取得を待つ間は移らず、終わった後の`update`で移る */
+  const moveToSelected = () => {
+    if (selectedRatio === null || isLoading) return;
+    // 元のURLのままでは、サーバーがRangeリクエストに対応していないと、どこを選んでも先頭へ戻る
+    if (replace() || !Number.isFinite(audio.duration)) return;
+    audio.currentTime = selectedRatio * audio.duration;
+    selectedRatio = null;
+  };
+
   /** 再生している間は、画面を描くたびに位置を進める */
   const followPosition = () => {
+    const { currentTime, duration } = audio;
+    const position = selectedRatio === null ? currentTime : selectedRatio * duration;
     // 長さは、読み込むまで分からない
-    if (Number.isFinite(audio.duration)) player.showPosition(audio.currentTime, audio.duration);
+    if (Number.isFinite(duration)) player.showPosition(position, duration);
     if (currentStatus() === "playing") nextFrame = requestAnimationFrame(followPosition);
   };
   const update = () => {
+    moveToSelected();
+    // 移るのを待つ間に、別の位置の音を聞かせない
+    audio.muted = selectedRatio !== null;
     player.showStatus(currentStatus());
     cancelAnimationFrame(nextFrame);
     followPosition();
@@ -78,35 +107,28 @@ function enhance(figure: HTMLElement, audio: HTMLAudioElement): void {
   };
   audio.addEventListener("play", handlePlay);
   audio.addEventListener("pause", () => {
-    // 再生に失敗したときも、ブラウザが一時停止に変えることがある
-    if (!audio.error) isPlayRequested = false;
+    // 再生に失敗したときや、選んだ位置へ移る前に元の音声が終わったときは、鳴らすつもりのままにする
+    if (!audio.error && selectedRatio === null) isPlayRequested = false;
     if (audio.ended) audio.currentTime = 0;
     update();
   });
-  for (const type of ["playing", "waiting", "durationchange", "error"]) {
+  audio.addEventListener("error", () => {
+    // 元のURLで再生に失敗しても、読み込んだ音声なら再生できることがある
+    replace();
+    update();
+  });
+  for (const type of ["playing", "waiting", "durationchange"]) {
     audio.addEventListener(type, update);
   }
 
   const load = async () => {
     isLoading = true;
     try {
-      const url = await loadAudioUrl(audio.src);
-      const replace = () => {
-        audio.src = url;
-        // srcより先に変えると、ブラウザが差し替える前の音声を読み込み始める
-        audio.preload = "metadata";
-        // 差し替えると一時停止に戻るので、再生を押していたら鳴らす
-        if (isPlayRequested) audio.play().catch(() => {});
-      };
-
-      // もう鳴り始めていたら、途切れたり、止めた位置が消えたりしないよう、失敗しない限り差し替えない
-      if (audio.currentTime > 0 && !audio.error) {
-        audio.addEventListener("error", replace, { once: true });
-      } else {
-        replace();
-      }
+      loadedUrl = await loadAudioUrl(originalUrl);
+      // もう鳴り始めていたら、途切れたり、止めた位置が消えたりしないよう、失敗するか位置を選ぶまで差し替えない
+      if (audio.currentTime === 0 || audio.error) replace();
       // 波形を読み取れなくても、再生はできる
-      readPeaks(url).then(player.showWaveform, () => {});
+      readPeaks(loadedUrl).then(player.showWaveform, () => {});
     } catch {
       // 元のURLのまま残し、読者が再生したときにブラウザに読み込ませる
     }

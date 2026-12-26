@@ -312,6 +312,15 @@ describe(enhanceArticleAudio, () => {
   describe("操作部", () => {
     const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
     const slider = () => screen.getByRole("slider", { name: "再生位置: voice" });
+    /** 波形を指で押す。`ratio`は、左端を0、右端を1とした位置 */
+    const tapWaveform = (ratio: number) => {
+      const waveform = slider().parentElement as HTMLElement;
+      vi.spyOn(waveform, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        width: 200,
+      } as DOMRect);
+      fireEvent.click(waveform, { clientX: ratio * 200 });
+    };
 
     it("ボタンを押すたびに、再生と一時停止を切り替える", () => {
       const [audio] = renderAudio("voice");
@@ -368,6 +377,74 @@ describe(enhanceArticleAudio, () => {
       expect(playedUrls).toEqual([]);
     });
 
+    it.each<PlaybackCase>([
+      { state: "まだ鳴らしていない", operate: () => {} },
+      {
+        state: "元のURLで鳴り始めた",
+        operate: ({ pressPlay, receive, advanceTo }) => {
+          pressPlay();
+          receive(4);
+          advanceTo(1.5);
+        },
+      },
+    ])("読み込みを待つ間に、$state音声の波形を押すと、読み込んでから、押した位置で鳴らす", async ({
+      operate,
+    }) => {
+      const [audio] = renderAudio("voice");
+      const playback = simulatePlayback(audio);
+      const { finishLoading } = holdLoading();
+      enhanceArticleAudio(document);
+      approach(audio);
+      operate(playback);
+
+      tapWaveform(0.5);
+      // 別の位置の音を聞かせずに待つ
+      expect(audio.muted).toBe(true);
+      await finishLoading();
+      playback.receive(4);
+
+      expect(audio.src).toBe("blob:loaded");
+      expect(audio.currentTime).toBe(2);
+      expect(audio.paused).toBe(false);
+      expect(audio.muted).toBe(false);
+    });
+
+    it("元のURLで鳴り始めた音声は、読み込んだ音声へ差し替えてから、押した位置で鳴らす", async () => {
+      const [audio] = renderAudio("voice");
+      const { pressPlay, receive, advanceTo } = simulatePlayback(audio);
+      const { finishLoading } = holdLoading();
+      enhanceArticleAudio(document);
+      approach(audio);
+      pressPlay();
+      receive(4);
+      advanceTo(1.5);
+      await finishLoading();
+
+      tapWaveform(0.5);
+      receive(4);
+
+      expect(audio.src).toBe("blob:loaded");
+      expect(audio.currentTime).toBe(2);
+      expect(audio.paused).toBe(false);
+    });
+
+    it("読み込みを待つ間に元のURLの音声が終わっても、押した位置で鳴らす", async () => {
+      const [audio] = renderAudio("voice");
+      const { receive, playToEnd } = simulatePlayback(audio);
+      const { finishLoading } = holdLoading();
+      enhanceArticleAudio(document);
+      approach(audio);
+      tapWaveform(0.5);
+      receive(4);
+
+      playToEnd();
+      await finishLoading();
+      receive(4);
+
+      expect(audio.currentTime).toBe(2);
+      expect(audio.paused).toBe(false);
+    });
+
     it("波形をなぞって行の外へ出たときに、周りの文字を選択させない", () => {
       renderAudio("voice");
       enhanceArticleAudio(document);
@@ -421,6 +498,21 @@ describe(enhanceArticleAudio, () => {
       await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
       expect(audio.paused).toBe(false);
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("読み込んだ音声を再生できないときは、もう一度押すと、元のURLから読み込み直す", async () => {
+      const [audio] = renderAudio("voice");
+      const { fail } = simulatePlayback(audio);
+      enhanceArticleAudio(document);
+      approach(audio);
+      await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
+      press("再生: voice");
+      fail();
+
+      press("再生: voice");
+
+      expect(loadAudioUrl).toHaveBeenCalledTimes(2);
+      expect(loadAudioUrl).toHaveBeenLastCalledWith("http://localhost:3000/voice.flac");
     });
   });
 });

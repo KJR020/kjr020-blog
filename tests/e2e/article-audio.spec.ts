@@ -61,6 +61,35 @@ test("波形の途中を押すと、その位置から鳴らす", async ({ page 
   expect(await currentTimeOf(figure)).toBeGreaterThan(3.2);
 });
 
+test("読み込みを終える前に鳴らした音声も、波形の途中を押すと、その位置から鳴らす", async ({
+  page,
+}) => {
+  let finishLoading = () => {};
+  const loading = new Promise<void>((resolve) => {
+    finishLoading = resolve;
+  });
+  // 本番のサーバーと同じく、Rangeリクエストにもファイル全体を返す
+  await page.route("**/audio/design-system/slow-speed.mp3", async (route) => {
+    const response = await route.fetch();
+    const body = await response.body();
+    if (route.request().resourceType() === "fetch") await loading;
+    await route.fulfill({ status: 200, contentType: "audio/mpeg", body });
+  });
+  await page.goto(audioPath);
+  const figure = page.getByRole("figure", { name: "ゆっくり", exact: true });
+  await figure.getByRole("button", { name: "再生: ゆっくり" }).click();
+  await expect.poll(() => currentTimeOf(figure)).toBeGreaterThan(0);
+  finishLoading();
+  await expect(waveformOf(figure)).toHaveAttribute("data-waveform", "loaded");
+
+  const { width, height } = await boxOf(waveformOf(figure));
+  await waveformOf(figure).click({ position: { x: width / 2, y: height / 2 } });
+
+  await expect(figure).toHaveAttribute("data-status", "playing");
+  // 6.6秒の音声の中央
+  expect(await currentTimeOf(figure)).toBeGreaterThan(3.2);
+});
+
 test("波形をなぞると位置が動き、右端まで動かして離しても、最初から鳴り直さない", async ({
   page,
   isMobile,
