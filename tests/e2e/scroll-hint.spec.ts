@@ -93,7 +93,9 @@ test("横に長いコードの線は、次の段落よりコードに近く、�
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto(articlePath);
   const example = page.locator(".article-code-example").first();
-  // 折り返さない長い行を足し、画面に入らない幅にする
+  const copy = example.getByRole("button", { name: "コードをコピー" });
+  await expect(copy).toBeVisible();
+  // 線の有無を決めた後に、書体が届いて行が伸びる場合を再現する
   await example.locator("code").evaluate((code) => code.append("x".repeat(80)));
   const forward = example.getByRole("button", { name: forwardName });
   await expect(forward).toBeVisible();
@@ -107,7 +109,7 @@ test("横に長いコードの線は、次の段落よりコードに近く、�
   expect(above).toBeGreaterThan(0);
   expect(below).toBeGreaterThan(above);
 
-  await example.getByRole("button", { name: "コードをコピー" }).click();
+  await copy.click();
   const status = example.locator("[data-copy-status]");
   await expect(status).not.toBeEmpty();
   const overlap = await example.evaluate((element) => {

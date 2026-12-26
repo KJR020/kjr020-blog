@@ -48,6 +48,12 @@
   tab-size: 2;
 }
 
+/* 行の長さを要素の幅にする。書体が届いて行が伸び縮みしたとき、位置の線の有無を決め直せるようにする */
+.article-code-example pre > code {
+  display: inline-block;
+  vertical-align: top;
+}
+
 .article-code-example pre:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -4px;
