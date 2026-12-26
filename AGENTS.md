@@ -16,6 +16,7 @@
 - `docs/`配下の文書を書く場合は[ドキュメント執筆ガイドライン](docs/development/documentation-guidelines.md)に従う。
 - UI、レイアウト、スタイル、タイポグラフィ、モーション、UIライティング、アクセシビリティを変更する場合は、[デザイン仕様](docs/design/design-system.md)を参照する。
 - レイアウト変更では[Grid system](docs/design/grid-system.md)、文言変更では[UIライティングガイドライン](docs/design/ui-writing-guidelines.md)も参照する。
+- 部品の変更では[コンポーネント仕様](docs/design/components.md)、状態・記事コンテンツ・ページの構成の変更では[パターン仕様](docs/design/patterns.md)も参照する。
 
 ## Design Changes
 

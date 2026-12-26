@@ -103,7 +103,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
           <tr><td>Button</td><td>操作後を予測できる言葉</td><td>トップへ戻る / さらに表示</td></tr>
           <tr><td>Icon button</td><td>操作を示す短い名前</td><td>メニューを開く</td></tr>
           <tr><td>Search</td><td>入力目的 / 進行状態</td><td>記事を検索 / 検索しています…</td></tr>
-          <tr><td>Empty</td><td>状態 + 必要な次の手段</td><td>記事が見つかりません</td></tr>
+          <tr><td>Empty</td><td>状態 + 必要な次の手段</td><td>検索結果が見つかりませんでした</td></tr>
           <tr><td>Error</td><td>完了できなかったこと</td><td>検索できません</td></tr>
           <tr><td>Success</td><td>完了した操作</td><td>コードをコピーしました</td></tr>
           <tr><td>External link</td><td>移動先 + 操作</td><td>Cosense / すべて見る</td></tr>
@@ -203,7 +203,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
         <thead><tr><th>状態</th><th>見出し・通知</th><th>本文・操作</th></tr></thead>
         <tbody>
           <tr><td>検索中</td><td>検索しています…</td><td>追加説明なし</td></tr>
-          <tr><td>検索結果0件</td><td>記事が見つかりません</td><td>キーワードを変えて検索してください。</td></tr>
+          <tr><td>検索結果0件</td><td>検索結果が見つかりませんでした</td><td>キーワードを変えて検索してください。</td></tr>
           <tr><td>検索エラー</td><td>完了できなかったことを伝える</td><td>再試行または記事一覧への導線がある場合だけ案内する</td></tr>
           <tr><td>Cosense 0件</td><td>表示対象がないことを伝える</td><td>補助領域では、空のNotes領域を畳む</td></tr>
           <tr><td>Cosenseエラー</td><td>Cosenseを読み込めませんでした</td><td>再読み込み</td></tr>
@@ -418,7 +418,7 @@ const shows = (section: GuidelineSection) => sections.includes(section);
       <li>
         <strong>記事本文に独自フォントを持ち込まない</strong>
         <ul>
-          <li>見出しはNoto Sans JP、コードはJetBrains Monoを使う</li>
+          <li>見出しと本文はNoto Sans JP、コードはJetBrains Mono、数式はKaTeXの書体を使う</li>
         </ul>
       </li>
       <li>
