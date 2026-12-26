@@ -86,11 +86,48 @@ test("横に長い表の矢印は、下の本文と重ならず、本文を動�
   expect((await pressUntilEnd(forward, table)).right).toBeLessThanOrEqual(1);
 });
 
+test("横に長いコードの線は、次の段落よりコードに近く、コピーの通知と重ならない", async ({
+  context,
+  page,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(articlePath);
+  const example = page.locator(".article-code-example").first();
+  const copy = example.getByRole("button", { name: "コードをコピー" });
+  await expect(copy).toBeVisible();
+  // 線の有無を決めた後に、書体が届いて行が伸びる場合を再現する
+  await example.locator("code").evaluate((code) => code.append("x".repeat(80)));
+  const forward = example.getByRole("button", { name: forwardName });
+  await expect(forward).toBeVisible();
+
+  const { above, below } = await example.evaluate((element) => {
+    const line = element.querySelector(".scroll-hint__track")?.getBoundingClientRect() as DOMRect;
+    const code = element.querySelector("pre")?.getBoundingClientRect() as DOMRect;
+    const next = element.nextElementSibling?.getBoundingClientRect() as DOMRect;
+    return { above: line.top - code.bottom, below: next.top - line.bottom };
+  });
+  expect(above).toBeGreaterThan(0);
+  expect(below).toBeGreaterThan(above);
+
+  await copy.click();
+  const status = example.locator("[data-copy-status]");
+  await expect(status).not.toBeEmpty();
+  const overlap = await example.evaluate((element) => {
+    const hint = element.querySelector(".scroll-hint")?.getBoundingClientRect() as DOMRect;
+    const message = element.querySelector("[data-copy-status]")?.getBoundingClientRect() as DOMRect;
+    return hint.bottom - message.top;
+  });
+  expect(overlap).toBeLessThanOrEqual(0.5);
+
+  expect((await pressUntilEnd(forward, example.locator("pre"))).right).toBeLessThanOrEqual(1);
+});
+
 test("すべて見えている表と拡大画像には、矢印を付けない", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const dialog = await openEnlargedImage(page);
 
   await expect(dialog.locator("img")).toHaveJSProperty("naturalWidth", 500);
-  await expect(page.locator(".scroll-hint")).toHaveCount(2);
-  for (const hint of await page.locator(".scroll-hint").all()) await expect(hint).toBeHidden();
+  const hints = page.locator(":is(.article-table, .article-image-dialog) .scroll-hint");
+  await expect(hints).toHaveCount(2);
+  for (const hint of await hints.all()) await expect(hint).toBeHidden();
 });
