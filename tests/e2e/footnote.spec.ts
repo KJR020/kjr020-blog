@@ -173,6 +173,75 @@ test.describe("記事脚注スタイル", () => {
     });
   }
 
+  test("横に動かせる表の中の脚注も、プレビューの全体を表示する", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/posts/__test/article");
+    const scroller = page.locator(".article-table__scroll").first();
+    // 表の右下の端のセルへ脚注を移し、はみ出しやすい位置にする
+    const reference = page.locator(".prose [data-footnote-ref]").first();
+    await reference.locator("xpath=..").evaluate((element) => {
+      [...document.querySelectorAll(".article-table__scroll td")].at(-1)?.append(element);
+    });
+
+    // 閉じたプレビューが表の幅を押し広げると、動かす必要のない表に矢印が付く
+    const hiddenWidth = await scroller.evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(hiddenWidth).toBeLessThanOrEqual(1);
+    await expect(page.locator(".article-table .scroll-hint").first()).toBeHidden();
+
+    await reference.focus();
+    const preview = reference.locator("xpath=..").locator('[role="tooltip"]');
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveCSS("opacity", "1");
+    // 四隅のすぐ内側で、いちばん手前に描かれているのがプレビュー自身か
+    const uncovered = await preview.evaluate((element) => {
+      element.style.pointerEvents = "auto";
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      const xs = [left + 12, right - 12];
+      const ys = [top + 4, bottom - 4];
+      return xs.flatMap((x) => ys.map((y) => element.contains(document.elementFromPoint(x, y))));
+    });
+    expect(uncovered).toEqual([true, true, true, true]);
+
+    await reference.blur();
+    await expect(preview).toBeHidden();
+  });
+
+  test("開いたまま画面の幅を変えても、プレビューを番号のそばに置く", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/posts/__test/article");
+    const reference = page.locator(".prose [data-footnote-ref]").first();
+    await reference.focus();
+    const preview = reference.locator("xpath=..").locator('[role="tooltip"]');
+    await expect(preview).toHaveCSS("opacity", "1");
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(async () => {
+      const mark = await reference.boundingBox();
+      const box = await preview.boundingBox();
+      if (!mark || !box) throw new Error("番号かプレビューが表示されていない");
+      expect(box.x).toBeGreaterThanOrEqual(15);
+      expect(box.x + box.width).toBeLessThanOrEqual(361);
+      const gap = box.y > mark.y ? box.y - (mark.y + mark.height) : mark.y - (box.y + box.height);
+      expect(gap).toBeCloseTo(8, 0);
+    }).toPass({ timeout: 3_000 });
+  });
+
+  test("Popoverに対応しないブラウザでも、番号にフォーカスしてエラーを出さない", async ({
+    page,
+  }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await page.addInitScript(() => Reflect.deleteProperty(HTMLElement.prototype, "togglePopover"));
+    await page.goto("/posts/__test/article");
+    const reference = page.locator(".prose [data-footnote-ref]").first();
+    await expect(reference.locator("xpath=..").locator('[role="tooltip"]')).toBeAttached();
+
+    await reference.focus();
+    await reference.blur();
+
+    expect(errors).toEqual([]);
+  });
+
   test("脚注の番号を、直前の文字と同じ行に置く", async ({ page }) => {
     await page.goto("/posts/__test/article/");
     const anchor = page.locator(".footnote-anchor").first();

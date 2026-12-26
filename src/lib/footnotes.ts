@@ -5,20 +5,52 @@ const FOOTNOTE_REFERENCE_SELECTOR = ".prose [data-footnote-ref]";
 const FOOTNOTE_BACK_REFERENCE_SELECTOR = ".prose [data-footnote-backref]";
 
 const VIEWPORT_MARGIN = 16;
+const REFERENCE_GAP = 8;
 
-/** 参照の下の中央に置くと画面の外へ出るプレビューを、横は画面の余白まで、縦は参照の上へ動かす。 */
-function keepPreviewInViewport(reference: HTMLElement, preview: HTMLElement): void {
-  preview.style.removeProperty("--footnote-preview-shift");
-  delete preview.dataset.placement;
-
-  const { left, width, bottom, height } = preview.getBoundingClientRect();
+/** プレビューを参照の下の中央に置く。横は画面の余白の内側に収め、下に収まらないときは参照の上に置く。 */
+function placePreview(reference: HTMLElement, preview: HTMLElement): void {
+  const { left, width, top, bottom } = reference.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
-  const rightmost = clientWidth - VIEWPORT_MARGIN - width;
-  const target = Math.max(VIEWPORT_MARGIN, Math.min(left, rightmost));
-  preview.style.setProperty("--footnote-preview-shift", `${target - left}px`);
+  const { offsetWidth, offsetHeight } = preview;
 
-  const hasRoomAbove = reference.getBoundingClientRect().top - height > VIEWPORT_MARGIN;
-  if (bottom > clientHeight - VIEWPORT_MARGIN && hasRoomAbove) preview.dataset.placement = "above";
+  const centered = left + (width - offsetWidth) / 2;
+  const rightmost = clientWidth - VIEWPORT_MARGIN - offsetWidth;
+  preview.style.left = `${Math.max(VIEWPORT_MARGIN, Math.min(centered, rightmost))}px`;
+
+  const below = bottom + REFERENCE_GAP;
+  const above = top - REFERENCE_GAP - offsetHeight;
+  const fitsBelow = below + offsetHeight <= clientHeight - VIEWPORT_MARGIN;
+  preview.style.top = `${fitsBelow || above < VIEWPORT_MARGIN ? below : above}px`;
+}
+
+/**
+ * 参照にポインターかフォーカスがある間だけ、プレビューを開く。
+ *
+ * 横にスクロールする表の中では、はみ出した部分が切り取られ、閉じていても表の幅を押し広げる。
+ * popoverにして、開いている間だけ、どの枠にも切られない最前面に置く。
+ */
+function openPreviewOnDemand(wrapper: HTMLElement, reference: HTMLElement, preview: HTMLElement) {
+  preview.setAttribute("popover", "manual");
+  // 対応しないブラウザでは開かない。番号のリンクから注へ移動できる
+  if (typeof preview.togglePopover !== "function") return;
+  const place = () => placePreview(reference, preview);
+
+  const open = () => {
+    preview.togglePopover(true);
+    place();
+    // 表の中のスクロールは伝播しないため、captureで受け取る
+    document.addEventListener("scroll", place, { capture: true, passive: true });
+    window.addEventListener("resize", place);
+  };
+  const close = () => {
+    if (wrapper.matches(":hover, :focus-within")) return;
+    preview.togglePopover(false);
+    document.removeEventListener("scroll", place, { capture: true });
+    window.removeEventListener("resize", place);
+  };
+
+  for (const type of ["pointerenter", "focusin"]) wrapper.addEventListener(type, open);
+  for (const type of ["pointerleave", "focusout"]) wrapper.addEventListener(type, close);
 }
 
 /**
@@ -76,9 +108,7 @@ export function enhanceFootnotes(root: ParentNode = document): void {
         preview.className = "footnote-preview";
         preview.setAttribute("role", "tooltip");
         wrapper.appendChild(preview);
-        for (const type of ["pointerenter", "focusin"]) {
-          wrapper.addEventListener(type, () => keepPreviewInViewport(reference, preview));
-        }
+        openPreviewOnDemand(wrapper, reference, preview);
 
         const describedBy = new Set(
           (reference.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean),
