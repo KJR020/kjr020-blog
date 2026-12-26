@@ -206,6 +206,42 @@ test.describe("記事脚注スタイル", () => {
     await expect(preview).toBeHidden();
   });
 
+  test("開いたまま画面の幅を変えても、プレビューを番号のそばに置く", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/posts/__test/article");
+    const reference = page.locator(".prose [data-footnote-ref]").first();
+    await reference.focus();
+    const preview = reference.locator("xpath=..").locator('[role="tooltip"]');
+    await expect(preview).toHaveCSS("opacity", "1");
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(async () => {
+      const mark = await reference.boundingBox();
+      const box = await preview.boundingBox();
+      if (!mark || !box) throw new Error("番号かプレビューが表示されていない");
+      expect(box.x).toBeGreaterThanOrEqual(15);
+      expect(box.x + box.width).toBeLessThanOrEqual(361);
+      const gap = box.y > mark.y ? box.y - (mark.y + mark.height) : mark.y - (box.y + box.height);
+      expect(gap).toBeCloseTo(8, 0);
+    }).toPass({ timeout: 3_000 });
+  });
+
+  test("Popoverに対応しないブラウザでも、番号にフォーカスしてエラーを出さない", async ({
+    page,
+  }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await page.addInitScript(() => Reflect.deleteProperty(HTMLElement.prototype, "togglePopover"));
+    await page.goto("/posts/__test/article");
+    const reference = page.locator(".prose [data-footnote-ref]").first();
+    await expect(reference.locator("xpath=..").locator('[role="tooltip"]')).toBeAttached();
+
+    await reference.focus();
+    await reference.blur();
+
+    expect(errors).toEqual([]);
+  });
+
   test("脚注の番号を、直前の文字と同じ行に置く", async ({ page }) => {
     await page.goto("/posts/__test/article/");
     const anchor = page.locator(".footnote-anchor").first();

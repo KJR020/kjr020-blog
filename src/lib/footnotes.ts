@@ -31,6 +31,8 @@ function placePreview(reference: HTMLElement, preview: HTMLElement): void {
  */
 function openPreviewOnDemand(wrapper: HTMLElement, reference: HTMLElement, preview: HTMLElement) {
   preview.setAttribute("popover", "manual");
+  // 対応しないブラウザでは開かない。番号のリンクから注へ移動できる
+  if (typeof preview.togglePopover !== "function") return;
   const place = () => placePreview(reference, preview);
 
   const open = () => {
@@ -38,11 +40,13 @@ function openPreviewOnDemand(wrapper: HTMLElement, reference: HTMLElement, previ
     place();
     // 表の中のスクロールは伝播しないため、captureで受け取る
     document.addEventListener("scroll", place, { capture: true, passive: true });
+    window.addEventListener("resize", place);
   };
   const close = () => {
     if (wrapper.matches(":hover, :focus-within")) return;
     preview.togglePopover(false);
     document.removeEventListener("scroll", place, { capture: true });
+    window.removeEventListener("resize", place);
   };
 
   for (const type of ["pointerenter", "focusin"]) wrapper.addEventListener(type, open);
