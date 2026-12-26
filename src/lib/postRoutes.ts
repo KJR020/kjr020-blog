@@ -17,7 +17,7 @@ type PostRouteEntry = {
  */
 export function getFixturePostIds(): readonly string[] {
   return process.env.TEST_FIXTURES === "true"
-    ? ["__test/article", "__test/long-toc", "__test/math"]
+    ? ["__test/article", "__test/audio", "__test/long-toc", "__test/math"]
     : [];
 }
 

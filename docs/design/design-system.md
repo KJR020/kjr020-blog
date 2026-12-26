@@ -291,7 +291,7 @@ durationは次の値を使う。
 
 ### Reduced motion
 
-`prefers-reduced-motion: reduce`では、呼吸、見回し、視線の追従、登場、ジャンプ、ページ間遷移、テーマ切り替えの波を行わない。まばたきの切り替えと色の変化は残す。眠っているくりを押したときは、跳ねずに目を開け、少ししてまた眠る。
+`prefers-reduced-motion: reduce`では、呼吸、見回し、視線の追従、登場、ジャンプ、ページ間遷移、テーマ切り替えの波、埋め込んだ音声の波形の広がりを行わない。まばたきの切り替えと色の変化は残す。眠っているくりを押したときは、跳ねずに目を開け、少ししてまた眠る。
 
 ### 関連実装
 
@@ -499,10 +499,33 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
 
 聴き比べなど、音声そのものが説明の対象になる場合に、`figure.article-audio`で埋め込む。1つの`figure`に音声を1つ置く。
 
-- ブラウザ標準の操作部を、本文と同じ幅で表示する
-- `figcaption`を操作部の上に置き、再生する前に何の音声か分かるようにする。同じ文言を`audio`の`aria-label`にも付ける
+- 本文と同じ幅の行にし、上下を`--border`の罫線で区切る
+  - ブラウザ標準の操作部は、形と色がブラウザごとに異なり、罫線で区切る本文から浮いて見えるため
+  - 続けて置いた音声の間には、罫線を1本だけ引く
+- 行には、再生のボタン、名前、波形、時間の順に並べる
+  - 置く場所の幅が34rem未満のときは、波形を名前の下に置く。1行に並べると、波形を見比べられる幅が残らないため
+- 名前は`figcaption`に書き、再生する前に何の音声か分かるようにする。同じ文言を`audio`の`aria-label`にも付け、操作のAccessible nameに使う
+- 再生のボタンは、押すと行う操作を、塗りつぶした三角形か2本の縦棒で示す
+  - 線画にせず、面で描く波形と見た目の重さを揃えるため
+  - 再生中は、ボタンの面を文字色で塗る
+- 波形で、音声全体の音の大きさと、聴いた部分を示す
+  - 聴いた部分は文字色で塗り、いまの位置に青い線を引く
+  - まだ聴いていない部分は薄くし、背景とのコントラスト3:1以上を保つ
+  - 音声の長さによらず同じ幅で描き、長さは右端の時間で示す
+  - 高さは、その音声の中で最も大きい音を基準にする。別の音声と音量を比べるためには使わない
+  - 音声を読み込んだら、中央の線から上下へ広げて表示する
+- 波形を押すかなぞると、離した位置から再生する
+  - 縦に動かした指は、ページのスクロールとして扱う
+  - 音声を読み込む前に押したときは、読み込みを終えてから、その位置で再生する。待つ間は音を鳴らさない
+  - キーボードでは、波形にフォーカスを移し、矢印キーで位置を変える。止まっている音声は鳴らさない
+- 最後まで再生したら、最初の位置に戻して止める
+- 再生できないときは、時間の位置に`再生できません`と表示する。ボタンをもう一度押すと、読み込み直す
+- 音量、再生速度、ダウンロードの操作は置かない
+  - 短い音声の聴き比べに使い、音量は端末で変えられるため
 - 自動再生しない。`preload="none"`を付け、画面に近づくまで読み込まない
 - ページ内で同時に鳴る音声は1つにする。再生を始めると、ほかの埋め込み音声、操作できる図の音声、記事の読み上げは止まる
+- 原稿には`audio`の`controls`を書く。JavaScriptが動作しない環境では、ブラウザ標準の操作部を同じ高さの行に表示する
+  - 操作部を置き換えるときに、後ろの本文を動かさないため
 
 ### 操作できる図
 
@@ -641,13 +664,14 @@ Privacy Policyの章の見出しにも、h2の大きさを使う。補助的な�
 - 長い見出し、長い数式、横に長いコード、列の多い表を含む記事でも、本文の段落を読むために横スクロールを必要としない。320px相当の狭い表示でも同じとする
 - コード・表・数式で横スクロールが必要な場合は、その領域内で操作できる。内容を切り取らず、全体へ到達できる
 - 表のセルは文節で改行し、列を1文字の幅まで縮めない。収まらない列は横スクロールで見せる
-- JavaScriptが動作しない状態でも、記事本文が表示され、画像の原寸へ到達できる
+- JavaScriptが動作しない状態でも、記事本文が表示され、画像の原寸へ到達でき、埋め込んだ音声を再生できる
 - 画像の拡大を閉じた後、キーボードのフォーカスが元の画像リンクに戻る
 - コードのコピー結果が、視覚と支援技術の両方へ伝わる
+- 埋め込んだ音声は、ポインター、タッチ、キーボードのどれでも、再生、一時停止、位置の変更ができる
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeArticleTables.ts](../../src/integrations/rehypeArticleTables.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeArticleTables.ts](../../src/integrations/rehypeArticleTables.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleAudioPlayer.ts](../../src/lib/articleAudioPlayer.ts)、[waveform.ts](../../src/lib/waveform.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-audio.css](../../src/styles/article-audio.css)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
 
 ## Tag interaction
 
