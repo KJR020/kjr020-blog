@@ -1,0 +1,197 @@
+/*
+ * 記事に埋め込んだ音声。操作部は、articleAudioPlayer.tsが付ける。
+ * JavaScriptが動くまではブラウザ標準の操作部を同じ高さで置き、付いたときに後ろの本文を動かさない。
+ */
+.article-reading-content .article-audio {
+  display: grid;
+  /* 時間の列は幅を固定し、再生を始めて文字が増えても、名前の改行位置を変えない */
+  grid-template:
+    "toggle name time"
+    "toggle track track" / 2.75rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  column-gap: var(--phi-0);
+  margin-block: var(--phi-1);
+  padding-block: var(--phi-neg1);
+  border-block: 1px solid var(--border);
+}
+
+/* 続けて置いた音声は、1本の罫線で区切った行として並べる */
+.article-reading-content .article-audio:has(+ .article-audio) {
+  margin-block-end: 0;
+}
+
+.article-reading-content .article-audio + .article-audio {
+  margin-block-start: 0;
+  border-block-start: 0;
+}
+
+.article-reading-content .article-audio figcaption {
+  grid-area: name;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  line-height: var(--lh-body);
+}
+
+/* ---------- JavaScriptが動くまで ---------- */
+.article-audio audio {
+  grid-area: track;
+  grid-column-start: 1;
+  inline-size: 100%;
+  block-size: 2.25rem;
+}
+
+/* ボタンの列が空いている間は、名前を左端に揃える。改行位置が変わらないよう、幅は変えない */
+.article-audio:not([data-status]) figcaption {
+  translate: calc(-2.75rem - var(--phi-0));
+}
+
+/* ---------- 再生のボタン ---------- */
+.article-audio__toggle {
+  display: grid;
+  grid-area: toggle;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.article-audio:is([data-status="playing"], [data-status="loading"]) .article-audio__toggle {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* 指で押した後に、止めたボタンが塗られたまま残らないようにする */
+@media (hover: hover) {
+  .article-audio__toggle:hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+.article-audio__toggle svg {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.article-audio:is([data-status="paused"], [data-status="failed"]) .article-audio__play,
+.article-audio[data-status="playing"] .article-audio__pause,
+.article-audio[data-status="loading"] .article-audio__loading {
+  visibility: visible;
+}
+
+/* すぐに鳴り始めるときは、読み込みの印を一瞬だけ見せずに、前の絵のまま待つ */
+.article-audio[data-status="loading"] .article-audio__toggle svg {
+  transition: visibility 0s 200ms;
+}
+
+/* 三角形は左に重さが寄るので、少し右へ動かして中央に見せる */
+.article-audio__play {
+  translate: 1px;
+}
+
+/* ---------- 波形 ---------- */
+.article-audio__track {
+  --played: 0;
+
+  position: relative;
+  grid-area: track;
+  block-size: 2.25rem;
+  cursor: pointer;
+  /* 縦に動かした指は、ページのスクロールに使う */
+  touch-action: pan-y;
+}
+
+.article-audio__wave {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0.45;
+}
+
+.article-audio__wave--played {
+  opacity: 1;
+  clip-path: inset(0 calc(100% - var(--played) * 100%) 0 0);
+}
+
+/* いま聴いている位置 */
+.article-audio__track::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--played) * 100% - 1px);
+  border-inline-start: 2px solid var(--brand);
+  /* 再生する前は見せない。1を超えた値は1になるので、少しでも進むと不透明になる */
+  opacity: calc(var(--played) * 1000);
+  content: "";
+}
+
+/* 位置は波形で示すので、入力欄は見せず、キーボードと支援技術にだけ使わせる */
+.article-audio__track input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.article-audio__track:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .article-audio__track[data-waveform="loaded"] .article-audio__wave {
+    animation: article-audio-wave var(--duration-slow) var(--ease-enter);
+  }
+}
+
+@keyframes article-audio-wave {
+  from {
+    transform: scaleY(0.026);
+  }
+}
+
+/* ---------- 時間と、再生できないときの知らせ ---------- */
+.article-audio__time,
+.article-audio__notice {
+  grid-area: time;
+  justify-self: end;
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-body);
+  white-space: nowrap;
+}
+
+.article-audio__time {
+  color: var(--muted-foreground);
+}
+
+.article-audio[data-status="failed"] .article-audio__time {
+  visibility: hidden;
+}
+
+/* 波形を見比べられる幅が残るときは、1行に並べる */
+@container (width >= 34rem) {
+  .article-reading-content .article-audio {
+    grid-template: "toggle name track time" / 2.75rem 11.5rem minmax(0, 1fr) 5rem;
+  }
+
+  .article-audio audio {
+    grid-column: track / -1;
+    block-size: 2.75rem;
+  }
+
+  .article-audio__track {
+    block-size: 2.5rem;
+  }
+}

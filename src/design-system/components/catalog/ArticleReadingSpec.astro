@@ -3,6 +3,7 @@ import ImageLightbox from "@/components/article/ImageLightbox.astro";
 import { renderFormula } from "@/integrations/remarkArticleMath";
 import SourceRow from "../SourceRow.astro";
 import "../../article-reading.css";
+import "@/styles/article-audio.css";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-math.css";
@@ -314,6 +315,57 @@ const logLikelihood = String.raw`\log L(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi)
     </div>
   </section>
 
+  <section class="article-reading-section" id="audio-pattern">
+    <h4>Audio</h4>
+    <p class="src">音声は、続けて聴き比べられるように、名前と波形を1行にまとめて並べます。</p>
+    <ul class="src rule-list">
+      <li>
+        <strong>配置</strong>
+        <ul>
+          <li>Reading lane(8 / 9)に置き、行の上下を罫線で区切る</li>
+          <li>置く場所の幅が34rem未満のときは、波形を名前の下に置く
+            <ul>
+              <li>波形を見比べられる幅を残すため</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <strong>波形</strong>
+        <ul>
+          <li>聴いた部分を文字色で塗り、いまの位置に青い線を引く</li>
+          <li>音声の長さによらず同じ幅で描き、長さは右端の時間で示す</li>
+        </ul>
+      </li>
+      <li>
+        <strong>操作</strong>
+        <ul>
+          <li>波形を押すと、その位置から再生する</li>
+          <li>キーボードでは、波形にフォーカスを移し、矢印キーで再生位置を変える</li>
+          <li>自動では再生せず、ページの中で同時に鳴る音声を1つにする</li>
+        </ul>
+      </li>
+      <li>
+        <strong>JavaScriptが動作しない環境</strong>
+        <ul>
+          <li>ブラウザ標準の操作部を、同じ高さの行に表示する</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="demo article-reading-content">
+      <p>同じ文を、速さを変えて読み上げた合成音声です。</p>
+      <figure class="article-audio">
+        <figcaption>標準の速さ</figcaption>
+        <audio controls preload="none" src="/audio/design-system/normal-speed.mp3" aria-label="標準の速さ"></audio>
+      </figure>
+      <figure class="article-audio">
+        <figcaption>ゆっくり</figcaption>
+        <audio controls preload="none" src="/audio/design-system/slow-speed.mp3" aria-label="ゆっくり"></audio>
+      </figure>
+    </div>
+  </section>
+
   <section class="article-reading-section" id="math-pattern">
     <h4>Math</h4>
     <p class="src">数式は、本文と続けて読めるように、見た目の大きさを本文にそろえて描きます。</p>
@@ -399,18 +451,20 @@ const logLikelihood = String.raw`\log L(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi)
     </div>
   </section>
 
-  <SourceRow files={["src/components/pages/PostPage.astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/integrations/remarkArticleMath.ts", "src/lib/articleCode.ts", "src/styles/article-content.css", "src/styles/article-math.css"]} />
+  <SourceRow files={["src/components/pages/PostPage.astro", "src/integrations/rehypeArticleFigures.ts", "src/integrations/rehypeImageSizes.ts", "src/integrations/rehypeArticleCode.ts", "src/components/article/ImageLightbox.astro", "src/integrations/remarkArticleMath.ts", "src/lib/articleAudio.ts", "src/lib/articleAudioPlayer.ts", "src/lib/articleCode.ts", "src/styles/article-audio.css", "src/styles/article-content.css", "src/styles/article-math.css"]} />
 
   <ImageLightbox />
 </div>
 
 <script>
+  import { enhanceArticleAudio } from "@/lib/articleAudio";
   import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
 
-  function initializeArticleCodeSpecimens() {
+  function initializeArticleSpecimens() {
+    enhanceArticleAudio(document);
     enhanceArticleCodeBlocks(document);
   }
 
-  initializeArticleCodeSpecimens();
-  document.addEventListener("astro:page-load", initializeArticleCodeSpecimens);
+  initializeArticleSpecimens();
+  document.addEventListener("astro:page-load", initializeArticleSpecimens);
 </script>

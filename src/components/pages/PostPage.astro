@@ -16,6 +16,7 @@ import { formatPostDate } from "@/lib/postDate";
 import { SITE_NAME } from "@/lib/siteCopy";
 import { getTitleOutdent } from "@/lib/titleOutdent";
 import { estimateTitleWidth } from "@/lib/titleWidth";
+import "@/styles/article-audio.css";
 import "@/styles/article-code.css";
 import "@/styles/article-content.css";
 import "@/styles/article-footnotes.css";
@@ -206,7 +207,6 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 </BaseLayout>
 
 <script>
-  import { enhanceArticleAudio } from "@/lib/articleAudio";
   import { enhanceArticleCodeBlocks } from "@/lib/articleCode";
   import { enhanceFootnotes } from "@/lib/footnotes";
   import { enhanceArticleTables } from "@/lib/scrollHints";
@@ -215,12 +215,16 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
     const article = document.querySelector(".article-reading-content");
     if (article) {
       enhanceArticleCodeBlocks(article);
-      enhanceArticleAudio(article);
       enhanceArticleTables(article);
     }
     enhanceFootnotes();
 
-    // 操作できる図は、図のある記事でだけ読み込む
+    // 音声の操作部と操作できる図は、それらのある記事でだけ読み込む
+    if (article?.querySelector(".article-audio")) {
+      void import("@/lib/articleAudio").then(({ enhanceArticleAudio }) =>
+        enhanceArticleAudio(article),
+      );
+    }
     const duplexFigures = document.querySelectorAll<HTMLElement>("[data-duplex-figure]");
     if (duplexFigures.length > 0) {
       void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>
