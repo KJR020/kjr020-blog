@@ -41,7 +41,7 @@ const isLatinTag = /^[\x20-\x7e]+$/.test(tag);
   </PageHero>
   <div class="shell grid-16">
     <div class="tag-posts">
-      {posts.map((post) => <PostListItem post={post} headingLevel={2} />)}
+      {posts.map((post) => <PostListItem post={post} headingLevel={2} listedTag={tag} />)}
     </div>
   </div>
 </BaseLayout>

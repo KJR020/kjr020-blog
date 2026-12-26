@@ -64,6 +64,15 @@ test("記事行は行全体を記事へのリンクにし、タグは別のリ�
   await expect(page).toHaveURL(/\/tags\/Astro\/?$/);
 });
 
+test("タグ別一覧の行には、一覧のタグを除いたタグだけを表示する", async ({ page }) => {
+  await page.goto("/__test/tags/アーキテクチャ");
+  const rows = page.locator(".post-row");
+
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).locator(".tag-link")).toHaveText(["# Astro"]);
+  await expect(rows.nth(1).locator(".tag-list")).toHaveCount(0);
+});
+
 test("記事タグはキーボードフォーカスで輪郭線を表示する", async ({ page }) => {
   const tag = getAstroTag(page);
 
