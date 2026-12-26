@@ -839,17 +839,28 @@ test("コード標本はコピー完了をテキストで通知する", async ({
   await expect(specimen.getByRole("button", { name: "コピーしました" })).toBeFocused();
 });
 
+test("音声の標本は、記事と同じ操作部で再生できる", async ({ page }) => {
+  await page.goto("/design-system/patterns#audio-pattern");
+
+  const specimen = page.locator("#audio-pattern");
+  await specimen.getByRole("button", { name: "再生: ゆっくり" }).click();
+
+  await expect(specimen.getByRole("button", { name: "一時停止: ゆっくり" })).toBeVisible();
+  await expect(specimen.getByText(/^0:0\d \/ 0:06$/)).toBeVisible();
+});
+
 test("記事ページの仕様は他の仕様項目と同じ見出し・説明・標本の反復で表示する", async ({ page }) => {
   await page.goto("/design-system/patterns#article-reading");
 
   const sections = page.locator("#article-reading > .article-reading-section");
 
-  await expect(sections).toHaveCount(6);
+  await expect(sections).toHaveCount(7);
   await expect(sections.locator(":scope > h4")).toHaveText([
     "Content model",
     "Layout",
     "Typography",
     "Figure",
+    "Audio",
     "Math",
     "Code example",
   ]);
@@ -858,7 +869,7 @@ test("記事ページの仕様は他の仕様項目と同じ見出し・説明�
     elements.map((element) => element.querySelectorAll(":scope > .src").length),
   );
   expect(descriptionCounts.every((count) => count > 0)).toBe(true);
-  await expect(sections.locator(":scope > .demo")).toHaveCount(6);
+  await expect(sections.locator(":scope > .demo")).toHaveCount(7);
   await expect(page.locator("#article-reading .section-heading")).toHaveCount(0);
   await expect(page.locator("#article-reading .section-lead")).toHaveCount(0);
   await expect(page.locator("#decision-log")).toHaveCount(0);
@@ -938,4 +949,14 @@ test("本文標本はデザインシステムの標準面を使用する", async
 
   await expect(bodySpecimen).toHaveClass(/\bdemo\b/);
   await expect(bodySpecimen).not.toHaveClass(/\btype-standard\b/);
+});
+
+test("Markdown本文の標本を、記事と同じ変換とスタイルで表示する", async ({ page }) => {
+  await page.goto("/design-system/patterns#markdown-content");
+  const specimen = page.locator("#markdown-content .demo");
+
+  await expect(specimen.locator("pre.astro-code")).toBeVisible();
+  await expect(specimen.locator("blockquote")).toHaveCSS("border-left-width", "2px");
+  await expect(specimen.locator("h2")).toHaveCSS("border-top-width", "1px");
+  await expect(specimen.locator("th").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });

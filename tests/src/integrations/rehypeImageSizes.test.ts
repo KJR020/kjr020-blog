@@ -82,6 +82,24 @@ describe("rehypeImageSizes", () => {
     });
 
     it.each([
+      { shape: "横長", width: 600, height: 315, landscape: true },
+      { shape: "正方形", width: 300, height: 300, landscape: false },
+      { shape: "縦長", width: 300, height: 385, landscape: false },
+    ])("$shapeの画像のカードで、横長の印は$landscape", async ({ width, height, landscape }) => {
+      const body = await sharp({ create: { width, height, channels: 3, background: "white" } })
+        .png()
+        .toBuffer();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => new Response(new Uint8Array(body))),
+      );
+
+      const card = await renderLinkCard("https://example.com/cover.png");
+
+      expect(card.includes("rlc-container--landscape")).toBe(landscape);
+    });
+
+    it.each([
       ["応答がエラーの場合", async () => new Response("Not Found", { status: 404 })],
       ["通信に失敗した場合", async () => Promise.reject(new Error("ENOTFOUND"))],
       ["画像ではない場合", async () => new Response("<html></html>")],

@@ -30,7 +30,7 @@
 .article-code-example {
   min-inline-size: 0;
   max-inline-size: 56rem;
-  margin-block: 1rem;
+  margin-block: 1rem var(--phi-1);
 }
 
 .article-code-language {
@@ -46,6 +46,12 @@
   max-inline-size: 100%;
   margin-block: var(--phi-neg2) 0;
   tab-size: 2;
+}
+
+/* 行の長さを要素の幅にする。書体が届いて行が伸び縮みしたとき、位置の線の有無を決め直せるようにする */
+.article-code-example pre > code {
+  display: inline-block;
+  vertical-align: top;
 }
 
 .article-code-example pre:focus-visible {
@@ -90,6 +96,11 @@
   padding-inline: var(--phi-0);
   color: var(--muted-foreground);
   font-size: var(--font-size-caption);
+}
+
+/* 枠の下に重ねた位置の線を避ける */
+.code-block-wrapper:has(> .scroll-hint:not([hidden])) + .copy-status:not(:empty) {
+  margin-block-start: var(--spacing-phi-lg);
 }
 
 .copy-status:not(:empty) {

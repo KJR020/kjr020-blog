@@ -13,7 +13,9 @@ function positionsOf(elements: Locator): Promise<Position[]> {
     nodes.flatMap((node) => {
       const { x, y, width, height } = node.getBoundingClientRect();
       if (width === 0 || height === 0) return [];
-      const text = node.textContent?.replace(/\s+/g, " ").trim().slice(0, 16);
+      // 図は、操作部が付くと中の文字が増えるので、説明の文字で見分ける
+      const label = node.querySelector(":scope > figcaption") ?? node;
+      const text = label.textContent?.replace(/\s+/g, " ").trim().slice(0, 16);
       const name = `${node.tagName.toLowerCase()} ${text}`;
       return [{ name, box: [x, y + window.scrollY, width, height] }];
     }),
@@ -57,6 +59,7 @@ async function openCompletely(page: Page, path: string): Promise<void> {
 
 for (const path of [
   articlePath,
+  "/posts/__test/audio",
   "/en/posts/__test/article",
   "/design-system/foundations",
   "/design-system/patterns",

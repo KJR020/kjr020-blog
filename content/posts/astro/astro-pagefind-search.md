@@ -59,7 +59,7 @@ Pagefindは、Rust製の静的サイト向け全文検索ライブラリです�
 
 下記の理由から、Pagefindを採用しました。
 
-- 外部サービスへの依存がない（Algoliaと違い、セルフホスト不要）
+- Algoliaと違い、外部サービスへの依存がない（検索用のサーバーも不要）
 - クライアント側で全記事データを読み込む必要がない（Fuse.js/Lunr.jsと違い、軽量）
 - ビルド時にインデックスを生成するため、記事数が増えてもクライアントの初期ロードが重くならない
 
@@ -186,6 +186,21 @@ export function SearchBox() {
   const pagefindRef = useRef<Pagefind | null>(null);
   const allResultsRef = useRef<PagefindResult[]>([]);
 
+  // 検索実行: 最初の5件だけdata()を呼ぶ
+  const performSearch = useCallback(async (pf: Pagefind, searchQuery: string) => {
+    const response = await pf.search(searchQuery);
+    allResultsRef.current = response.results;
+
+    const loaded = await Promise.all(
+      response.results.slice(0, 5).map((r) => r.data()),
+    );
+    setResults(loaded.map((d) => ({
+      url: d.url,
+      title: d.meta.title,
+      excerpt: d.excerpt,
+    })));
+  }, []);
+
   // 初期化: Pagefindをロード + URLパラメータから検索クエリを復元
   useEffect(() => {
     async function loadPagefind() {
@@ -209,21 +224,6 @@ export function SearchBox() {
     loadPagefind();
   }, [performSearch]);
 
-  // 検索実行: 最初の5件だけdata()を呼ぶ
-  const performSearch = useCallback(async (pf: Pagefind, searchQuery: string) => {
-    const response = await pf.search(searchQuery);
-    allResultsRef.current = response.results;
-
-    const loaded = await Promise.all(
-      response.results.slice(0, 5).map((r) => r.data()),
-    );
-    setResults(loaded.map((d) => ({
-      url: d.url,
-      title: d.meta.title,
-      excerpt: d.excerpt,
-    })));
-  }, []);
-
   // ...（入力ハンドラ、もっと見る、UI部分）
 }
 ```
@@ -234,12 +234,9 @@ export function SearchBox() {
 2. **URLパラメータ対応**: `?q=keyword`で直接検索結果ページにアクセスできます
 
 > [!note] `/* @vite-ignore */` について
-> Pagefindの`.js`ファイルはビルド後に生成されるため、Viteのビルド時には存在しません。`/* @vite-ignore */`を付けることで、Viteがこのimportパスを静的解析しようとしてエラーになるのを防ぎます[^4]。同様の理由で、開発サーバーでは`import()`が失敗するため`try/catch`で囲んでおく必要があります。
+> Pagefindの`.js`ファイルはビルド後に生成されるため、Viteのビルド時には存在しません。`/* @vite-ignore */`を付けることで、Viteがこのimportパスを静的解析しようとしてエラーになるのを防ぎます[^4]。同様の理由で、ビルドする前の開発サーバーでは`import()`が失敗するため`try/catch`で囲んでおく必要があります。
 
 ビルド後にプレビューサーバーで実際に検索してみると、結果がほぼ一瞬で返ってきます。個人ブログの記事数であればレスポンスの遅さを感じることはまずないと思います。
-
-以下はカスタムUIで構築した検索ページです。
-
 
 ## ⌘Kコマンドパレットの実装
 

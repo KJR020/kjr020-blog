@@ -20,6 +20,8 @@ type BlockKind =
   | "rule"
   /** 項目間の罫線 */
   | "hairline"
+  /** 塗りのボタン */
+  | "button"
   /** 現在地とリンク */
   | "link"
   /** コードや入力欄の面 */
@@ -167,14 +169,13 @@ export const pageSheets = {
   notFound: [
     ...header,
     [1, 16, "space"],
-    [3, 3, "numeral"],
-    [6, 4, "kuri-numeral"],
-    [10, 3, "numeral"],
-    [1, 16, "rule"],
+    [4, 3, "numeral"],
+    [7, 4, "kuri-numeral"],
+    [11, 3, "numeral"],
     [1, 16, "space"],
-    [1, 8, "section"],
-    [1, 10, "text"],
-    [1, 4, "link"],
+    [5, 8, "section"],
+    [6, 3, "button"],
+    [10, 2, "title"],
   ],
 } as const satisfies Record<string, readonly SheetBlock[]>;
 
