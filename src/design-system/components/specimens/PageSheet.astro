@@ -74,6 +74,16 @@ const blocks = pageSheets[Astro.props.page];
     background: var(--border);
   }
 
+  .page-sheet__grid > .page-sheet__button {
+    block-size: 4cqi;
+    border-radius: 2cqi;
+    background: var(--foreground);
+  }
+
+  .page-sheet__grid > .page-sheet__button + span {
+    align-self: center;
+  }
+
   .page-sheet__grid > .page-sheet__link {
     background: var(--link);
   }

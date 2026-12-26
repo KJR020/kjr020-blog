@@ -118,6 +118,11 @@
   background: linear-gradient(transparent 62%, var(--brand-wash) 62%);
 }
 
+/* 打ち込む文字をそのまま見せる。合字を使うと「~>」や「!=」が1つの記号に見える */
+.prose code {
+  font-variant-ligatures: none;
+}
+
 /* インラインコード */
 .prose :not(pre) > code {
   /* 枠が前後の和文に触れて見えないよう、外側にも間を空ける */
@@ -127,6 +132,11 @@
   border-radius: 0.3rem;
   background-color: var(--secondary);
   font-size: 0.85em;
+}
+
+/* 欧文は語の間に空白がある。さらに空けると、直後のコンマやピリオドが離れて見える */
+.prose:lang(en) :not(pre) > code {
+  margin-inline: 0;
 }
 
 .prose a {

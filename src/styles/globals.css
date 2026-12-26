@@ -474,11 +474,11 @@
 /*
  * 記事本文と確認用カタログの本文領域では、使える幅が置き場所で変わる。
  * そのため画像の幅の上限は、最も近いコンテナの幅で切り替える。
- * 28.5rem未満で幅220pxの画像を並べると、本文の列が画像の列より狭くなる。
+ * 28.5rem未満で横長の画像を並べると、本文の列が画像の列より狭くなる。
  */
 @container (width >= 28.5rem) {
   .rlc-container {
-    --rlc-image-max: 220px;
+    --rlc-image-max: min(272px, 48cqi);
   }
 }
 
@@ -562,8 +562,10 @@
 .rlc-image,
 .prose .rlc-image {
   width: auto;
-  max-width: var(--rlc-image-max);
+  max-width: min(100%, var(--rlc-image-max));
   height: var(--rlc-image-height);
+  /* 題名が2行になってカードが高くなっても、画像の上下に帯を残さない */
+  min-height: 100%;
   margin: 0;
   object-fit: cover;
 }
