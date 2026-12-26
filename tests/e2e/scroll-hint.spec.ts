@@ -51,7 +51,7 @@ test("位置の線は、見えている範囲を全体に対する割合で示�
   expect(line).toBeCloseTo(visible, 2);
 });
 
-test("横に長い表の矢印は、下の本文と重ならず、本文を動かさない", async ({ page }) => {
+test("横に長い表の矢印は、下の本文との間に、表の後と同じ余白を空ける", async ({ page }) => {
   await page.goto(articlePath);
   const table = page.locator(".article-reading-content .article-table__scroll");
   // 列を増やす代わりに、画面に入らない幅まで広げる
@@ -64,23 +64,17 @@ test("横に長い表の矢印は、下の本文と重ならず、本文を動�
 
   const forward = page.locator(".article-table").getByRole("button", { name: forwardName });
   await expect(forward).toBeVisible();
-  const { hintBottom, nextTop, gap, tableMargin } = await page
-    .locator(".article-table")
-    .evaluate((frame) => {
-      const next = frame.nextElementSibling as HTMLElement;
-      const hint = frame.querySelector(".scroll-hint") as HTMLElement;
-      const inner = frame.querySelector(".article-table__scroll") as HTMLElement;
-      return {
-        hintBottom: hint.getBoundingClientRect().bottom,
-        nextTop: next.getBoundingClientRect().top,
-        gap: next.getBoundingClientRect().top - inner.getBoundingClientRect().bottom,
-        tableMargin: Math.max(
-          Number.parseFloat(getComputedStyle(frame).marginBottom),
-          Number.parseFloat(getComputedStyle(next).marginTop),
-        ),
-      };
-    });
-  expect(hintBottom).toBeLessThanOrEqual(nextTop + 0.5);
+  const { gap, tableMargin } = await page.locator(".article-table").evaluate((frame) => {
+    const next = frame.nextElementSibling as HTMLElement;
+    const hint = frame.querySelector(".scroll-hint") as HTMLElement;
+    return {
+      gap: next.getBoundingClientRect().top - hint.getBoundingClientRect().bottom,
+      tableMargin: Math.max(
+        Number.parseFloat(getComputedStyle(frame).marginBottom),
+        Number.parseFloat(getComputedStyle(next).marginTop),
+      ),
+    };
+  });
   expect(gap).toBeCloseTo(tableMargin, 0);
 
   expect((await pressUntilEnd(forward, table)).right).toBeLessThanOrEqual(1);
@@ -122,6 +116,47 @@ test("横に長いコードの線は、次の段落よりコードに近く、�
   expect((await pressUntilEnd(forward, example.locator("pre"))).right).toBeLessThanOrEqual(1);
 });
 
+test("線が付く前と後で、横に長い表とコードの後ろの本文は同じ位置にある", async ({ browser }) => {
+  const nextTops = [];
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({
+      javaScriptEnabled,
+      viewport: { width: 320, height: 700 },
+    });
+    // 読み込みの前から、画面に入らない幅にする
+    await page.route(`**${articlePath}*`, async (route) => {
+      const response = await route.fetch();
+      const wide =
+        "<style>.article-table td { min-width: 12rem } .article-code-example code { min-width: 60rem }</style>";
+      await route.fulfill({
+        response,
+        body: (await response.text()).replace("</head>", `${wide}</head>`),
+      });
+    });
+    await page.goto(articlePath);
+    const frames = page.locator(":is(.article-table, .article-code-example)");
+    if (javaScriptEnabled) {
+      for (const frame of await frames.all()) {
+        await expect(frame.locator(".scroll-hint")).toBeVisible();
+      }
+    }
+    nextTops.push(
+      await frames.evaluateAll((elements) =>
+        elements.map(
+          (element) =>
+            (element.nextElementSibling?.getBoundingClientRect().top ?? 0) -
+            element.getBoundingClientRect().top,
+        ),
+      ),
+    );
+    await page.close();
+  }
+
+  const [before, after] = nextTops;
+  expect(before.length).toBeGreaterThan(1);
+  for (const [index, top] of after.entries()) expect(top).toBeCloseTo(before[index], 0);
+});
+
 test("すべて見えている表と拡大画像には、矢印を付けない", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const dialog = await openEnlargedImage(page);
@@ -130,4 +165,25 @@ test("すべて見えている表と拡大画像には、矢印を付けない",
   const hints = page.locator(":is(.article-table, .article-image-dialog) .scroll-hint");
   await expect(hints).toHaveCount(2);
   for (const hint of await hints.all()) await expect(hint).toBeHidden();
+});
+
+test("1pxだけはみ出す表には、線も、線のための余白も付けない", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(articlePath);
+  const scroller = page.locator(".article-reading-content .article-table__scroll");
+  await expect(page.locator(".article-table .scroll-hint")).toBeAttached();
+
+  const { overflow, reserved } = await scroller.evaluate(async (element: HTMLElement) => {
+    const table = element.querySelector("table") as HTMLElement;
+    table.style.minWidth = `${element.clientWidth + 1}px`;
+    // スクロールに連動するアニメーションは、次の描画から効く
+    for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+    return {
+      overflow: element.scrollWidth - element.clientWidth,
+      reserved: getComputedStyle(element).marginBlockEnd,
+    };
+  });
+  expect(overflow).toBe(1);
+  expect(reserved).toBe("0px");
+  await expect(page.locator(".article-table .scroll-hint")).toBeHidden();
 });

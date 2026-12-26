@@ -1,13 +1,27 @@
 /* 横に続きがある図、表、コードの下に置く、位置の線と矢印 */
-.article-table {
-  position: relative;
+
+/*
+ * スクリプトが線の要否を決めるまで、線の高さを空けておき、後から付けても後ろの本文を動かさない。
+ * スクロールに連動するアニメーションは、横に動かせる要素でだけ効く
+ */
+:is(.article-table, .code-block-wrapper) {
+  display: flow-root;
 }
 
-/* 表とコードの下の余白に重ねて置き、後ろの本文を動かさない */
-:is(.article-table, .code-block-wrapper) > .scroll-hint {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline: 0;
+@supports (animation-timeline: scroll()) {
+  :is(.article-table__scroll, .code-block-wrapper > pre):not([data-scroll-hint]) {
+    /* animationにまとめると、ビルドの圧縮でtimelineも1つにまとめられ、指定全体が無効になる */
+    animation-name: reserve-scroll-hint;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes reserve-scroll-hint {
+  from,
+  to {
+    margin-block-end: var(--spacing-phi-lg);
+  }
 }
 
 .scroll-hint {
@@ -77,10 +91,10 @@
 }
 
 /* 位置は線で示すため、同じ役割のスクロールバーを並べない */
-[data-scroll-hint] {
+[data-scroll-hint="shown"] {
   scrollbar-width: none;
 }
 
-[data-scroll-hint]::-webkit-scrollbar {
+[data-scroll-hint="shown"]::-webkit-scrollbar {
   display: none;
 }

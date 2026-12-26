@@ -37,10 +37,13 @@ export function addScrollHint(scroller: HTMLElement): void {
 
   const update = () => {
     const { clientWidth, scrollWidth, scrollLeft } = scroller;
-    // 拡大や画面の倍率で生じる1px未満の差を、続きとして扱わない
     const hiddenWidth = scrollWidth - clientWidth;
-    hint.hidden = hiddenWidth <= 1;
-    scroller.toggleAttribute("data-scroll-hint", !hint.hidden);
+    // 拡大や画面の倍率で生じる1px未満の差を、続きとして扱わない
+    const isRoundingGap = hiddenWidth === 1;
+    hint.hidden = hiddenWidth <= 0 || isRoundingGap;
+    // すべて見えている間は印を付けず、画面が狭くなったときに、CSSが先に線の高さを空けられるようにする
+    if (hint.hidden && !isRoundingGap) delete scroller.dataset.scrollHint;
+    else scroller.dataset.scrollHint = isRoundingGap ? "unneeded" : "shown";
     hint.style.setProperty("--visible-ratio", `${clientWidth / scrollWidth}`);
     hint.style.setProperty("--scrolled-ratio", `${scrollLeft / scrollWidth}`);
     backward.setAttribute("aria-disabled", String(scrollLeft <= 1));

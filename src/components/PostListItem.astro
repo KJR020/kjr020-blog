@@ -20,11 +20,14 @@ interface Props {
   headingLevel?: 2 | 3;
   /** 年ごとの一覧では年が見出しにあるため、月日だけを表示する */
   dateFormat?: "full" | "monthDay";
+  /** タグ別一覧のタグ。どの行にも付くため、行には表示しない */
+  listedTag?: string;
 }
 
-const { post, headingLevel = 3, dateFormat = "full" } = Astro.props;
+const { post, headingLevel = 3, dateFormat = "full", listedTag } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const locale = localeOf(Astro.url.pathname);
+const visibleTags = (post.data.tags ?? []).filter((tag) => tag !== listedTag);
 const href = localizePath(`/posts/${post.id}/`, locale);
 const visibleDate =
   dateFormat === "monthDay"
@@ -40,7 +43,7 @@ const visibleDate =
         <span class="post-row__title-text"><PostTitle title={post.data.title} /></span>
       </a>
     </Heading>
-    <TagList tags={post.data.tags ?? []} />
+    <TagList tags={visibleTags} />
   </div>
   <svg
     class="icon icon--lg post-row__arrow"

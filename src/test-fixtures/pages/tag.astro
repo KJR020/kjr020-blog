@@ -1,12 +1,17 @@
 ---
 import TagPage from "@/components/pages/TagPage.astro";
-import { fixtureTags } from "../fixtures";
+import { fixturePosts, fixtureTags } from "../fixtures";
 
 export function getStaticPaths() {
   return fixtureTags.map((tag) => ({ params: { tag }, props: { tag } }));
 }
 
 const { tag } = Astro.props;
+const [first, second] = fixturePosts.ja;
+const posts = [
+  { ...first, data: { ...first.data, tags: ["Astro", tag] } },
+  { ...second, data: { ...second.data, tags: [tag] } },
+];
 ---
 
-<TagPage tag={tag} posts={[]} />
+<TagPage tag={tag} posts={posts} />
