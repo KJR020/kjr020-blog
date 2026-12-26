@@ -14,6 +14,8 @@ export function TOCList({
   avatarAlt = "Avatar",
 }: TOCListProps) {
   const activeRef = useRef<HTMLLIElement>(null);
+  // 上の階層がない目次で字下げすると、すべての項目が「目次」の見出しより内側にずれる
+  const hasH2 = headings.some((heading) => heading.level === 2);
 
   // アクティブ項目か画面の高さが変わったら、TOCサイドバー内で見える位置にスクロール
   useEffect(() => {
@@ -76,7 +78,7 @@ export function TOCList({
     <ul className="border-l border-border text-[0.8125rem] leading-snug">
       {headings.map((heading) => {
         const isActive = activeId === heading.id;
-        const isH3 = heading.level === 3;
+        const isNested = hasH2 && heading.level === 3;
 
         return (
           <li key={heading.id} ref={isActive ? activeRef : undefined} className="relative">
@@ -109,7 +111,7 @@ export function TOCList({
                 "block rounded-sm py-1.5 pl-4 text-balance transition-colors duration-200 [word-break:auto-phrase]",
                 // 目次は内側でスクロールするため、輪郭を外側に描くと左右が切れる
                 "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                isH3 && "pl-7",
+                isNested && "pl-7",
                 isActive ? "text-foreground font-medium" : "text-muted-foreground",
               )}
             >
