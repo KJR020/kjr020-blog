@@ -59,24 +59,24 @@
   outline-offset: -4px;
 }
 
+/* 言語名の行の右端に置く。コードの枠に重ねると、狭い画面で行の終わりの文字を隠すため */
 .copy-button {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
+  inset-block-end: 100%;
+  /* 印の右端を、枠の右端に揃える */
+  inset-inline-end: -0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0.5rem;
-  border: 1px solid var(--border);
   border-radius: 0.375rem;
-  background-color: var(--muted);
   color: var(--muted-foreground);
   opacity: 0;
   cursor: pointer;
   transition: opacity 0.2s, background-color 0.2s;
 }
 
-.code-block-wrapper:hover .copy-button,
+.article-code-example:hover .copy-button,
 .copy-button:focus-visible {
   opacity: 1;
 }

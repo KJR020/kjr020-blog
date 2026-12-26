@@ -187,6 +187,13 @@ ol.rule-list > li:not(:has(> strong))::before {
   font-weight: var(--font-weight-body);
 }
 
+/* 1列に並べる幅では、説明の左端を番号ではなくルールの文に揃える */
+@container book (width < 40rem) {
+  ol.rule-list > li:has(> strong) > ul {
+    padding-inline-start: 1.75rem;
+  }
+}
+
 @container book (width >= 40rem) {
   :is(.spec-intro, .spec, .spec-item, .article-reading-section) > .rule-list,
   .rule-list > li:has(> strong) {
@@ -241,6 +248,11 @@ ol.rule-list > li:not(:has(> strong))::before {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+/* 位置の線は、表の下の余白に重ねて置く。後から付けても、続く内容を動かさない */
+.table-scroll + .scroll-hint {
+  margin-block-end: calc(-1 * var(--spacing-phi-lg));
 }
 
 table.map {

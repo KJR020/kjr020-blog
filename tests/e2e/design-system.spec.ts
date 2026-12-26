@@ -880,6 +880,19 @@ test("記事ページの仕様は他の仕様項目と同じ見出し・説明�
   await expect(page.locator("main")).not.toContainText("現行実装から確認すること");
 });
 
+test("画面に入らない表の下に、位置の線と矢印を1組ずつ付ける", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/design-system/content", { waitUntil: "networkidle" });
+
+  const tables = page.locator(".table-scroll");
+  await expect(page.locator(".table-scroll + .scroll-hint")).toHaveCount(await tables.count());
+  await expect(page.locator(".scroll-hint + .scroll-hint")).toHaveCount(0);
+
+  const wide = page.locator(".table-scroll[data-scroll-hint]").first();
+  await wide.locator("+ .scroll-hint").getByRole("button", { name: "右へ動かす" }).click();
+  await expect.poll(() => wide.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+});
+
 test("コード標本は記事のコード面を踏襲し言語だけを追加表示する", async ({ page }) => {
   await page.goto("/design-system/patterns", { waitUntil: "networkidle" });
 
