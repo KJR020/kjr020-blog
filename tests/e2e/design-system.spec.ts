@@ -629,7 +629,6 @@ test("Wideでは、見出しを1列目、説明を5列目、目次を13列目か
         itemHeading: left("#color > h3"),
         specimen: left("#color > .demo"),
         headerNavigation: navigationText.getBoundingClientRect().left,
-        chapter: left(".chapter-nav__list > :nth-child(2) > a"),
         description: left("#color > .src"),
         headerSearch: left(".site-search"),
         tableOfContents: left(".chapter-toc h2"),
@@ -640,12 +639,32 @@ test("Wideでは、見出しを1列目、説明を5列目、目次を13列目か
   for (const edge of ["sectionHeading", "itemHeading", "specimen"] as const) {
     expect(Math.abs(edges[edge] - columns.first), edge).toBeLessThanOrEqual(1);
   }
-  for (const edge of ["headerNavigation", "chapter", "description"] as const) {
+  for (const edge of ["headerNavigation", "description"] as const) {
     expect(Math.abs(edges[edge] - columns.fifth), edge).toBeLessThanOrEqual(1);
   }
   for (const edge of ["headerSearch", "tableOfContents"] as const) {
     expect(Math.abs(edges[edge] - columns.thirteenth), edge).toBeLessThanOrEqual(1);
   }
+});
+
+test("章の移動は、概要と章を等間隔に並べる", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/design-system/foundations");
+
+  const gaps = await page
+    .locator(".chapter-nav__link")
+    .evaluateAll((links) =>
+      links
+        .slice(1)
+        .map((link, index) =>
+          Math.round(
+            link.getBoundingClientRect().left - links[index].getBoundingClientRect().right,
+          ),
+        ),
+    );
+
+  expect(gaps).toHaveLength(5);
+  expect(new Set(gaps).size).toBe(1);
 });
 
 test("章の現在地は、Headerの現在地と同じ色と点で示す", async ({ page }) => {

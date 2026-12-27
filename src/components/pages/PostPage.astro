@@ -323,8 +323,10 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
   }
 
   .post-title {
-    /* 日付との間だけを--phi-neg1に詰める。左は、先頭の字の左端を罫線の左端へ揃える分だけ外へ出す */
-    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0 calc(-1 * var(--title-outdent));
+    /* 日付との間だけを--phi-neg1に詰める */
+    margin: calc(var(--phi-neg1) - var(--phi-0)) 0 0;
+    /* 先頭の字の左端を罫線の左端へ揃える。題名全体を動かすと、2行目からが罫線より左へ出る */
+    text-indent: calc(-1 * var(--title-outdent));
     /* 3行に収まる大きさまで縮める。--title-widthは、3行に分けたときの最も長い行の幅(em) */
     font-size: clamp(
       var(--text-article-title-min),

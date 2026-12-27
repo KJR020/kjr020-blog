@@ -26,15 +26,8 @@ const SIDE_BEARINGS: [pattern: RegExp, bearing: number][] = [
   [/\p{Script=Han}/u, 0.02],
 ];
 
-/** 2行以上になりうる題名を左へ出す上限(em)。空きがこれより広い字に合わせると、2行目が左へ大きく出る */
-const MAX_MULTILINE_OUTDENT = 0.1;
-
-/**
- * 題名の先頭の字の左端を罫線の左端に揃えるために、題名を左へ出す量(em)。
- * 必ず1行に収まる題名は`singleLine`を指定し、左の空きが広い字で始まるときも揃える。
- */
-export function getTitleOutdent(title: string, { singleLine = false } = {}): number {
+/** 題名の先頭の字の左端を罫線の左端に揃えるために、題名の1行目を左へ出す量(em) */
+export function getTitleOutdent(title: string): number {
   const [firstCharacter = ""] = title;
-  const bearing = SIDE_BEARINGS.find(([pattern]) => pattern.test(firstCharacter))?.[1] ?? 0;
-  return singleLine || bearing <= MAX_MULTILINE_OUTDENT ? bearing : 0;
+  return SIDE_BEARINGS.find(([pattern]) => pattern.test(firstCharacter))?.[1] ?? 0;
 }

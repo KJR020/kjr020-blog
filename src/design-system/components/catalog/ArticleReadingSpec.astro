@@ -138,12 +138,12 @@ const logLikelihood = String.raw`\log L(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi)
       <li>
         <strong>コード・表</strong>
         <ul>
-          <li>Wide lane(記事内部の9 / 9)へ置く
+          <li>内容が短くても、本文と同じ幅まで広げる</li>
+          <li>本文に収まらないときだけ、Wide lane(記事内部の9 / 9)まで広げる
             <ul>
               <li>横方向の情報量が意味を持つため</li>
             </ul>
           </li>
-          <li>表は、列が少なくても本文と同じ幅まで広げる</li>
         </ul>
       </li>
       <li>
@@ -177,8 +177,8 @@ const logLikelihood = String.raw`\log L(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi)
         </div>
         <div class="lane lane-wide">
           <span>Wide lane · 9 / 9</span>
-          <strong>コード・表</strong>
-          <p>コードと、本文より広い表には、記事内部の全幅を使う。</p>
+          <strong>横に長いコード・表</strong>
+          <p>本文に収まらないコードと表には、記事内部の全幅を使う。</p>
         </div>
         <aside class="lane lane-rail">
           <span>シェルの13〜16列</span>

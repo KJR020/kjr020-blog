@@ -99,7 +99,19 @@ describe("cleanScrapboxDescription", () => {
     ["画像だけの括弧は取り除く", "[https://scrapbox.io/files/a.png] 本文", "本文"],
     ["アイコン記法は取り除く", "推論を実行する [KJR020.icon]", "推論を実行する"],
     ["裸のURLは取り除く", "参照 https://example.com/x 終わり", "参照 終わり"],
-    ["連続する空白を1つにまとめる", "a   b\n c", "a b c"],
+    ["連続する空白を1つにまとめる", "a   b", "a b"],
+    [
+      "行の切れ目に「／」を入れる",
+      "公開されているLLM\n Metaのモデル",
+      "公開されているLLM／Metaのモデル",
+    ],
+    ["句点で終わる行の後には「／」を入れない", "試した。\n速い", "試した。速い"],
+    ["欧文の句点で終わる行の後は、空白を入れる", "It works.\nFast", "It works. Fast"],
+    [
+      "記法を取り除いて空になった行は飛ばす",
+      "本文\n[https://example.com/a.png]\n続き",
+      "本文／続き",
+    ],
     ["コード記法は記号だけを外す", "クレーム `aud` の意味", "クレーム aud の意味"],
     ["タグは取り除く", "古い機械の音 #DTM", "古い機械の音"],
     ["語の中の#は残す", "C#とF#の比較", "C#とF#の比較"],
@@ -112,6 +124,7 @@ describe("cleanScrapboxDescription", () => {
   it.each([
     ["区切りの前にあるタイトルを取り除く", "16 machines — 古い機械の音", "古い機械の音"],
     ["タイトルだけの説明は空にする", "16 machines", ""],
+    ["タイトルだけの1行目は取り除く", "16 machines\n古い機械の音", "古い機械の音"],
     ["文の一部であるタイトルは残す", "16 machinesの音", "16 machinesの音"],
   ])("%s", (_case, input, expected) => {
     expect(cleanScrapboxDescription(input, "16 machines")).toBe(expected);

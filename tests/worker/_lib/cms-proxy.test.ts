@@ -105,7 +105,7 @@ describe("fetchPages", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.pages).toHaveLength(1);
-    expect(result.pages[0].description).toBe("1行目 2行目 3行目");
+    expect(result.pages[0].description).toBe("1行目\n2行目\n3行目");
     expect(result.pages[0].imageUrl).toBe("https://example.com/img.png");
     expect(result.pages[0].updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(result.pages[0].url).toContain(encodeURIComponent("テストページ"));

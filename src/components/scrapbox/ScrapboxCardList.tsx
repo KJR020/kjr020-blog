@@ -30,10 +30,24 @@ const URL_PATTERN = /https?:\/\/\S+/g;
 
 /**
  * Cosenseの記法（リンク、装飾、アイコン、コード、タグ、URL）を、一覧で読める平文へ変換する。
- * titleを渡すと、冒頭で繰り返されるタイトルを取り除く。
+ * 元の行の切れ目は「／」で示す。titleを渡すと、冒頭で繰り返されるタイトルを取り除く。
  */
 export function cleanScrapboxDescription(text: string, title = ""): string {
-  const plain = text
+  return text
+    .split("\n")
+    .map((line, index) => cleanScrapboxLine(line, index === 0 ? title : ""))
+    .filter((line) => line !== "")
+    .reduce((joined, line) => joined + lineSeparatorAfter(joined) + line, "");
+}
+
+/** 文や語句が約物で終わっていれば、切れ目が読み取れるため「／」を入れない */
+function lineSeparatorAfter(text: string): string {
+  if (text === "" || /[。、．，！？：」』）]$/.test(text)) return "";
+  return /[.,!?:]$/.test(text) ? " " : "／";
+}
+
+function cleanScrapboxLine(line: string, title: string): string {
+  const plain = line
     .replace(/\[[^\]]*\.icon(?:\*\d+)?\]/g, "")
     .replace(/\[[*/\-_!#%]+\s+([^\]]*)\]/g, "$1")
     .replace(/\[([^\]]*)\]/g, (_match, inner: string) => inner.replace(URL_PATTERN, ""))

@@ -855,3 +855,61 @@ for (const tag of ["h2", "h3"]) {
     expect(gap).toBeLessThanOrEqual(0.5);
   });
 }
+
+for (const width of [375, 768, 1024, 1280, 1600]) {
+  test(`幅${width}pxの画面で、短いコードの枠の右端を本文に揃える`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(articlePath);
+
+    const content = page.locator(".article-reading-content");
+    const paragraph = await content.locator(":scope > p").first().boundingBox();
+    const code = await content.locator(":scope > .article-code-example pre").first().boundingBox();
+
+    expect(code?.width).toBeCloseTo(paragraph?.width ?? 0, 0);
+  });
+}
+
+test("本文に収まらないコードの枠は、記事の幅までで止める", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(articlePath);
+
+  const widths = await page.locator(".article-reading-content").evaluate((content) => {
+    const code = content.querySelector(":scope > .article-code-example pre > code");
+    if (!code) throw new Error("コードがありません");
+    code.textContent = "x".repeat(400);
+    const frame = code.closest(".article-code-example")?.getBoundingClientRect().width;
+    return { frame, article: content.getBoundingClientRect().width };
+  });
+
+  expect(widths.frame).toBeCloseTo(widths.article, 0);
+});
+
+test("題名が2行になっても、2行目を罫線の左端より左へ出さない", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(articlePath);
+
+  const { header, lines } = await page.locator(".post-title").evaluate((title) => {
+    // 固定記事の題名は左へ出す量が小さく、差が誤差に埋もれる。「で始まる題名と同じ量にする
+    title.style.setProperty("--title-outdent", "0.15em");
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    return {
+      header: title.closest("header")?.getBoundingClientRect().left ?? 0,
+      lines: [...range.getClientRects()].map(({ left, top }) => ({ left, top: Math.round(top) })),
+    };
+  });
+  const firstTop = Math.min(...lines.map(({ top }) => top));
+  const following = lines.filter(({ top }) => top > firstTop);
+
+  expect(following.length).toBeGreaterThan(0);
+  expect(Math.min(...following.map(({ left }) => left))).toBeGreaterThanOrEqual(header - 0.5);
+});
+
+test("見出しの中のコードには枠を付けず、文中のコードは行ごとに枠を閉じる", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const content = page.locator(".article-reading-content");
+  await expect(content.locator("h4 > code")).toHaveCSS("border-top-width", "0px");
+  await expect(content.locator("h4 > code")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(content.locator("p > code").first()).toHaveCSS("box-decoration-break", "clone");
+});

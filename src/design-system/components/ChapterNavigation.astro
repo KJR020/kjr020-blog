@@ -1,7 +1,7 @@
 ---
 import { type DesignSystemPageId, designSystemPages } from "../navigation";
 
-/** 章を移る行。概要を1列目、5つの章を5列目から置き、Headerの移動先と左端を揃える */
+/** 章を移る行。概要と5つの章を等間隔に並べる */
 interface Props {
   current: DesignSystemPageId;
 }
@@ -74,15 +74,6 @@ const { current } = Astro.props;
   @media (min-width: 64rem) {
     .chapter-nav {
       padding-block-end: var(--phi-3);
-    }
-
-    /* 16列のうち4列と、その右の列間を空けると、次の項目が5列目の左端から始まる */
-    .chapter-nav__list > :first-child {
-      flex: 0 0 calc((100% + var(--grid-gutter)) / 4 - var(--phi-1));
-    }
-
-    .chapter-nav__list > :first-child > a {
-      inline-size: max-content;
     }
   }
 </style>
