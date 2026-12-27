@@ -12,6 +12,8 @@ import type { MobileTOCProps } from "./types";
 export function MobileTOC({ headings, locale, activeId, onItemClick }: MobileTOCProps) {
   const text = messages[locale].article;
   const [isOpen, setIsOpen] = useState(false);
+  // 上の階層がない目次で字下げすると、すべての項目が枠の左端の線から離れる
+  const hasH2 = headings.some((heading) => heading.level === 2);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -63,7 +65,7 @@ export function MobileTOC({ headings, locale, activeId, onItemClick }: MobileTOC
           <ul className="space-y-1 text-sm">
             {headings.map((heading) => {
               const isActive = activeId === heading.id;
-              const isH3 = heading.level === 3;
+              const isNested = hasH2 && heading.level === 3;
 
               return (
                 <li key={heading.id}>
@@ -74,7 +76,7 @@ export function MobileTOC({ headings, locale, activeId, onItemClick }: MobileTOC
                     className={cn(
                       "block rounded-sm py-2 transition-colors duration-200",
                       "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isH3 && "pl-4",
+                      isNested && "pl-4",
                       isActive ? "text-foreground font-medium" : "text-muted-foreground",
                     )}
                   >
