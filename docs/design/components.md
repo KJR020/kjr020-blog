@@ -146,6 +146,22 @@ Scrapbox Card Listは、Cosenseのメモを、索引の行として並べる。�
 - **取得に失敗したとき**
   - 文言と操作は[UIライティングガイドラインの状態メッセージ](ui-writing-guidelines.md#状態メッセージ)に従う
 
+### Comments
+
+Commentsは、記事の終わりに置くコメント欄である。外部サービスのGiscusで表示するが、色、書体、罫線、Buttonの見た目はサイトの部品に合わせる。記事を読み終えた場所で、別のサイトの画面に見えないようにするため。
+
+- **ログイン前**
+  - 書けない入力欄を表示せず、案内の文とログインのButtonだけを並べる
+- **ログイン後**
+  - 入力欄を1つの枠で囲み、入力中は枠の全体に`--ring`の輪郭を付ける
+- **コメント**
+  - 記事一覧と同じく、枠で囲まずに罫線で区切る
+  - コメントが1件もないときは、件数と並び順を表示しない
+- **リアクション**
+  - 件数とButtonを左端から1行に並べ、収まらないときは折り返す
+- **仕組み**
+  - サイトの見た目を適用する方法は[コメント機能](../architecture/comment-architecture.md#見た目)に従う
+
 ### Kuri
 
 Kuriの見た目と置くページは[ページ内のマスコット](design-system.md#ページ内のマスコット)に、動きは[キャラクターのモーション](design-system.md#キャラクターのモーション)に従う。
@@ -159,4 +175,5 @@ Kuriの見た目と置くページは[ページ内のマスコット](design-sys
 - [CommandPalette.tsx](../../src/components/search/CommandPalette.tsx) - Command Palette
 - [MobileMenu.tsx](../../src/components/MobileMenu.tsx) - Mobile Menu
 - [src/components/toc/](../../src/components/toc/) - Table of Contents
+- [comments-theme.css](../../src/styles/comments-theme.css) - Commentsの見た目
 - [ScrapboxCardList.tsx](../../src/components/scrapbox/ScrapboxCardList.tsx) - Scrapbox Card List

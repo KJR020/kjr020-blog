@@ -13,8 +13,8 @@ function fontFace(file: string, unicodeRange: string, weight = 400): string {
   return `@font-face{font-family:"Test";src:url("/_astro/fonts/${file}") format("woff2");font-display:swap;unicode-range:${unicodeRange};font-weight:${weight};}`;
 }
 
-/** 書体の宣言を持つCSSを出力するビルドを行い、キャッシュの期限が付いたパスを返す */
-async function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
+/** 書体の宣言を持つCSSを出力するビルドを行い、指定のヘッダーが付いたパスを返す */
+async function buildAndReadPaths(fontFaces: string[], header: string): Promise<string[]> {
   const outputDir = await mkdtemp(path.join(tmpdir(), "asset-cache-headers-"));
   try {
     await mkdir(path.join(outputDir, "_astro"));
@@ -27,12 +27,25 @@ async function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
     const headers = await readFile(path.join(outputDir, "_headers"), "utf8");
     return headers
       .split(/\n(?=\/)/)
-      .filter((rule) => rule.includes(`\n  Cache-Control: ${CACHE_CONTROL}`))
+      .filter((rule) => rule.includes(`\n  ${header}`))
       .map((rule) => rule.split("\n", 1).join());
   } finally {
     await rm(outputDir, { recursive: true });
   }
 }
+
+function buildAndReadCachedPaths(fontFaces: string[]): Promise<string[]> {
+  return buildAndReadPaths(fontFaces, `Cache-Control: ${CACHE_CONTROL}`);
+}
+
+it("コメント欄のCSSと書体だけを、Giscusから読み込めるようにする", async () => {
+  const paths = await buildAndReadPaths(
+    [latinFont],
+    "Access-Control-Allow-Origin: https://giscus.app",
+  );
+
+  expect(paths).toEqual(["/comments/*", "/_astro/fonts.*.css", "/_astro/fonts/*"]);
+});
 
 it("CSS、JavaScript、縮小した画像、検索の索引、英数字を含む書体だけに、期限を付ける", async () => {
   const paths = await buildAndReadCachedPaths([
