@@ -32,6 +32,16 @@ describe("TOCList", () => {
     }
   });
 
+  it("H2の下のH3だけを字下げし、H3しかない目次では字下げしない", () => {
+    const child = { id: "child", text: "小見出し", level: 3 as const };
+    const { container, rerender } = render(<TOCList headings={[...headings, child]} activeId="" />);
+    const childLink = () => container.querySelector('a[href="#child"]');
+    expect(childLink()).toHaveClass("pl-7");
+
+    rerender(<TOCList headings={[child]} activeId="" />);
+    expect(childLink()).not.toHaveClass("pl-7");
+  });
+
   it("現在位置の更新ではページを動かさず、目次の内部だけをスクロールする", async () => {
     const scrollIntoView = vi.fn();
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {

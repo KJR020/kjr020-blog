@@ -810,3 +810,48 @@ test("コピーのボタンは、横に長いコードの文字を隠さない",
   expect(button.bottom).toBeLessThanOrEqual(code.top + 0.5);
   expect(Math.abs(button.center - language.center)).toBeLessThanOrEqual(2);
 });
+
+test("引用の最後にコードがあるとき、コードの下を文章の上と同じだけ空ける", async ({ page }) => {
+  await page.goto(articlePath);
+  const quote = page.locator(".prose blockquote").filter({ has: page.locator("pre") });
+
+  const { above, below } = await quote.evaluate((element) => {
+    const frame = element.getBoundingClientRect();
+    const [text, code] = ["p", "pre"].map(
+      (selector) => element.querySelector(selector)?.getBoundingClientRect() as DOMRect,
+    );
+    return { above: text.top - frame.top, below: frame.bottom - code.bottom };
+  });
+  expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+});
+
+test("Footerの案内文を、狭い画面で文節の途中から折り返さない", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(articlePath);
+
+  const lines = await page
+    .locator(".site-footer__legal p")
+    .last()
+    .evaluate((element) => {
+      const text = element.firstChild as Text;
+      const range = document.createRange();
+      const start = text.data.indexOf("詳しくは");
+      range.setStart(text, start);
+      range.setEnd(text, start + "詳しくは".length);
+      return range.getClientRects().length;
+    });
+  expect(lines).toBe(1);
+});
+
+for (const tag of ["h2", "h3"]) {
+  test(`${tag}から始まる記事で、最初の見出しの上に余分な余白を付けない`, async ({ page }) => {
+    await page.goto(articlePath);
+    const gap = await page.locator(".article-reading-content").evaluate((content, name) => {
+      const heading = document.createElement(name);
+      heading.textContent = "最初の見出し";
+      content.prepend(heading);
+      return heading.getBoundingClientRect().top - content.getBoundingClientRect().top;
+    }, tag);
+    expect(gap).toBeLessThanOrEqual(0.5);
+  });
+}

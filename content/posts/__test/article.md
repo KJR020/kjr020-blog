@@ -66,6 +66,12 @@ flowchart LR
     Markdown --> Build --> HTML
 ```
 
+> 引用の終わりにコードを置きます。
+>
+> ```text
+> layouts/_default/_markup
+> ```
+
 ## まとめ
 
 記事ページの機能を、実際の記事内容から独立して検証します。

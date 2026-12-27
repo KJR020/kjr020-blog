@@ -91,7 +91,8 @@
   color: hsl(142 76% 36%);
 }
 
-.copy-status {
+/* 親も指定して、段落の余白(.prose p)に勝たせる。空のときも余白が残ると、引用の中のコードの下が空く */
+.article-code-example > .copy-status {
   min-block-size: 0;
   margin: 0;
   padding-inline: var(--phi-0);
