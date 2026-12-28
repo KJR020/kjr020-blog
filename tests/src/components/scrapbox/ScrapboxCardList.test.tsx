@@ -125,6 +125,11 @@ describe("cleanScrapboxDescription", () => {
     ["区切りの前にあるタイトルを取り除く", "16 machines — 古い機械の音", "古い機械の音"],
     ["タイトルだけの説明は空にする", "16 machines", ""],
     ["タイトルだけの1行目は取り除く", "16 machines\n古い機械の音", "古い機械の音"],
+    [
+      "画像だけの行の次にあるタイトルも取り除く",
+      "[https://example.com/a.png]\n16 machines — 古い機械の音",
+      "古い機械の音",
+    ],
     ["文の一部であるタイトルは残す", "16 machinesの音", "16 machinesの音"],
   ])("%s", (_case, input, expected) => {
     expect(cleanScrapboxDescription(input, "16 machines")).toBe(expected);

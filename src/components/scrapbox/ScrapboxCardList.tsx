@@ -35,7 +35,9 @@ const URL_PATTERN = /https?:\/\/\S+/g;
 export function cleanScrapboxDescription(text: string, title = ""): string {
   return text
     .split("\n")
-    .map((line, index) => cleanScrapboxLine(line, index === 0 ? title : ""))
+    .map(cleanScrapboxLine)
+    .filter((line) => line !== "")
+    .map((line, index) => (index === 0 ? removeLeadingTitle(line, title) : line))
     .filter((line) => line !== "")
     .reduce((joined, line) => joined + lineSeparatorAfter(joined) + line, "");
 }
@@ -46,18 +48,22 @@ function lineSeparatorAfter(text: string): string {
   return /[.,!?:]$/.test(text) ? " " : "／";
 }
 
-function cleanScrapboxLine(line: string, title: string): string {
-  const plain = line
-    .replace(/\[[^\]]*\.icon(?:\*\d+)?\]/g, "")
-    .replace(/\[[*/\-_!#%]+\s+([^\]]*)\]/g, "$1")
-    .replace(/\[([^\]]*)\]/g, (_match, inner: string) => inner.replace(URL_PATTERN, ""))
-    .replace(URL_PATTERN, "")
-    // 行の途中で切れた説明には、閉じていない括弧が残る
-    .replace(/[[\]`]/g, "")
-    .replace(/(^|\s)#\S+/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
+function cleanScrapboxLine(line: string): string {
+  return (
+    line
+      .replace(/\[[^\]]*\.icon(?:\*\d+)?\]/g, "")
+      .replace(/\[[*/\-_!#%]+\s+([^\]]*)\]/g, "$1")
+      .replace(/\[([^\]]*)\]/g, (_match, inner: string) => inner.replace(URL_PATTERN, ""))
+      .replace(URL_PATTERN, "")
+      // 行の途中で切れた説明には、閉じていない括弧が残る
+      .replace(/[[\]`]/g, "")
+      .replace(/(^|\s)#\S+/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+}
 
+function removeLeadingTitle(plain: string, title: string): string {
   if (!title || !plain.startsWith(title)) return plain;
   const rest = plain.slice(title.length);
   // 「16 machinesの音」のように文の一部であるタイトルは残す

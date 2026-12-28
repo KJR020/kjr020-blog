@@ -905,6 +905,43 @@ test("題名が2行になっても、2行目を罫線の左端より左へ出さ
   expect(Math.min(...following.map(({ left }) => left))).toBeGreaterThanOrEqual(header - 0.5);
 });
 
+test("一覧の題名が2行になっても、1行目の字と2行目の左端を罫線に揃える", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/posts");
+
+  const { left, outdent, lines } = await page.locator(".page-hero__title").evaluate((title) => {
+    const text = title.querySelector(".page-hero__title-mask > span");
+    if (!text) throw new Error("題名がありません");
+    text.textContent = "Posts Posts Posts Posts";
+    title.style.setProperty("--title-outdent", "0.15em");
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    return {
+      left: title.closest(".page-hero__content")?.getBoundingClientRect().left ?? 0,
+      outdent: Number.parseFloat(getComputedStyle(title).fontSize) * 0.15,
+      lines: [...range.getClientRects()].map((rect) => rect.left),
+    };
+  });
+
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines[0]).toBeCloseTo(left - outdent, 0);
+  for (const line of lines.slice(1)) expect(line).toBeCloseTo(left, 0);
+});
+
+test("リンクの中や小さい見出しでも、見出しの中のコードには枠を付けない", async ({ page }) => {
+  await page.goto(articlePath);
+
+  const borders = await page.locator(".article-reading-content").evaluate((content) =>
+    ['<h2><a href="#x"><code>a</code></a></h2>', "<h5><code>b</code></h5>"].map((html) => {
+      content.insertAdjacentHTML("beforeend", html);
+      const code = content.lastElementChild?.querySelector("code");
+      return code && getComputedStyle(code).borderTopWidth;
+    }),
+  );
+
+  expect(borders).toEqual(["0px", "0px"]);
+});
+
 test("見出しの中のコードには枠を付けず、文中のコードは行ごとに枠を閉じる", async ({ page }) => {
   await page.goto(articlePath);
 

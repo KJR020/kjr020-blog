@@ -94,8 +94,6 @@ const {
 
   .page-hero__title {
     margin: 0;
-    /* 先頭の字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
-    margin-inline-start: calc(-1 * var(--title-outdent));
     font-size: var(--text-page-title);
   }
 
@@ -150,6 +148,11 @@ const {
     overflow: clip;
     overflow-clip-margin: 0.12em;
     padding-block-end: 0.06em;
+  }
+
+  /* 先頭の字の左端を罫線の左端へ揃える。題名全体を動かすと、折り返した行が罫線より左へ出る */
+  .page-hero__title-mask > span {
+    text-indent: calc(-1 * var(--title-outdent));
   }
 
   .page-hero__description {

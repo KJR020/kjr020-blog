@@ -142,7 +142,7 @@
 }
 
 /* 見出しの大きさでは枠がボタンに見えるため、等幅の書体だけで区別する */
-.prose :is(h2, h3, h4) > code {
+.prose :is(h2, h3, h4, h5, h6) code {
   margin-inline: 0;
   padding: 0;
   border: 0;
