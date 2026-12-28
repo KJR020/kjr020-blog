@@ -1,0 +1,392 @@
+/*
+ * コメント欄(Giscus)の見た目。別のサイトのiframeの中で読み込まれるため、ページのCSSは届かない。
+ * commentTheme.tsが、書体の@importとglobals.cssのトークンを前に付けて出力する。
+ */
+
+main {
+  --color-fg-default: var(--foreground);
+  --color-fg-muted: var(--muted-foreground);
+  --color-fg-subtle: var(--muted-foreground);
+  --color-canvas-default: var(--background);
+  --color-canvas-overlay: var(--popover);
+  --color-canvas-inset: var(--secondary);
+  --color-canvas-subtle: var(--secondary);
+  --color-border-default: var(--border);
+  --color-border-muted: var(--border);
+  --color-neutral-muted: var(--secondary);
+  --color-accent-fg: var(--link);
+  --color-accent-emphasis: var(--foreground);
+  --color-accent-muted: var(--border-strong);
+  --color-accent-subtle: var(--secondary);
+  --color-success-fg: var(--callout-tip);
+  --color-attention-fg: var(--callout-warning);
+  --color-attention-muted: var(--callout-warning);
+  --color-attention-subtle: var(--secondary);
+  --color-danger-fg: var(--destructive);
+  --color-danger-muted: var(--destructive);
+  --color-danger-subtle: var(--secondary);
+  --color-social-reaction-bg-hover: var(--secondary);
+  --color-social-reaction-bg-reacted-hover: var(--secondary);
+
+  --color-btn-text: var(--foreground);
+  --color-btn-bg: var(--background);
+  --color-btn-border: var(--border-strong);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: var(--secondary);
+  --color-btn-hover-border: var(--border-strong);
+  --color-btn-active-bg: var(--secondary);
+  --color-btn-active-border: var(--border-strong);
+  --color-btn-primary-text: var(--primary-foreground);
+  --color-btn-primary-bg: var(--primary);
+  --color-btn-primary-border: transparent;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: var(--foreground-soft);
+  --color-btn-primary-hover-border: transparent;
+  --color-btn-primary-selected-bg: var(--foreground-soft);
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: var(--muted-foreground);
+  --color-btn-primary-disabled-bg: var(--secondary);
+  --color-btn-primary-disabled-border: transparent;
+
+  --color-prettylights-syntax-comment: var(--muted-foreground);
+  --color-prettylights-syntax-constant: var(--link);
+  --color-prettylights-syntax-constant-other-reference-link: var(--link);
+  --color-prettylights-syntax-entity: var(--callout-warning);
+  --color-prettylights-syntax-entity-tag: var(--callout-tip);
+  --color-prettylights-syntax-keyword: var(--callout-danger);
+  --color-prettylights-syntax-string: var(--callout-note);
+  --color-prettylights-syntax-string-regexp: var(--callout-note);
+  --color-prettylights-syntax-variable: var(--callout-warning);
+  --color-prettylights-syntax-storage-modifier-import: var(--foreground);
+  --color-prettylights-syntax-markup-bold: var(--foreground);
+  --color-prettylights-syntax-markup-italic: var(--foreground);
+  --color-prettylights-syntax-markup-list: var(--foreground);
+  --color-prettylights-syntax-markup-heading: var(--link);
+  --color-prettylights-syntax-markup-inserted-text: var(--callout-tip);
+  --color-prettylights-syntax-markup-deleted-text: var(--callout-danger);
+  --color-prettylights-syntax-markup-changed-text: var(--callout-warning);
+  --color-prettylights-syntax-meta-diff-range: var(--link);
+
+  --font-family-monospace: var(--font-mono);
+
+  /* iframeの高さはmainに合わせて決まる。リアクションを選ぶ吹き出しの下端(175px)が切れない高さを保つ */
+  min-block-size: 180px;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-content);
+  line-height: 1.7;
+}
+
+/* Giscusの基本のCSSに詳細度で勝たせるため、全体をIDで囲む */
+#__next {
+  :is(a, button, summary, [role="button"]):focus-visible {
+    outline-color: var(--ring);
+  }
+
+  /* ---------- リアクション: 件数とボタンを左端から1行に並べる ---------- */
+  .gsc-main {
+    gap: var(--phi-1);
+  }
+
+  .gsc-reactions {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--phi-neg1);
+  }
+
+  .gsc-reactions > div {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--phi-neg2);
+    margin-block-start: 0;
+  }
+
+  .gsc-reactions-count {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-body);
+    text-align: start;
+  }
+
+  .gsc-reactions-button,
+  .gsc-social-reaction-summary-item {
+    background: transparent;
+  }
+
+  .gsc-reactions-popover {
+    border-radius: 0.5rem;
+  }
+
+  /* ---------- 件数と並び順 ---------- */
+  .gsc-comments {
+    gap: var(--phi-1);
+  }
+
+  /* コメントが1件もないときは、件数と並び順を出さない */
+  .gsc-comments:has(> .gsc-timeline.hidden) > .gsc-header,
+  .gsc-left-header > em {
+    display: none;
+  }
+
+  .gsc-comments-count,
+  .gsc-replies-count {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-label);
+  }
+
+  .gsc-comments-count a,
+  .gsc-comment-author a,
+  .gsc-reply-author a {
+    text-decoration: none;
+  }
+
+  .BtnGroup {
+    gap: var(--phi-0);
+    background: none;
+    border: 0;
+  }
+
+  .BtnGroup-item,
+  .BtnGroup-item.BtnGroup-item--selected {
+    background: none;
+    border: 0;
+  }
+
+  .BtnGroup-item .btn {
+    padding-inline: 0;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-caption);
+  }
+
+  .BtnGroup-item .btn:hover {
+    background: none;
+    color: var(--foreground);
+  }
+
+  .BtnGroup-item--selected .btn {
+    color: var(--foreground);
+    font-weight: var(--font-weight-label);
+  }
+
+  /* ---------- コメント: 記事一覧と同じく、枠ではなく罫線で区切る ---------- */
+  .gsc-timeline {
+    gap: 0;
+    border-block-start: 1px solid var(--foreground);
+  }
+
+  .gsc-comment > div {
+    padding-block: var(--phi-0) var(--phi-neg2);
+    background: none;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  .gsc-comment-header {
+    padding: 0;
+  }
+
+  .gsc-comment-content {
+    padding: var(--phi-neg1) 0 var(--phi-0);
+  }
+
+  .gsc-comment-footer {
+    margin-block-end: var(--phi-neg1);
+  }
+
+  .gsc-comment-reactions {
+    margin-inline-start: 0;
+  }
+
+  .gsc-comment-replies-count {
+    margin-inline-end: 0;
+  }
+
+  .gsc-comment-author time,
+  .gsc-reply-author time {
+    font-size: var(--font-size-caption);
+  }
+
+  .gsc-replies {
+    padding-block-start: 0;
+    background: none;
+    border: 0;
+  }
+
+  .gsc-reply {
+    padding: var(--phi-neg1) 0 var(--phi-neg2);
+  }
+
+  /* 返信をつなぐ縦線を、30pxの顔写真の中央に通す */
+  .gsc-tl-line {
+    inset-inline-start: 14px;
+    inline-size: 1px;
+    background: var(--border);
+  }
+
+  .gsc-reply-box {
+    padding: var(--phi-neg1) 0;
+    border: 0;
+  }
+
+  .markdown {
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .markdown a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .pagination-loader-container {
+    background-image: none;
+  }
+
+  .pagination-loader-container button {
+    border-radius: 0.5rem;
+  }
+
+  /* ---------- 入力欄 ---------- */
+  .gsc-comment-box:not(.gsc-comment-box-is-reply) {
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  .gsc-comment-box-tabs {
+    background: none;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .gsc-comment-box-tabs > div:first-child {
+    display: flex;
+    gap: var(--phi-0);
+    margin: 0 var(--phi-0) -1px;
+  }
+
+  .gsc-comment-box-tabs > div:first-child button {
+    margin: 0;
+    padding: var(--phi-neg1) 0;
+    background: none;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    border-radius: 0;
+    font-size: var(--font-size-small);
+  }
+
+  .gsc-comment-box-tabs > div:first-child button.color-text-primary {
+    border-block-end-color: var(--foreground);
+    font-weight: var(--font-weight-label);
+  }
+
+  .gsc-comment-box-main {
+    margin: 0;
+  }
+
+  .gsc-comment-box-write,
+  .gsc-comment-box-textarea,
+  .gsc-comment-box-textarea-extras {
+    background: none;
+    border: 0;
+  }
+
+  /* 入力中の輪郭は、書く部分だけでなく枠の全体に付ける */
+  .gsc-comment-box-write:focus-within {
+    box-shadow: none;
+  }
+
+  .gsc-comment-box:has(textarea:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 1px var(--ring);
+  }
+
+  .gsc-comment-box-textarea {
+    padding: var(--phi-0);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .gsc-comment-box-textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .gsc-comment-box-preview {
+    padding: var(--phi-0);
+    border: 0;
+  }
+
+  .gsc-comment-box-bottom {
+    margin: 0;
+    padding: var(--phi-neg1) var(--phi-0) var(--phi-0);
+  }
+
+  .btn {
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .btn-primary {
+    margin-inline-start: 0;
+    padding: 0.45rem 1rem;
+  }
+
+  .gsc-comment-box-buttons .btn svg {
+    margin-inline-end: 0.25rem;
+  }
+
+  /* ---------- ログイン前: 書けない入力欄を出さず、案内とボタンだけを並べる ---------- */
+  .gsc-comment-box:has(textarea:disabled) {
+    .gsc-comment-box-tabs,
+    .gsc-comment-box-textarea-extras {
+      display: none;
+    }
+
+    .gsc-comment-box-main {
+      flex: 1 1 16rem;
+    }
+
+    .gsc-comment-box-bottom {
+      padding: 0;
+    }
+
+    /* 案内の文は、入力欄のプレースホルダーとして出力される */
+    textarea {
+      display: block;
+      min-block-size: 0;
+      padding: 0;
+      color: var(--muted-foreground);
+      font-size: 0.8125rem;
+      text-wrap: pretty;
+      word-break: auto-phrase;
+      cursor: default;
+      resize: none;
+      field-sizing: content;
+    }
+  }
+
+  .gsc-comment-box:not(.gsc-comment-box-is-reply):has(textarea:disabled) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--phi-neg1) var(--phi-1);
+    padding-block: var(--phi-0);
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  /* 続くコメントがなければ、区切る相手のない下の罫線をなくす */
+  .gsc-comments:has(> .gsc-timeline.hidden) .gsc-comment-box:has(textarea:disabled) {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+}

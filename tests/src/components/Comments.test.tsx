@@ -22,6 +22,7 @@ async function findGiscusUrl(container: HTMLElement): Promise<URL> {
 describe("Comments", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
+    document.documentElement.classList.remove("dark");
   });
 
   it("ページのパスに一致するスレッドだけを、Giscusに探させる", async () => {
@@ -47,5 +48,22 @@ describe("Comments", () => {
 
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     expect((await findGiscusUrl(container)).pathname).toBe(widgetPath);
+  });
+
+  it.each([
+    { scheme: "light", siteClass: "" },
+    { scheme: "dark", siteClass: "dark" },
+  ])("サイトの配色が$schemeの場合、公開中のサイトにある同じ配色のCSSを使う", async ({
+    scheme,
+    siteClass,
+  }) => {
+    document.documentElement.className = siteClass;
+
+    const { container } = render(<Comments {...giscusSettings} locale="ja" />);
+
+    await waitFor(async () => {
+      const { searchParams } = await findGiscusUrl(container);
+      expect(searchParams.get("theme")).toBe(`https://kjr020.dev/comments/${scheme}.css`);
+    });
   });
 });
