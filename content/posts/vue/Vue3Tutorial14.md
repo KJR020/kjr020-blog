@@ -1,34 +1,35 @@
 +++
-title = 'Vue3Tutorial14'
+title = 'Vue 3チュートリアル Step 14 スロット'
 date = 2024-10-11T22:50:50+09:00
 draft = false
 tags = ['Vue']
+description = 'Vue 3の公式チュートリアルのStep 14で学習した、親コンポーネントから子コンポーネントにコンテンツを挿入するスロットの使い方。'
 +++
 
-今回は、Vue3のチュートリアルのStep14の`slot`についてです
+今回はVue 3のチュートリアルのStep 14の`slot`についてです。
 
 <https://ja.vuejs.org/tutorial/#step-14>
 
-## Slotとは
+## スロットとは
 
-スロットは, 親コンポーネントから子コンポーネントにコンテンツを挿入するための機能です。
-スロットを経由して、親コンポーネントから子コンポーネントにコンテンツを挿入することができます。
+スロットは親コンポーネントから子コンポーネントにコンテンツを挿入するための機能です。
 
-## Slotの使い方
+## スロットの使い方
 
-Slotは`<slot>`タグを使うことで、親コンポーネントから子コンポーネントにコンテンツを挿入することができます。
+子コンポーネントで`<slot>`タグを使うと、親コンポーネントからコンテンツを挿入できます。
 
 ```vue
-// ChildComponent.vue
+<!-- ChildComponent.vue -->
 <template>
-  <slot>Fallback Content</slot> <!-- Fallback Content:親コンポーネントからコンテンツが渡されなかった場合に表示されるデフォルトのコンテンツ -->
+  <!-- Fallback Content: 親コンポーネントからコンテンツが渡されなかった場合に表示されるデフォルトのコンテンツ -->
+  <slot>Fallback Content</slot>
 </template>
 ```
 
 親コンポーネントで`<ChildComponent>`タグで囲んだ部分が、`<slot>`タグに挿入されます。
 
 ```vue
-// App.vue
+<!-- App.vue -->
 <script setup>
 import { ref } from 'vue'
 import ChildComponent from './ChildComponent.vue'
@@ -43,4 +44,4 @@ const msg = ref("Hello, from parent!")
 </template>
 ```
 
-ここまで、Vue3のチュートリアルのStep14の`slot`についてでした。
+ここまで、Vue 3のチュートリアルのStep 14の`slot`についてでした。

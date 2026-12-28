@@ -3,58 +3,54 @@ title = 'Terraform入門してみる'
 date = 2025-04-19T05:52:35+09:00
 draft = false
 tags = ['Terraform']
+description = '業務で使うことになったTerraformの概要を掴むために、公式チュートリアルでnginxのコンテナを起動してみました。'
 +++
 
 ## 経緯
 
 今回はTerraformに入門する記事です。
 
-目的としては、Terraformの概要を掴むことです。
-動機としては、「近々業務でTerraformを使うことになったため、概要を掴みたい」というものです。
-アプリケーションの環境を構築するわけではなく、負荷試験のリクエストを送るための環境を構築する。
-そのため、基本的な文法を抑えること/動作を確認することで雰囲気を掴むことを目指しています。
+目的はTerraformの概要を掴むことです。動機は「近々業務でTerraformを使うことになったため、概要を掴みたい」というものです。アプリケーションの環境を構築するわけではなく、負荷試験のリクエストを送るための環境を構築します。そのため、基本的な文法を押さえることと動作を確認することで、雰囲気を掴むことを目指しています。
 
-まずTerraformとは何か？について調べます。
+まず、Terraformとは何かについて調べます。
 
-### Terraformとは？
+## Terraformとは
 
-TerraformはHashiCorp社のIaC(Infrastructure as Code)のツールです。
-マルチクラウドに対応しAWS, Azure, GCPなど、1,000以上のプロバイダーに対応しています。
+TerraformはHashiCorp社のIaC（Infrastructure as Code）のツールです。マルチクラウドで使え、AWS、Azure、GCPなど、1,000以上のプロバイダーに対応しています。
 
-Terraformの主な利点：
+Terraformの主な利点は次のとおりです。
+
 - コードとしてインフラを管理（バージョン管理可能）
 - 宣言的な記述方式（何をしたいかを記述）
 - マルチクラウド対応
 - 再利用可能なモジュール
 - 状態管理による整合性の確保
 
-Terraformをdockerで動かして、nginxを起動するチュートリアルを試してみます。
+TerraformでDockerのコンテナを作成し、nginxを起動するチュートリアルを試してみます。
 
-<https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli>
-
+<https://developer.hashicorp.com/terraform/tutorials/docker-get-started/docker-build>
 
 ## インストール
 
-brewでインストール可能です。
-注意点としては、リポジトリに`hashicorp/terraform`を追加する必要があります
+brewでインストール可能です。注意点として、リポジトリに`hashicorp/tap`を追加する必要があります。
 
-``` bash
-brew tap hashicorp/terraform
-brew install terraform
+```bash
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform
 ```
 
 `terraform -help`で動作確認したら、インストール完了です。
 
 ## tfファイルの作成
 
-次に`main.tf`ファイルを作成します。
+次に、`main.tf`ファイルを作成します。
 
-```
+```text
 terraform-nginx/
-├── main.tf
+└── main.tf
 ```
 
-`main.tf`の内容は以下のような内容です。(公式チュートリアルそのまま)
+`main.tf`の内容は次のとおりです（公式チュートリアルそのまま）。
 
 ```terraform
 terraform {
@@ -84,26 +80,28 @@ resource "docker_container" "nginx" {
 }
 ```
 
-tfファイルには、
-terraform, provider, resourceの3つのセクションがあります。
+tfファイルには`terraform`、`provider`、`resource`の3つのセクションがあります。
 
-### 各セクションの説明
+### terraformセクション
 
-#### terraform セクション
-このセクションでは、Terraformの設定を指定します。ここでは、使用するプロバイダーとそのバージョンを定義しています。`required_providers`ブロックでは、使用するプロバイダーの情報を記述します。
+このセクションではTerraformの設定を指定します。ここでは、使用するプロバイダーとそのバージョンを定義しています。`required_providers`ブロックでは、使用するプロバイダーの情報を記述します。
 
-#### provider セクション
-プロバイダーとは、特定のインフラストラクチャ（AWS、GCP、Azureなど）やサービスとTerraformを連携させるためのプラグインです。ここではDockerプロバイダーを使用しています。空のブロックは、デフォルト設定で使用することを意味します。
+### providerセクション
 
-#### resource セクション
-リソースは、管理するインフラストラクチャの要素を定義します。ここでは2つのリソースを定義しています：
-1. `docker_image` - Nginxのイメージを取得
-2. `docker_container` - そのイメージを使用してコンテナを作成し、ポートマッピングを設定
+プロバイダーとは特定のインフラストラクチャ（AWS、GCP、Azureなど）やサービスと、Terraformを連携させるためのプラグインです。ここではDockerプロバイダーを使用しています。空のブロックはデフォルト設定で使用することを意味します。
+
+### resourceセクション
+
+リソースは、管理するインフラストラクチャの要素を定義します。ここでは次の2つのリソースを定義しています。
+
+1. `docker_image`: nginxのイメージを取得
+2. `docker_container`: そのイメージを使用してコンテナを作成し、ポートマッピングを設定
 
 ## Terraformの初期化と実行
 
 ### 初期化
-作成したディレクトリで以下のコマンドを実行し、Terraformを初期化します：
+
+作成したディレクトリで次のコマンドを実行し、Terraformを初期化します。
 
 ```bash
 terraform init
@@ -113,17 +111,15 @@ terraform init
 
 ### 適用
 
-実際に適用します：
+実際に適用します。
 
 ```bash
 terraform apply
 ```
 
-確認を求められるので「yes」と入力します。
+確認を求められるので、「yes」と入力します。
 
-
-
-```bash
+```text
 Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
   + create
 
@@ -190,9 +186,7 @@ Plan: 2 to add, 0 to change, 0 to destroy.
 Do you want to perform these actions?
   Terraform will perform the actions described above.
   Only 'yes' will be accepted to approve.
-
 ```
-
 
 ## リソースの破棄
 
@@ -204,8 +198,6 @@ terraform destroy
 
 これにより、Terraformが管理しているすべてのリソースが削除されます。
 
-
 ## まとめ
 
-今回はTerraformの基本的な使い方を学びました。
-概念や記載方法としては、シンプルで学習コストは低いなと感じました。
+今回はTerraformの基本的な使い方を学びました。概念や記載方法はシンプルで、学習コストは低いなと感じました。

@@ -1,26 +1,21 @@
 +++
-title = 'SQLServerの認証方式'
+title = 'SQL Serverの認証方式'
 date = '2024-08-25T17:03:17+09:00'
 draft = false
 tags = ['SQL Server']
+description = 'SQL Serverの2つの認証方式、SQL Server認証とWindows認証について調べた。'
 +++
 
 ## 経緯
 
-デプロイ先サーバーの認証情報に関して、聞き取りをした。
-その際に、SQL Serverの認証方式について、どの認証方式なのか？曖昧なまま話していた。
-そもそも、認証方式として何種類くらいあるのかも、よくわかってない。
-SQL Serverの認証情報を調べてみた。
+デプロイ先サーバーの認証情報について、聞き取りをした。その際に、SQL Serverの認証方式がどれなのか、曖昧なまま話していた。そもそも、認証方式が何種類くらいあるのかもよく分かっていなかったので、調べてみた。
 
 ## SQL Serverの認証方式の種類
 
-大きく  `Windows認証` と `SQL Server認証` という2つの認証方式がある。
+大きく分けて、2つの認証方式がある。
 
-- SQL Server認証 (SQL Server Authentication)
-  - SQL Serverのユーザー名とパスワードを使用して認証する方法
-- Windows統合認証
-  - Windows資格情報を使用する
-  - Active Directory ユーザーアカウントを使用して認証も可能
+- SQL Server認証: SQL Serverのユーザー名とパスワードを使用して認証する
+- Windows認証: Windowsの資格情報を使用して認証する。Active Directoryのユーザーアカウントも使用できる
 
 ## 参考
 

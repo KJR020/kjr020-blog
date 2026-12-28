@@ -1,36 +1,37 @@
 +++
-title = 'Vue3 Tutorial Step13 Emit'
+title = 'Vue 3チュートリアル Step 13 emit'
 date = 2024-10-01T21:36:34+09:00
 draft = false
 tags = ['Vue']
+description = 'Vue 3の公式チュートリアルのStep 13で学習した、子コンポーネントから親コンポーネントにイベントを送るemitの使い方。'
 +++
 
-今回は、Vue3のチュートリアルのStep13の`emit`についてです
+今回はVue 3のチュートリアルのStep 13の`emit`についてです。
 
 <https://ja.vuejs.org/tutorial/#step-13>
 
-## Emitとは
+## emitとは
 
-Emitとは、Vue3のコンポーネントで子コンポーネントからイベントを発火するための機能です。
-イベントを発火させ、親コンポーネントでそのイベントから処理をトリガーすることができます。
+emitとはVue 3の子コンポーネントからイベントを発火するための機能です。イベントを発火させ、親コンポーネントでそのイベントから処理をトリガーできます。
 
-## Emitの使い方
+## emitの使い方
 
 子コンポーネントで`defineEmits`を使って、イベントを定義します。
 
 ```vue
-// ChildComponent.vue
+<!-- ChildComponent.vue -->
 <script setup>
 const emit = defineEmits(["response"])
 
-emit("response", "Hello, from child!") // 第一引数はイベント名、第二引数はイベントリスナーに渡す値
+// 第一引数はイベント名、第二引数はイベントリスナーに渡す値
+emit("response", "Hello, from child!")
 </script>
 ```
 
-コンポーネントで定義したイベントを親コンポーネントで受け取るためには、`v-on`ディレクティブを使います。
+子コンポーネントで定義したイベントを親コンポーネントで受け取るには、`v-on`ディレクティブを使います。
 
 ```vue
-// App.vue
+<!-- App.vue -->
 <script setup>
 import { ref } from 'vue'
 import ChildComponent from './ChildComponent.vue'
@@ -44,4 +45,4 @@ const childMsg = ref("") // 子コンポーネントからのメッセージを�
 </template>
 ```
 
-次回は、Vue3のチュートリアルのStep14の`slot`についてです
+次回はVue 3のチュートリアルのStep 14の`slot`についてです。
