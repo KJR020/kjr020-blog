@@ -905,9 +905,9 @@ test("題名が2行になっても、2行目を罫線の左端より左へ出さ
   expect(Math.min(...following.map(({ left }) => left))).toBeGreaterThanOrEqual(header - 0.5);
 });
 
-test("一覧の題名が2行になっても、1行目の字と2行目の左端を罫線に揃える", async ({ page }) => {
+test("Tagの題名が2行になっても、1行目の字と2行目の左端を罫線に揃える", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/posts");
+  await page.goto("/tags/Astro");
 
   const { left, outdent, lines } = await page.locator(".page-hero__title").evaluate((title) => {
     const text = title.querySelector(".page-hero__title-mask > span");

@@ -94,6 +94,8 @@ const {
 
   .page-hero__title {
     margin: 0;
+    /* 先頭の字が持つ左の空きを打ち消し、字の左端を罫線の左端へ揃える */
+    margin-inline-start: calc(-1 * var(--title-outdent));
     font-size: var(--text-page-title);
   }
 
@@ -150,8 +152,12 @@ const {
     padding-block-end: 0.06em;
   }
 
-  /* 先頭の字の左端を罫線の左端へ揃える。題名全体を動かすと、折り返した行が罫線より左へ出る */
-  .page-hero__title-mask > span {
+  /* Tagと章の題名は、どの字で折り返すか決まらない。題名全体を動かすと、2行目からが罫線より左へ出うる */
+  .page-hero__title--single-line {
+    margin-inline-start: 0;
+  }
+
+  .page-hero__title--single-line .page-hero__title-mask > span {
     text-indent: calc(-1 * var(--title-outdent));
   }
 
