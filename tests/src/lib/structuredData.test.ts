@@ -67,6 +67,23 @@ describe("buildPageStructuredData", () => {
     });
   });
 
+  it("説明文のない記事では、BlogPosting の description がサイトの説明になる", () => {
+    const structuredData = buildPageStructuredData({
+      pageUrl: "https://kjr020.dev/posts/astro/astro-pagefind-search/",
+      siteUrl: "https://kjr020.dev",
+      article: {
+        headline: "AstroにPagefind検索を追加した",
+        datePublished: new Date("2026-01-20T09:30:00+09:00"),
+        locale: "ja",
+      },
+    });
+
+    expect(structuredData["@graph"][2]).toMatchObject({
+      "@type": "BlogPosting",
+      description: "KJR020の技術ブログ",
+    });
+  });
+
   it("英語の記事では、BlogPosting の inLanguage が en になり、WebSite は両方の言語のまま変わらない", () => {
     const structuredData = buildPageStructuredData({
       pageUrl: "https://kjr020.dev/en/posts/llm/harness-engineering/",
