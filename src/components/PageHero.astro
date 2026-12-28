@@ -44,7 +44,7 @@ const {
         singleLine && "page-hero__title--single-line",
       ]}
       style={{
-        "--title-outdent": `${getTitleOutdent(title, { singleLine })}em`,
+        "--title-outdent": `${getTitleOutdent(title)}em`,
         "--title-width": singleLine ? estimateTitleWidth(title, 1) : undefined,
       }}
     >
@@ -150,6 +150,15 @@ const {
     overflow: clip;
     overflow-clip-margin: 0.12em;
     padding-block-end: 0.06em;
+  }
+
+  /* Tagと章の題名は、どの字で折り返すか決まらない。題名全体を動かすと、2行目からが罫線より左へ出うる */
+  .page-hero__title--single-line {
+    margin-inline-start: 0;
+  }
+
+  .page-hero__title--single-line .page-hero__title-mask > span {
+    text-indent: calc(-1 * var(--title-outdent));
   }
 
   .page-hero__description {

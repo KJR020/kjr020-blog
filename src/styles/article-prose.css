@@ -120,7 +120,6 @@
 
 .prose strong {
   font-weight: 700;
-  background: linear-gradient(transparent 62%, var(--brand-wash) 62%);
 }
 
 /* 打ち込む文字をそのまま見せる。合字を使うと「~>」や「!=」が1つの記号に見える */
@@ -137,6 +136,18 @@
   border-radius: 0.3rem;
   background-color: var(--secondary);
   font-size: 0.85em;
+  /* 行をまたぐときは、行ごとに枠を閉じる */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 見出しの大きさでは枠がボタンに見えるため、等幅の書体だけで区別する */
+.prose :is(h2, h3, h4, h5, h6) code {
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.92em;
 }
 
 /* 段落や項目の先頭では、ほかの行と左端を揃える */

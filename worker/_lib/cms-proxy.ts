@@ -84,7 +84,7 @@ function transformPage(page: PublicPageFields, project: string): PageData {
     id: page.id,
     title: page.title,
     imageUrl: page.image,
-    description: page.descriptions.slice(0, DESCRIPTION_LINE_COUNT).join(" "),
+    description: page.descriptions.slice(0, DESCRIPTION_LINE_COUNT).join("\n"),
     updatedAt: new Date(page.updated * 1000).toISOString(),
     url: `https://scrapbox.io/${project}/${encodeURIComponent(page.title)}`,
   };

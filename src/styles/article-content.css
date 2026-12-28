@@ -43,6 +43,13 @@
   max-inline-size: none;
 }
 
+/* コードの枠の右端を本文に揃える。本文に収まらないコードだけ、Wide laneまで広げる */
+.article-reading-content > .article-code-example {
+  inline-size: fit-content;
+  min-inline-size: min(var(--article-reading-measure), var(--article-reading-lane));
+  max-inline-size: 100%;
+}
+
 /* 表の罫線の右端を本文に揃える。本文より広い表は、Wide laneまで広げる */
 .article-reading-content .article-table table {
   min-inline-size: 100%;
@@ -326,6 +333,7 @@
     max-inline-size: none;
   }
 
+  .article-reading-content > .article-code-example,
   .article-reading-content > .article-table table {
     min-inline-size: 100%;
   }

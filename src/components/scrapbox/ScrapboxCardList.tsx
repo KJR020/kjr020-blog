@@ -30,20 +30,40 @@ const URL_PATTERN = /https?:\/\/\S+/g;
 
 /**
  * Cosenseの記法（リンク、装飾、アイコン、コード、タグ、URL）を、一覧で読める平文へ変換する。
- * titleを渡すと、冒頭で繰り返されるタイトルを取り除く。
+ * 元の行の切れ目は「／」で示す。titleを渡すと、冒頭で繰り返されるタイトルを取り除く。
  */
 export function cleanScrapboxDescription(text: string, title = ""): string {
-  const plain = text
-    .replace(/\[[^\]]*\.icon(?:\*\d+)?\]/g, "")
-    .replace(/\[[*/\-_!#%]+\s+([^\]]*)\]/g, "$1")
-    .replace(/\[([^\]]*)\]/g, (_match, inner: string) => inner.replace(URL_PATTERN, ""))
-    .replace(URL_PATTERN, "")
-    // 行の途中で切れた説明には、閉じていない括弧が残る
-    .replace(/[[\]`]/g, "")
-    .replace(/(^|\s)#\S+/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
+  return text
+    .split("\n")
+    .map(cleanScrapboxLine)
+    .filter((line) => line !== "")
+    .map((line, index) => (index === 0 ? removeLeadingTitle(line, title) : line))
+    .filter((line) => line !== "")
+    .reduce((joined, line) => joined + lineSeparatorAfter(joined) + line, "");
+}
 
+/** 文や語句が約物で終わっていれば、切れ目が読み取れるため「／」を入れない */
+function lineSeparatorAfter(text: string): string {
+  if (text === "" || /[。、．，！？：」』）]$/.test(text)) return "";
+  return /[.,!?:]$/.test(text) ? " " : "／";
+}
+
+function cleanScrapboxLine(line: string): string {
+  return (
+    line
+      .replace(/\[[^\]]*\.icon(?:\*\d+)?\]/g, "")
+      .replace(/\[[*/\-_!#%]+\s+([^\]]*)\]/g, "$1")
+      .replace(/\[([^\]]*)\]/g, (_match, inner: string) => inner.replace(URL_PATTERN, ""))
+      .replace(URL_PATTERN, "")
+      // 行の途中で切れた説明には、閉じていない括弧が残る
+      .replace(/[[\]`]/g, "")
+      .replace(/(^|\s)#\S+/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+}
+
+function removeLeadingTitle(plain: string, title: string): string {
   if (!title || !plain.startsWith(title)) return plain;
   const rest = plain.slice(title.length);
   // 「16 machinesの音」のように文の一部であるタイトルは残す
