@@ -95,6 +95,8 @@ CIの疎通確認はSecretに依存しない項目だけを検査する。Cosens
   - 漢字は代わりの書体と字幅が同じで、切り替わっても文字の位置が動かないため
   - 対象を増やすと、ブラウザが前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れるため
 
+`_headers`には、コメント欄のiframe(`https://giscus.app`)から`/comments/`のCSSとWebフォントを読み込む許可も書き出す。理由は[コメント機能](../architecture/comment-architecture.md#見た目)を参照する。`/comments/`のCSSはファイル名にハッシュが入らないため、キャッシュ期間を定めない。
+
 Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは、データセンター単位で1日保存する。取得から600秒以上たったJSONは、読者へ返した後に取り直す。ブラウザ向けのキャッシュ期間は300秒とする。ホスト名が異なる場合は、別のキャッシュを使う。エラーレスポンスは保存しない。詳細は[Cosense API Proxy](../architecture/cosense-api-proxy.md)を参照する。
 
 `CF-Cache-Status`だけではCosense API Proxy内の`caches.default.match`のHIT/MISSを断定しない。実装は診断用ヘッダーを公開していない。応答時間だけでもHIT/MISSを判定できない。
@@ -104,7 +106,7 @@ Cosense API ProxyはCloudflare Cache APIを使う。成功した公開用JSONは
 ## 関連ファイル
 
 - [Wrangler設定](../../wrangler.toml) - デプロイ先とStatic Assetsの配信設定
-- [assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts) - 静的ファイルのキャッシュ期間
+- [assetCacheHeaders.ts](../../src/integrations/assetCacheHeaders.ts) - 静的ファイルのキャッシュ期間と、コメント欄からの読み込みの許可
 - [fontFaceStylesheet.ts](../../src/integrations/fontFaceStylesheet.ts) - `@font-face`を1つのCSSにまとめる処理
 - [Deploy workflow](../../.github/workflows/deploy.yml) - デプロイと疎通確認
 - [Cosense API Proxy](../architecture/cosense-api-proxy.md) - APIの入力、応答、キャッシュ仕様

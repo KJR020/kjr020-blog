@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { withStrictMode } from "@/components/withStrictMode";
 import type { Locale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
+import { type ColorScheme, commentThemePath } from "@/lib/commentThemePath";
 
 interface CommentsProps {
   repo: `${string}/${string}`;
@@ -13,7 +14,7 @@ interface CommentsProps {
 }
 
 function CommentsInner({ repo, repoId, category, categoryId, locale }: CommentsProps) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<ColorScheme>("light");
   const isConfigured = Boolean(repo && repoId && category && categoryId);
 
   useEffect(() => {
@@ -51,8 +52,8 @@ function CommentsInner({ repo, repoId, category, categoryId, locale }: CommentsP
       <h2 id="comments-title" className="mb-6 text-xl font-bold">
         {messages[locale].article.comments}
       </h2>
-      {/* 読み込みの前後でFooterが動かないよう、コメントが1件もないときの高さ(枠372px+下の隙間5px)を空けておく */}
-      <div className="grid min-h-[377px]">
+      {/* 読み込みの前後でFooterが動かないよう、コメントが1件もないときの高さ(枠180px+下の隙間5px)を空けておく */}
+      <div className="grid min-h-[185px]">
         <Giscus
           repo={repo}
           repoId={repoId}
@@ -64,7 +65,8 @@ function CommentsInner({ repo, repoId, category, categoryId, locale }: CommentsP
           reactionsEnabled="1"
           emitMetadata="1"
           inputPosition="top"
-          theme={theme}
+          // iframeはlocalhostのCSSを読み込めないため、手元の画面でも公開中のCSSを使う
+          theme={new URL(commentThemePath(theme), import.meta.env.SITE).href}
           lang={locale}
           loading="lazy"
         />

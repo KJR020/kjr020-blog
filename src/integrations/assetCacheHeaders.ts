@@ -17,6 +17,10 @@ const CACHED_PATHS = [
   "/pagefind/*.pf_fragment",
 ];
 
+/** コメント欄(Giscus)のiframeが読み込むもの。別のサイトから読み込むため、許可がないとブラウザが使わない */
+const COMMENT_PATHS = ["/comments/*", "/_astro/fonts.*.css", "/_astro/fonts/*"];
+const COMMENT_ORIGIN = "https://giscus.app";
+
 /**
  * どれかを含む書体に、期限を付ける。どのページにも出る英数字、空白、タグの`#`、Footerの`©`と、
  * 記事の題名に出る記号。題名は字が大きく、記号の字幅が変わると折り返す位置まで変わる。
@@ -58,6 +62,8 @@ function findCachedFontUrls(css: string): string[] {
  * 書体は、再検証を待つ間は代わりの書体で描かれ、Webフォントが届いたときに文字の位置が動く。
  * 漢字は代わりの書体と字幅が同じで動かないため、対象にしない。対象を増やすと、ブラウザが
  * 前のページで使った書体まで展開し直し、見たページが増えるほど最初の描画が遅れる。
+ *
+ * 同じファイルに、コメント欄のiframeからの読み込みを許可する指定も書き出す。
  */
 export function assetCacheHeaders(): AstroIntegration {
   return {
@@ -67,9 +73,14 @@ export function assetCacheHeaders(): AstroIntegration {
         const fontUrls = findCachedFontUrls(await readStylesheets(new URL("_astro/", dir)));
         if (fontUrls.length === 0) throw new Error("英数字を含むWebフォントが見つかりません");
 
-        const rules = [...CACHED_PATHS, ...fontUrls].map(
-          (path) => `${path}\n  Cache-Control: ${CACHE_CONTROL}\n`,
-        );
+        const rules = [
+          ...[...CACHED_PATHS, ...fontUrls].map(
+            (path) => `${path}\n  Cache-Control: ${CACHE_CONTROL}\n`,
+          ),
+          ...COMMENT_PATHS.map(
+            (path) => `${path}\n  Access-Control-Allow-Origin: ${COMMENT_ORIGIN}\n`,
+          ),
+        ];
         await writeFile(new URL("_headers", dir), rules.join(""));
       },
     },
