@@ -36,6 +36,7 @@ const todoId = ref(1)
 const todoData = ref(null)
 
 async function fetchData() {
+  todoData.value = null
   const response = await fetch(
     `https://jsonplaceholder.typicode.com/todos/${todoId.value}`
   )

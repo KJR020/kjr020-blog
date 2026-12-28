@@ -15,15 +15,17 @@ Vue 3の公式チュートリアルのStep 8を復習した。
 算出プロパティ（Computed Property）は、メソッドの戻り値がキャッシュされ、依存する値が変わったときに再計算される。Reactでいうところの`useMemo`のようなもの。
 
 ```js
+let id = 0
+
 export default {
   data() {
     return {
       newTodo: '',
       hideCompleted: false,
       todos: [
-        { id: 1, text: 'Learn HTML', done: true },
-        { id: 2, text: 'Learn JavaScript', done: true },
-        { id: 3, text: 'Learn Vue', done: false }
+        { id: id++, text: 'Learn HTML', done: true },
+        { id: id++, text: 'Learn JavaScript', done: true },
+        { id: id++, text: 'Learn Vue', done: false }
       ]
     }
   },
@@ -36,7 +38,7 @@ export default {
   },
   methods: {
     addTodo() {
-      this.todos.push({ id: this.todos.length + 1, text: this.newTodo, done: false });
+      this.todos.push({ id: id++, text: this.newTodo, done: false });
       this.newTodo = '';
     },
     removeTodo(todo) {
