@@ -20,6 +20,17 @@ const TOGGLE_ICONS = `
 /** 指が横にこの距離(px)より動いたら、縦のスクロールではなく、位置を選ぶ操作とみなす */
 const DRAG_THRESHOLD = 8;
 
+/** 再生状態が変わったときと、聴き比べの順序を入れ替えたときに操作の名前を合わせる。 */
+export function updateArticleAudioLabels(figure: HTMLElement): void {
+  const name = figure.querySelector("audio")?.getAttribute("aria-label") ?? "";
+  const text = messages[documentLocale()].article;
+  const status = figure.dataset.status;
+  const playing = status === "playing" || status === "loading";
+  const button = figure.querySelector(".article-audio__toggle");
+  button?.setAttribute("aria-label", playing ? text.pauseAudio(name) : text.playAudio(name));
+  figure.querySelector('input[type="range"]')?.setAttribute("aria-label", text.audioPosition(name));
+}
+
 /**
  * 音声の図に、サイトの見た目に合わせた操作部を付け、ブラウザ標準の操作部を隠す。
  *
@@ -31,7 +42,6 @@ export function addArticleAudioPlayer(
   { toggle, seek, play }: PlayerActions,
 ) {
   const text = messages[documentLocale()].article;
-  const name = audio.getAttribute("aria-label") ?? "";
 
   const button = document.createElement("button");
   button.type = "button";
@@ -56,7 +66,6 @@ export function addArticleAudioPlayer(
   slider.type = "range";
   slider.step = "5";
   slider.disabled = true;
-  slider.setAttribute("aria-label", text.audioPosition(name));
   slider.addEventListener("input", () => seek(Number(slider.value) / 100));
   track.append(slider);
 
@@ -74,11 +83,9 @@ export function addArticleAudioPlayer(
 
   return {
     showStatus(status: PlaybackStatus): void {
-      const isPlayRequested = status === "playing" || status === "loading";
-      const label = isPlayRequested ? text.pauseAudio(name) : text.playAudio(name);
-      button.setAttribute("aria-label", label);
-      notice.textContent = status === "failed" ? text.audioUnavailable : "";
       figure.dataset.status = status;
+      updateArticleAudioLabels(figure);
+      notice.textContent = status === "failed" ? text.audioUnavailable : "";
     },
 
     showPosition(currentTime: number, duration: number): void {

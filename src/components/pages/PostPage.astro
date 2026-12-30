@@ -225,6 +225,11 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
         enhanceArticleAudio(article),
       );
     }
+    if (article?.querySelector("[data-tts-listen]")) {
+      void import("@/components/article/tts/Listening").then(({ mountListening }) =>
+        mountListening(article),
+      );
+    }
     const duplexFigures = document.querySelectorAll<HTMLElement>("[data-duplex-figure]");
     if (duplexFigures.length > 0) {
       void import("@/components/article/duplex").then(({ mountDuplexFigures }) =>

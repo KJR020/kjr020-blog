@@ -144,6 +144,17 @@ describe(enhanceArticleAudio, () => {
     vi.restoreAllMocks();
   });
 
+  it("聴き比べの順序を変えた後は、再生中も新しい名前で操作できる", () => {
+    const [audio] = renderAudio("おかえり A");
+    const { receive, pressPlay } = simulatePlayback(audio);
+    enhanceArticleAudio(document);
+    audio.setAttribute("aria-label", "おかえり B");
+    receive(4);
+    pressPlay();
+    expect(screen.getByRole("button")).toHaveAccessibleName("一時停止: おかえり B");
+    expect(screen.getByRole("slider")).toHaveAccessibleName("再生位置: おかえり B");
+  });
+
   it("画面に近づいたときに読み込み、鳴らさずに、読み込んだ音声へ差し替える", async () => {
     const [audio] = renderAudio("voice");
     const { playedUrls } = simulatePlayback(audio);
@@ -498,6 +509,22 @@ describe(enhanceArticleAudio, () => {
       await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
       expect(audio.paused).toBe(false);
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("再生前にブラウザがBlobの形式に対応していないと分かれば、元のURLから鳴らす", async () => {
+      const [audio] = renderAudio("voice");
+      const { fail, playedUrls } = simulatePlayback(audio);
+      const original = audio.src;
+      enhanceArticleAudio(document);
+      approach(audio);
+      await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
+
+      fail();
+      expect(audio.src).toBe(original);
+      press("再生: voice");
+
+      expect(playedUrls).toEqual([original]);
+      expect(loadAudioUrl).toHaveBeenCalledTimes(1);
     });
 
     it("読み込んだ音声を再生できないときは、もう一度押すと、元のURLから読み込み直す", async () => {

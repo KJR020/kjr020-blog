@@ -113,8 +113,15 @@ function enhance(figure: HTMLElement, audio: HTMLAudioElement): void {
     update();
   });
   audio.addEventListener("error", () => {
-    // 元のURLで再生に失敗しても、読み込んだ音声なら再生できることがある
-    replace();
+    // 先読みしたBlobが非対応（MEDIA_ERR_SRC_NOT_SUPPORTED）でも、元のURLなら鳴らせることがある。
+    if (!isPlayRequested && audio.src === loadedUrl && audio.error?.code === 4) {
+      URL.revokeObjectURL(loadedUrl);
+      loadedUrl = null;
+      audio.src = originalUrl;
+    } else {
+      // 元のURLで再生に失敗しても、読み込んだ音声なら再生できることがある
+      replace();
+    }
     update();
   });
   for (const type of ["playing", "waiting", "durationchange"]) {
