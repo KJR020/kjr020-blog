@@ -50,7 +50,7 @@ terraform-nginx/
 └── main.tf
 ```
 
-`main.tf`の内容は次のとおりです（公式チュートリアルそのまま）。
+`main.tf`の内容は次のとおりです（イメージのタグ以外は公式チュートリアルそのまま）。
 
 ```terraform
 terraform {
@@ -65,7 +65,7 @@ terraform {
 provider "docker" {}
 
 resource "docker_image" "nginx" {
-  name         = "nginx"
+  name         = "nginx:1.14.2"
   keep_locally = false
 }
 
