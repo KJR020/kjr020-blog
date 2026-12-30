@@ -120,7 +120,7 @@ describe("BaseHead OGP meta tags", () => {
       "@type": "BlogPosting",
       "@id": "https://kjr020.dev/posts/general/cookie%E3%81%A8%E3%81%AF/#blogposting",
       headline: "Cookieとは",
-      description: "KJR020の技術ブログ",
+      description: "Cookieの仕組みと、セッションCookieとパーシステントCookieの違いを調べた。",
       datePublished: "2024-08-25T08:03:17.000Z",
       dateModified: "2024-08-25T08:03:17.000Z",
       author: { "@id": "https://kjr020.dev/#person" },
