@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="410" viewBox="0 0 448 410" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">重みをグループに分けて、グループごとに目盛りを決める</title>
+  <desc id="desc">外れ値を1個含む12個の重みを、分けない場合とグループに分ける場合で比べた図。分けないと、外れ値まで届く1組の目盛りを全部の重みで使うので、間隔が広い。4個ずつのグループに分けると、グループごとに最小値から最大値までに目盛りを並べる。間隔が広いのは外れ値を含むグループ2だけで、グループ1と3は狭い。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="410" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">分けない</text>
+  <text x="436" y="26" class="s" text-anchor="end">全体で1組の目盛り</text>
+  <text x="88" y="58" class="s" text-anchor="end">重み</text>
+  <rect x="101" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="129" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="157" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="185" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="213" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="241" y="42" width="26" height="20" rx="3" class="out"/>
+  <rect x="269" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="297" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="325" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="353" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="381" y="42" width="26" height="20" rx="3" class="row"/>
+  <rect x="409" y="42" width="26" height="20" rx="3" class="row"/>
+  <text x="254" y="35" class="o" text-anchor="middle">外れ値</text>
+  <path d="M101 68v5H435v-5" class="flow"/>
+  <text x="268" y="92" class="s" text-anchor="middle">全体</text>
+  <text x="88" y="130" class="s" text-anchor="end">全体</text>
+  <path d="M100 130H430M100 123v14M147.14 123v14M194.29 123v14M241.43 123v14M288.57 123v14M335.71 123v14M382.86 123v14M430 123v14" class="scale"/>
+  <circle cx="111.12" cy="114" r="4.5" class="row"/>
+  <circle cx="207.53" cy="114" r="4.5" class="row"/>
+  <circle cx="148.2" cy="114" r="4.5" class="row"/>
+  <circle cx="174.16" cy="114" r="4.5" class="row"/>
+  <circle cx="190.84" cy="114" r="4.5" class="row"/>
+  <circle cx="430" cy="114" r="4.5" class="out"/>
+  <circle cx="124.1" cy="114" r="4.5" class="row"/>
+  <circle cx="161.18" cy="114" r="4.5" class="row"/>
+  <circle cx="155.62" cy="114" r="4.5" class="row"/>
+  <circle cx="100" cy="114" r="4.5" class="row"/>
+  <circle cx="176.01" cy="114" r="4.5" class="row"/>
+  <circle cx="129.66" cy="114" r="4.5" class="row"/>
+  <text x="321.54" y="118" class="o" text-anchor="middle">粗い目盛り（間隔 0.25）</text>
+  <path d="M12 166H436" class="line"/>
+  <text x="12" y="192" class="p" text-anchor="start">グループに分ける</text>
+  <text x="436" y="192" class="s" text-anchor="end">グループごとに1組の目盛り</text>
+  <text x="88" y="224" class="s" text-anchor="end">重み</text>
+  <rect x="101" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="126.67" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="152.33" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="178" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <path d="M101 234v5H201.67v-5" class="flow"/>
+  <text x="151.33" y="258" class="s" text-anchor="middle">グループ1</text>
+  <rect x="217.67" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="243.33" y="208" width="23.67" height="20" rx="3" class="out"/>
+  <rect x="269" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="294.67" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <path d="M217.67 234v5H318.33v-5" class="flow"/>
+  <text x="268" y="258" class="s" text-anchor="middle">グループ2</text>
+  <rect x="334.33" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="360" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="385.67" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <rect x="411.33" y="208" width="23.67" height="20" rx="3" class="row"/>
+  <path d="M334.33 234v5H435v-5" class="flow"/>
+  <text x="384.67" y="258" class="s" text-anchor="middle">グループ3</text>
+  <text x="88" y="296" class="s" text-anchor="end">グループ1</text>
+  <path d="M111.12 296H207.53M111.12 289v14M124.9 289v14M138.67 289v14M152.44 289v14M166.21 289v14M179.98 289v14M193.76 289v14M207.53 289v14" class="scale"/>
+  <circle cx="111.12" cy="280" r="4.5" class="row"/>
+  <circle cx="207.53" cy="280" r="4.5" class="row"/>
+  <circle cx="148.2" cy="280" r="4.5" class="row"/>
+  <circle cx="174.16" cy="280" r="4.5" class="row"/>
+  <text x="221.53" y="301" class="u" text-anchor="start">細かい目盛り（間隔 0.07）</text>
+  <text x="88" y="342" class="s" text-anchor="end">グループ2</text>
+  <path d="M124.1 342H430M124.1 335v14M167.8 335v14M211.5 335v14M255.2 335v14M298.9 335v14M342.6 335v14M386.3 335v14M430 335v14" class="scale"/>
+  <circle cx="190.84" cy="326" r="4.5" class="row"/>
+  <circle cx="430" cy="326" r="4.5" class="out"/>
+  <circle cx="124.1" cy="326" r="4.5" class="row"/>
+  <circle cx="161.18" cy="326" r="4.5" class="row"/>
+  <text x="321.54" y="330" class="o" text-anchor="middle">粗い目盛り（間隔 0.24）</text>
+  <text x="88" y="388" class="s" text-anchor="end">グループ3</text>
+  <path d="M100 388H176.01M100 381v14M110.86 381v14M121.72 381v14M132.58 381v14M143.43 381v14M154.29 381v14M165.15 381v14M176.01 381v14" class="scale"/>
+  <circle cx="155.62" cy="372" r="4.5" class="row"/>
+  <circle cx="100" cy="372" r="4.5" class="row"/>
+  <circle cx="176.01" cy="372" r="4.5" class="row"/>
+  <circle cx="129.66" cy="372" r="4.5" class="row"/>
+  <text x="190.01" y="393" class="u" text-anchor="start">細かい目盛り（間隔 0.06）</text>
+</svg>

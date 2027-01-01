@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="376" viewBox="0 0 448 376" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">目盛りの間隔が広がる2つの原因</title>
+  <desc id="desc">同じ8個の重みを一番近い目盛りに丸める様子を、3つの条件で比べた図。もとは目盛りが8個で間隔が狭い。ビット数を減らすと、同じ範囲に並ぶ目盛りが4個に減り、間隔が広がる。外れ値が加わると、目盛りは8個のまま範囲が広がり、間隔が広がる。間隔が広いほど、重みと丸める先の目盛りが離れやすい。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="376" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">もとの目盛り</text>
+  <text x="436" y="26" class="s" text-anchor="end">目盛りは8個</text>
+  <path d="M26 52L26 86" class="near"/>
+  <path d="M59 52L49.57 86" class="near"/>
+  <path d="M76.6 52L73.14 86" class="near"/>
+  <path d="M89.8 52L96.71 86" class="near"/>
+  <path d="M118.4 52L120.29 86" class="near"/>
+  <path d="M138.2 52L143.86 86" class="near"/>
+  <path d="M151.4 52L143.86 86" class="near"/>
+  <path d="M191 52L191 86" class="near"/>
+  <circle cx="26" cy="52" r="5" class="row"/>
+  <circle cx="59" cy="52" r="5" class="row"/>
+  <circle cx="76.6" cy="52" r="5" class="row"/>
+  <circle cx="89.8" cy="52" r="5" class="row"/>
+  <circle cx="118.4" cy="52" r="5" class="row"/>
+  <circle cx="138.2" cy="52" r="5" class="row"/>
+  <circle cx="151.4" cy="52" r="5" class="row"/>
+  <circle cx="191" cy="52" r="5" class="row"/>
+  <path d="M26 86H191M26 78v16M49.57 78v16M73.14 78v16M96.71 78v16M120.29 78v16M143.86 78v16M167.43 78v16M191 78v16" class="scale"/>
+  <path d="M120.29 86H143.86" class="pick"/>
+  <text x="132.07" y="114" class="p" text-anchor="middle">間隔</text>
+  <text x="207" y="58" class="s" text-anchor="start">重み</text>
+  <text x="207" y="92" class="s" text-anchor="start">目盛り</text>
+  <path d="M12 124H436" class="line"/>
+  <text x="12" y="150" class="b" text-anchor="start">ビット数を減らす</text>
+  <text x="436" y="150" class="s" text-anchor="end">目盛りが8個から4個に減る</text>
+  <path d="M26 176L26 210" class="near"/>
+  <path d="M59 176L81 210" class="near"/>
+  <path d="M76.6 176L81 210" class="near"/>
+  <path d="M89.8 176L81 210" class="near"/>
+  <path d="M118.4 176L136 210" class="near"/>
+  <path d="M138.2 176L136 210" class="near"/>
+  <path d="M151.4 176L136 210" class="near"/>
+  <path d="M191 176L191 210" class="near"/>
+  <circle cx="26" cy="176" r="5" class="row"/>
+  <circle cx="59" cy="176" r="5" class="row"/>
+  <circle cx="76.6" cy="176" r="5" class="row"/>
+  <circle cx="89.8" cy="176" r="5" class="row"/>
+  <circle cx="118.4" cy="176" r="5" class="row"/>
+  <circle cx="138.2" cy="176" r="5" class="row"/>
+  <circle cx="151.4" cy="176" r="5" class="row"/>
+  <circle cx="191" cy="176" r="5" class="row"/>
+  <path d="M26 210H191M26 202v16M81 202v16M136 202v16M191 202v16" class="scale"/>
+  <path d="M81 210H136" class="pick"/>
+  <text x="108.5" y="238" class="p" text-anchor="middle">間隔</text>
+  <path d="M12 248H436" class="line"/>
+  <text x="12" y="274" class="b" text-anchor="start">外れ値が加わる</text>
+  <text x="436" y="274" class="s" text-anchor="end">8個のまま、範囲が広がる</text>
+  <path d="M26 300L26 334" class="near"/>
+  <path d="M59 300L82.57 334" class="near"/>
+  <path d="M76.6 300L82.57 334" class="near"/>
+  <path d="M89.8 300L82.57 334" class="near"/>
+  <path d="M118.4 300L139.14 334" class="near"/>
+  <path d="M138.2 300L139.14 334" class="near"/>
+  <path d="M151.4 300L139.14 334" class="near"/>
+  <path d="M191 300L195.71 334" class="near"/>
+  <path d="M422 300L422 334" class="near"/>
+  <circle cx="26" cy="300" r="5" class="row"/>
+  <circle cx="59" cy="300" r="5" class="row"/>
+  <circle cx="76.6" cy="300" r="5" class="row"/>
+  <circle cx="89.8" cy="300" r="5" class="row"/>
+  <circle cx="118.4" cy="300" r="5" class="row"/>
+  <circle cx="138.2" cy="300" r="5" class="row"/>
+  <circle cx="151.4" cy="300" r="5" class="row"/>
+  <circle cx="191" cy="300" r="5" class="row"/>
+  <circle cx="422" cy="300" r="5" class="out"/>
+  <path d="M26 334H422M26 326v16M82.57 326v16M139.14 326v16M195.71 326v16M252.29 326v16M308.86 326v16M365.43 326v16M422 326v16" class="scale"/>
+  <path d="M82.57 334H139.14" class="pick"/>
+  <text x="110.86" y="362" class="p" text-anchor="middle">間隔</text>
+  <text x="410" y="306" class="o" text-anchor="end">外れ値</text>
+</svg>

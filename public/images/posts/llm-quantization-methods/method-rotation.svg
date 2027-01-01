@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="428.85" viewBox="0 0 448 428.85" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">外れ値の大きさを分散させてから丸める流れ</title>
+  <desc id="desc">64個の重みを棒の長さで表した図。元の重みには飛び抜けた外れ値が1個あり、それに合わせて目盛りの範囲が広い。直交行列を掛けて回転させると、外れ値の大きさが64個に分かれて、目盛りの範囲が狭くなる。この状態で丸めて保存し、使うときに逆回転させると、外れ値は元の位置に戻る。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="428.85" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">元の重み</text>
+  <text x="436" y="26" class="s" text-anchor="end">外れ値に合わせて、目盛りの範囲が広い</text>
+  <path d="M12 109H376" class="axis"/>
+  <rect x="12.6" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="18.29" y="109" width="4.49" height="13.8" rx="0" class="row"/>
+  <rect x="23.98" y="109" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="29.66" y="109" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="35.35" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="41.04" y="109" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="46.73" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="52.41" y="88.3" width="4.49" height="20.7" rx="0" class="row"/>
+  <rect x="58.1" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="63.79" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="69.47" y="99.8" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="75.16" y="99.8" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="80.85" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="86.54" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="92.22" y="97.5" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="97.91" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="103.6" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="109.29" y="99.8" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="114.97" y="109" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="120.66" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="126.35" y="40" width="4.49" height="69" rx="0" class="out"/>
+  <rect x="132.04" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="137.72" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="143.41" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="149.1" y="92.9" width="4.49" height="16.1" rx="0" class="row"/>
+  <rect x="154.79" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="160.47" y="92.9" width="4.49" height="16.1" rx="0" class="row"/>
+  <rect x="166.16" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="171.85" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="177.54" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="183.22" y="90.6" width="4.49" height="18.4" rx="0" class="row"/>
+  <rect x="188.91" y="109" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="194.6" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="200.29" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="205.97" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="211.66" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="217.35" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="223.04" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="228.72" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="234.41" y="99.8" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="240.1" y="97.5" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="245.79" y="109" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="251.47" y="99.8" width="4.49" height="9.2" rx="0" class="row"/>
+  <rect x="257.16" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="262.85" y="95.2" width="4.49" height="13.8" rx="0" class="row"/>
+  <rect x="268.54" y="102.1" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="274.23" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="279.91" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="285.6" y="109" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="291.29" y="109" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="296.98" y="109" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="302.66" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="308.35" y="106.7" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="314.04" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="319.73" y="95.2" width="4.49" height="13.8" rx="0" class="row"/>
+  <rect x="325.41" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="331.1" y="109" width="4.49" height="2.3" rx="0" class="row"/>
+  <rect x="336.79" y="104.4" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="342.48" y="109" width="4.49" height="4.6" rx="0" class="row"/>
+  <rect x="348.16" y="97.5" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="353.85" y="109" width="4.49" height="6.9" rx="0" class="row"/>
+  <rect x="359.54" y="97.5" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="365.23" y="109" width="4.49" height="0" rx="0" class="row"/>
+  <rect x="370.91" y="95.2" width="4.49" height="13.8" rx="0" class="row"/>
+  <path d="M410 40V122.8M401 122.8h18M401 95.2h18M401 67.6h18M401 40h18" class="scale"/>
+  <text x="150" y="68" class="s" text-anchor="start">縦が重みの値、横が列</text>
+  <path d="M26 132.8L26 158.8M29.36 152.66L26 158.8L22.64 152.66" class="flow"/>
+  <text x="44" y="151.8" class="s" text-anchor="start">回転させて、外れ値の大きさを分散させる</text>
+  <text x="12" y="184.8" class="b" text-anchor="start">回転した重み</text>
+  <text x="436" y="184.8" class="s" text-anchor="end">目盛りの範囲が狭くなる</text>
+  <path d="M12 224.37H376" class="axis"/>
+  <rect x="12.6" y="224.37" width="4.49" height="18.78" rx="0" class="row"/>
+  <rect x="18.29" y="217.51" width="4.49" height="6.86" rx="0" class="row"/>
+  <rect x="23.98" y="224.37" width="4.49" height="23.86" rx="0" class="row"/>
+  <rect x="29.66" y="224.37" width="4.49" height="0.92" rx="0" class="row"/>
+  <rect x="35.35" y="224.37" width="4.49" height="10.7" rx="0" class="row"/>
+  <rect x="41.04" y="224.37" width="4.49" height="0.48" rx="0" class="row"/>
+  <rect x="46.73" y="217.88" width="4.49" height="6.49" rx="0" class="row"/>
+  <rect x="52.41" y="224.37" width="4.49" height="9.57" rx="0" class="row"/>
+  <rect x="58.1" y="210.35" width="4.49" height="14.02" rx="0" class="row"/>
+  <rect x="63.79" y="224.37" width="4.49" height="11.66" rx="0" class="row"/>
+  <rect x="69.47" y="224.37" width="4.49" height="24.45" rx="0" class="row"/>
+  <rect x="75.16" y="224.37" width="4.49" height="1.12" rx="0" class="row"/>
+  <rect x="80.85" y="213.14" width="4.49" height="11.23" rx="0" class="row"/>
+  <rect x="86.54" y="224.37" width="4.49" height="6.78" rx="0" class="row"/>
+  <rect x="92.22" y="224.37" width="4.49" height="6.11" rx="0" class="row"/>
+  <rect x="97.91" y="224.37" width="4.49" height="18.08" rx="0" class="row"/>
+  <rect x="103.6" y="224.37" width="4.49" height="4.9" rx="0" class="row"/>
+  <rect x="109.29" y="218.24" width="4.49" height="6.13" rx="0" class="row"/>
+  <rect x="114.97" y="224.37" width="4.49" height="6.77" rx="0" class="row"/>
+  <rect x="120.66" y="208.24" width="4.49" height="16.13" rx="0" class="row"/>
+  <rect x="126.35" y="224.37" width="4.49" height="0.71" rx="0" class="row"/>
+  <rect x="132.04" y="211.68" width="4.49" height="12.69" rx="0" class="row"/>
+  <rect x="137.72" y="218.81" width="4.49" height="5.56" rx="0" class="row"/>
+  <rect x="143.41" y="224.37" width="4.49" height="3.55" rx="0" class="row"/>
+  <rect x="149.1" y="214.52" width="4.49" height="9.85" rx="0" class="row"/>
+  <rect x="154.79" y="224.37" width="4.49" height="12.31" rx="0" class="row"/>
+  <rect x="160.47" y="224.37" width="4.49" height="16.13" rx="0" class="row"/>
+  <rect x="166.16" y="224.37" width="4.49" height="4.57" rx="0" class="row"/>
+  <rect x="171.85" y="224.37" width="4.49" height="1.82" rx="0" class="row"/>
+  <rect x="177.54" y="221.89" width="4.49" height="2.48" rx="0" class="row"/>
+  <rect x="183.22" y="221.98" width="4.49" height="2.39" rx="0" class="row"/>
+  <rect x="188.91" y="224.1" width="4.49" height="0.27" rx="0" class="row"/>
+  <rect x="194.6" y="224.37" width="4.49" height="13.35" rx="0" class="row"/>
+  <rect x="200.29" y="224.37" width="4.49" height="9.03" rx="0" class="row"/>
+  <rect x="205.97" y="224.37" width="4.49" height="2.31" rx="0" class="row"/>
+  <rect x="211.66" y="205.74" width="4.49" height="18.63" rx="0" class="row"/>
+  <rect x="217.35" y="221.34" width="4.49" height="3.03" rx="0" class="row"/>
+  <rect x="223.04" y="211.87" width="4.49" height="12.5" rx="0" class="row"/>
+  <rect x="228.72" y="208.51" width="4.49" height="15.86" rx="0" class="row"/>
+  <rect x="234.41" y="224.37" width="4.49" height="15.41" rx="0" class="row"/>
+  <rect x="240.1" y="224.37" width="4.49" height="19.56" rx="0" class="row"/>
+  <rect x="245.79" y="224.37" width="4.49" height="3.72" rx="0" class="row"/>
+  <rect x="251.47" y="224.37" width="4.49" height="2.11" rx="0" class="row"/>
+  <rect x="257.16" y="222.21" width="4.49" height="2.16" rx="0" class="row"/>
+  <rect x="262.85" y="224.37" width="4.49" height="4.9" rx="0" class="row"/>
+  <rect x="268.54" y="221.79" width="4.49" height="2.58" rx="0" class="row"/>
+  <rect x="274.23" y="208.76" width="4.49" height="15.61" rx="0" class="row"/>
+  <rect x="279.91" y="224.37" width="4.49" height="5.38" rx="0" class="row"/>
+  <rect x="285.6" y="215.02" width="4.49" height="9.35" rx="0" class="row"/>
+  <rect x="291.29" y="208.86" width="4.49" height="15.51" rx="0" class="row"/>
+  <rect x="296.98" y="224.37" width="4.49" height="16.55" rx="0" class="row"/>
+  <rect x="302.66" y="198.8" width="4.49" height="25.57" rx="0" class="row"/>
+  <rect x="308.35" y="206.63" width="4.49" height="17.74" rx="0" class="row"/>
+  <rect x="314.04" y="224.37" width="4.49" height="19.91" rx="0" class="row"/>
+  <rect x="319.73" y="224.37" width="4.49" height="1.86" rx="0" class="row"/>
+  <rect x="325.41" y="224.37" width="4.49" height="6.78" rx="0" class="row"/>
+  <rect x="331.1" y="220.8" width="4.49" height="3.57" rx="0" class="row"/>
+  <rect x="336.79" y="202.04" width="4.49" height="22.33" rx="0" class="row"/>
+  <rect x="342.48" y="221.67" width="4.49" height="2.7" rx="0" class="row"/>
+  <rect x="348.16" y="223.17" width="4.49" height="1.2" rx="0" class="row"/>
+  <rect x="353.85" y="208.43" width="4.49" height="15.94" rx="0" class="row"/>
+  <rect x="359.54" y="222.1" width="4.49" height="2.27" rx="0" class="row"/>
+  <rect x="365.23" y="207.34" width="4.49" height="17.03" rx="0" class="row"/>
+  <rect x="370.91" y="224.37" width="4.49" height="1.08" rx="0" class="row"/>
+  <path d="M410 198.8V248.82M401 248.82h18M401 232.14h18M401 215.47h18M401 198.8h18" class="scale"/>
+  <path d="M26 258.82L26 284.82M29.36 278.67L26 284.82L22.64 278.67" class="flow"/>
+  <text x="44" y="277.82" class="s" text-anchor="start">丸めて保存し、使うときに逆回転させる</text>
+  <text x="12" y="310.82" class="b" text-anchor="start">戻した重み</text>
+  <text x="436" y="310.82" class="s" text-anchor="end">外れ値は元の位置に戻る</text>
+  <path d="M12 395.03H376" class="axis"/>
+  <rect x="12.6" y="390.9" width="4.49" height="4.12" rx="0" class="row"/>
+  <rect x="18.29" y="395.03" width="4.49" height="19.82" rx="0" class="row"/>
+  <rect x="23.98" y="395.03" width="4.49" height="12.16" rx="0" class="row"/>
+  <rect x="29.66" y="395.03" width="4.49" height="6.21" rx="0" class="row"/>
+  <rect x="35.35" y="395.03" width="4.49" height="1.6" rx="0" class="row"/>
+  <rect x="41.04" y="395.03" width="4.49" height="8.27" rx="0" class="row"/>
+  <rect x="46.73" y="384.31" width="4.49" height="10.72" rx="0" class="row"/>
+  <rect x="52.41" y="383.61" width="4.49" height="11.41" rx="0" class="row"/>
+  <rect x="58.1" y="389.28" width="4.49" height="5.75" rx="0" class="row"/>
+  <rect x="63.79" y="395.03" width="4.49" height="0.15" rx="0" class="row"/>
+  <rect x="69.47" y="379.89" width="4.49" height="15.14" rx="0" class="row"/>
+  <rect x="75.16" y="386.91" width="4.49" height="8.12" rx="0" class="row"/>
+  <rect x="80.85" y="386.05" width="4.49" height="8.98" rx="0" class="row"/>
+  <rect x="86.54" y="391.74" width="4.49" height="3.29" rx="0" class="row"/>
+  <rect x="92.22" y="392.9" width="4.49" height="2.13" rx="0" class="row"/>
+  <rect x="97.91" y="388.06" width="4.49" height="6.97" rx="0" class="row"/>
+  <rect x="103.6" y="377.72" width="4.49" height="17.31" rx="0" class="row"/>
+  <rect x="109.29" y="395.03" width="4.49" height="1.89" rx="0" class="row"/>
+  <rect x="114.97" y="395.03" width="4.49" height="3.77" rx="0" class="row"/>
+  <rect x="120.66" y="390.9" width="4.49" height="4.12" rx="0" class="row"/>
+  <rect x="126.35" y="324.82" width="4.49" height="70.21" rx="0" class="out"/>
+  <rect x="132.04" y="395.03" width="4.49" height="11.94" rx="0" class="row"/>
+  <rect x="137.72" y="393.38" width="4.49" height="1.64" rx="0" class="row"/>
+  <rect x="143.41" y="390.14" width="4.49" height="4.88" rx="0" class="row"/>
+  <rect x="149.1" y="371.71" width="4.49" height="23.32" rx="0" class="row"/>
+  <rect x="154.79" y="395.03" width="4.49" height="1.88" rx="0" class="row"/>
+  <rect x="160.47" y="376.34" width="4.49" height="18.68" rx="0" class="row"/>
+  <rect x="166.16" y="386.6" width="4.49" height="8.43" rx="0" class="row"/>
+  <rect x="171.85" y="394.53" width="4.49" height="0.5" rx="0" class="row"/>
+  <rect x="177.54" y="390.07" width="4.49" height="4.96" rx="0" class="row"/>
+  <rect x="183.22" y="371.06" width="4.49" height="23.97" rx="0" class="row"/>
+  <rect x="188.91" y="395.03" width="4.49" height="14.95" rx="0" class="row"/>
+  <rect x="194.6" y="394" width="4.49" height="1.03" rx="0" class="row"/>
+  <rect x="200.29" y="392.93" width="4.49" height="2.1" rx="0" class="row"/>
+  <rect x="205.97" y="389.31" width="4.49" height="5.71" rx="0" class="row"/>
+  <rect x="211.66" y="385.49" width="4.49" height="9.54" rx="0" class="row"/>
+  <rect x="217.35" y="388.98" width="4.49" height="6.05" rx="0" class="row"/>
+  <rect x="223.04" y="395.03" width="4.49" height="8.74" rx="0" class="row"/>
+  <rect x="228.72" y="389.5" width="4.49" height="5.53" rx="0" class="row"/>
+  <rect x="234.41" y="387.24" width="4.49" height="7.79" rx="0" class="row"/>
+  <rect x="240.1" y="376.47" width="4.49" height="18.56" rx="0" class="row"/>
+  <rect x="245.79" y="395.03" width="4.49" height="5.19" rx="0" class="row"/>
+  <rect x="251.47" y="380.93" width="4.49" height="14.1" rx="0" class="row"/>
+  <rect x="257.16" y="394.12" width="4.49" height="0.91" rx="0" class="row"/>
+  <rect x="262.85" y="379.3" width="4.49" height="15.73" rx="0" class="row"/>
+  <rect x="268.54" y="391.51" width="4.49" height="3.52" rx="0" class="row"/>
+  <rect x="274.23" y="383.53" width="4.49" height="11.5" rx="0" class="row"/>
+  <rect x="279.91" y="393.76" width="4.49" height="1.27" rx="0" class="row"/>
+  <rect x="285.6" y="395.03" width="4.49" height="8.68" rx="0" class="row"/>
+  <rect x="291.29" y="393.49" width="4.49" height="1.54" rx="0" class="row"/>
+  <rect x="296.98" y="395.03" width="4.49" height="13.39" rx="0" class="row"/>
+  <rect x="302.66" y="389.85" width="4.49" height="5.18" rx="0" class="row"/>
+  <rect x="308.35" y="395.03" width="4.49" height="2.77" rx="0" class="row"/>
+  <rect x="314.04" y="388.73" width="4.49" height="6.3" rx="0" class="row"/>
+  <rect x="319.73" y="385.02" width="4.49" height="10.01" rx="0" class="row"/>
+  <rect x="325.41" y="395.03" width="4.49" height="5.09" rx="0" class="row"/>
+  <rect x="331.1" y="395.03" width="4.49" height="6.93" rx="0" class="row"/>
+  <rect x="336.79" y="386.06" width="4.49" height="8.97" rx="0" class="row"/>
+  <rect x="342.48" y="395.03" width="4.49" height="9.54" rx="0" class="row"/>
+  <rect x="348.16" y="383.79" width="4.49" height="11.24" rx="0" class="row"/>
+  <rect x="353.85" y="395.03" width="4.49" height="4.07" rx="0" class="row"/>
+  <rect x="359.54" y="381.28" width="4.49" height="13.75" rx="0" class="row"/>
+  <rect x="365.23" y="395.03" width="4.49" height="2.75" rx="0" class="row"/>
+  <rect x="370.91" y="385.81" width="4.49" height="9.22" rx="0" class="row"/>
+</svg>

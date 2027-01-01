@@ -1,0 +1,373 @@
+/* 量子化の記事で使う、操作できる図 */
+
+/*
+ * 色は同じ記事の静止画（SVG）にそろえる。青は重みと選んだもの、灰色は目盛りと計算を表す。
+ * 静止画は暗い表示でも白い面のままなので、操作できる図もテーマによらず同じ色にする。
+ */
+[data-quantization-figure] .figure-panel {
+  color-scheme: light;
+  --figure-weight: #2676b8;
+  --figure-weight-soft: #a9c6de;
+  --figure-scale: #7c7c85;
+  --figure-operation: #e4e4e8;
+  --background: #fff;
+  --card: #fff;
+  --foreground: #161619;
+  --foreground-soft: #47474d;
+  --muted-foreground: #47474d;
+  --secondary: #edf4fa;
+  --border: #e4e4e8;
+  --border-strong: var(--figure-weight-soft);
+  --primary: var(--figure-weight);
+  --primary-foreground: #fff;
+  --ring: #161619;
+  color: var(--foreground);
+  accent-color: var(--figure-weight);
+}
+
+/* 横の位置だけを割合で決め、画面が狭くても文字と点を縮めない */
+.rounding-figure {
+  display: block;
+  inline-size: 100%;
+  block-size: 144px;
+  overflow: visible;
+  fill: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.rounding-scale line {
+  stroke: var(--figure-scale);
+}
+
+.rounding-weights {
+  fill: var(--figure-weight);
+}
+
+.rounding-weights line {
+  stroke: var(--figure-weight-soft);
+  stroke-width: 2;
+}
+
+/* 1つの線形層の中で、各行の重みを横方向に区切る。 */
+.layer-groups {
+  font-variant-numeric: tabular-nums;
+}
+
+.layer-groups-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--phi-neg2);
+}
+
+.layer-groups fieldset {
+  min-inline-size: 0;
+  border: 0;
+}
+
+.layer-layout,
+.layer-diagram,
+.layer-details,
+.layer-role {
+  display: grid;
+  align-content: start;
+  gap: var(--phi-neg1);
+  min-inline-size: 0;
+}
+
+.layer-layout {
+  gap: var(--phi-0);
+}
+
+.layer-details {
+  padding-block-start: var(--phi-0);
+  border-block-start: 1px solid var(--border);
+}
+
+.layer-role > b {
+  display: flex;
+  align-items: center;
+  gap: var(--phi-neg1);
+}
+
+.layer-role > b span {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  padding-inline: var(--phi-neg1);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--phi-neg3);
+}
+
+.layer-shape span {
+  color: var(--foreground-soft);
+  font-size: var(--font-size-caption);
+}
+
+@container (min-width: 39rem) {
+  .layer-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .layer-details {
+    align-self: center;
+    gap: var(--phi-0);
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: var(--phi-0);
+  }
+}
+
+/* 文字と操作領域の高さは一定にして、矢印と各ノードの横位置だけを幅に合わせる。 */
+.block-flow {
+  position: relative;
+  max-inline-size: 22rem;
+  margin-inline: auto;
+  block-size: 37.5rem;
+  font-size: var(--font-size-caption);
+  line-height: var(--lh-snug);
+}
+
+.block-flow > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--figure-scale);
+  fill: currentColor;
+}
+
+.block-flow .flow-active {
+  color: var(--figure-weight);
+  stroke-width: 2.75;
+}
+
+.block-flow marker path {
+  fill: currentColor;
+}
+
+.flow-steps > *,
+.layer-groups .block-flow label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.layer-groups .block-flow label {
+  inline-size: 25%;
+}
+
+.layer-groups .block-flow label span {
+  align-content: center;
+  line-height: 1.2;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-subsection);
+  background: var(--background);
+}
+
+.block-flow label span small {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-label);
+}
+
+.flow-steps .flow-section {
+  transform: translateY(-50%);
+  color: var(--foreground-soft);
+}
+
+.flow-skip {
+  color: var(--muted-foreground);
+}
+
+.flow-op,
+.flow-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--figure-operation);
+  block-size: 1.625rem;
+}
+
+.flow-steps [data-traced="true"] {
+  box-shadow: inset 0 0 0 2px var(--figure-weight);
+  font-weight: var(--font-weight-subsection);
+}
+
+.flow-scores {
+  inline-size: 53%;
+}
+
+.flow-sum {
+  inline-size: 84%;
+}
+
+.flow-silu {
+  inline-size: 25%;
+  block-size: 1.375rem;
+}
+
+.flow-symbol {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--figure-scale);
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.layer-shape {
+  display: flex;
+  align-items: center;
+  gap: var(--phi-0);
+}
+
+.layer-shape > svg {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  overflow: visible;
+  color: var(--figure-weight);
+  flex: none;
+}
+
+.layer-shape > div {
+  display: grid;
+}
+
+.layer-shape small {
+  font-size: var(--font-size-caption);
+  color: var(--muted-foreground);
+}
+
+.layer-groups-head fieldset {
+  display: flex;
+  gap: var(--phi-neg2);
+}
+
+.layer-groups label {
+  position: relative;
+  cursor: pointer;
+}
+
+.layer-groups label span {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  font-size: var(--font-size-caption);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--phi-neg2);
+}
+
+.layer-groups-head label span {
+  padding-inline: var(--phi-neg1) var(--phi-neg2);
+}
+
+.layer-groups label:hover span {
+  border-color: var(--figure-weight);
+}
+
+.layer-groups label input:checked + span {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+  font-weight: var(--font-weight-subsection);
+}
+
+.layer-groups input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.layer-matrix {
+  display: grid;
+  grid-template-columns: auto repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: var(--phi-neg2);
+  text-align: center;
+  color: var(--foreground-soft);
+  font-size: var(--font-size-caption);
+  line-height: var(--lh-snug);
+}
+
+.layer-group {
+  display: grid;
+  gap: var(--phi-neg2);
+  padding: var(--phi-neg1) var(--phi-neg2);
+  border-radius: var(--phi-neg2);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-subsection);
+}
+
+.layer-group svg {
+  inline-size: 100%;
+  block-size: 0.625rem;
+  color: var(--figure-weight);
+}
+
+.layer-groups output {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--phi-0);
+}
+
+.layer-groups output > :first-child {
+  color: var(--foreground-soft);
+}
+
+/* 1行目と2行目の見出しを残し、2グループを横に並べる。 */
+@container (max-width: 24rem) {
+  .figure-panel.layer-groups {
+    padding: var(--phi-neg1);
+    gap: var(--phi-neg1);
+  }
+
+  .layer-group {
+    font-size: var(--font-size-caption);
+    padding-inline: var(--phi-neg3);
+  }
+}
+
+/*
+ * 数値の表が、スマートフォンで数十pxだけはみ出さないようにする。
+ * 列の多い表だけ余白と文字を詰め、横に動かさずに全部の列を比べられるようにする。
+ */
+@container (max-width: 24rem) {
+  /* 4列の表が収まるよう、本文幅に全角約22文字が入る大きさまで調整する。 */
+  .article-reading-content:has([data-quantization-figure]) > .article-table table:has(th:nth-child(4)) {
+    font-size: clamp(var(--font-size-caption), 100cqi / 22, var(--font-size-small));
+  }
+
+  .article-reading-content:has([data-quantization-figure]) > .article-table table:has(th:nth-child(4)) :is(th, td) {
+    min-inline-size: auto;
+    padding-inline-end: var(--phi-neg2);
+    white-space: nowrap;
+  }
+
+  .article-reading-content:has([data-quantization-figure]) > .article-table table:has(th:nth-child(4)) :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+}
+
+@container (max-width: 30rem) {
+  /* 5列の表は、設定の語の間と、見出しに入れた<wbr>の位置だけで折り返し、横にスクロールせずに見せる。 */
+  .article-reading-content:has([data-quantization-figure]) > .article-table table:has(th:nth-child(5)) :is(th, td) {
+    min-inline-size: auto;
+    padding-inline-end: var(--phi-neg2);
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
+@container (max-width: 22rem) {
+  /* JCommonsenseQAが入る表は、本文4文字分を確保したまま列の余白を詰める。 */
+  .article-reading-content:has([data-quantization-figure]) > .article-table :is(th, td) {
+    min-inline-size: calc(4em + var(--phi-neg1));
+    padding-inline-end: var(--phi-neg1);
+  }
+}

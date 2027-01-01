@@ -237,6 +237,12 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
         mountTtsFigures(ttsFigures),
       );
     }
+    const quantizationFigures = document.querySelectorAll<HTMLElement>("[data-quantization-figure]");
+    if (quantizationFigures.length > 0) {
+      void import("@/components/article/quantization").then(({ mountQuantizationFigures }) =>
+        mountQuantizationFigures(quantizationFigures),
+      );
+    }
   }
 
   // DOMContentLoadedで確実に実行
