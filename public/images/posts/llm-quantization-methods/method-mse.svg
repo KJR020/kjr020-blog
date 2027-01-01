@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="432" viewBox="0 0 448 432" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">目盛りの範囲を狭めたときに減る誤差と増える誤差</title>
+  <desc id="desc">山の形に分布した重みと外れ値1個を、4個の目盛りで丸めた図。範囲を狭めないと目盛りが粗く、範囲の中の重みの誤差が大きい。狭めると目盛りが細かくなり、はみ出した外れ値に誤差が出るが、合計は3つの中で一番小さい。狭めすぎると、ほかの重みもはみ出して誤差が増え、合計は狭めないときより大きくなる。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="432" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">狭めない</text>
+  <text x="436" y="26" class="s" text-anchor="end">目盛りが粗い</text>
+  <rect x="15" y="69.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="26.3" y="69.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="37.6" y="65" width="10" height="9" rx="0" class="rest"/>
+  <rect x="48.9" y="60.5" width="10" height="13.5" rx="0" class="rest"/>
+  <rect x="60.2" y="51.5" width="10" height="22.5" rx="0" class="rest"/>
+  <rect x="71.5" y="47" width="10" height="27" rx="0" class="rest"/>
+  <rect x="82.8" y="42.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="94.1" y="38" width="10" height="36" rx="0" class="rest"/>
+  <rect x="105.4" y="42.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="116.7" y="42.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="128" y="51.5" width="10" height="22.5" rx="0" class="rest"/>
+  <rect x="139.3" y="56" width="10" height="18" rx="0" class="rest"/>
+  <rect x="150.6" y="60.5" width="10" height="13.5" rx="0" class="rest"/>
+  <rect x="161.9" y="65" width="10" height="9" rx="0" class="rest"/>
+  <rect x="173.2" y="69.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="184.5" y="69.5" width="10" height="4.5" rx="0" class="rest"/>
+  <circle cx="426.8" cy="68" r="6" class="out"/>
+  <path d="M20 88H426.8M20 80v16M155.6 80v16M291.2 80v16M426.8 80v16" class="scale"/>
+  <text x="414.8" y="74" class="o" text-anchor="end">外れ値</text>
+  <text x="200" y="52" class="s" text-anchor="start">高さは重みの個数</text>
+  <rect x="12" y="108" width="244.5" height="22" rx="0" class="row"/>
+  <text x="266.5" y="125" class="s" text-anchor="start">範囲の中の重みの誤差</text>
+  <path d="M12 142H436" class="line"/>
+  <text x="12" y="168" class="p" text-anchor="start">狭める</text>
+  <text x="436" y="168" class="s" text-anchor="end">細かくなり、外れ値だけがはみ出す</text>
+  <rect x="15" y="211.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="26.3" y="211.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="37.6" y="207" width="10" height="9" rx="0" class="rest"/>
+  <rect x="48.9" y="202.5" width="10" height="13.5" rx="0" class="rest"/>
+  <rect x="60.2" y="193.5" width="10" height="22.5" rx="0" class="rest"/>
+  <rect x="71.5" y="189" width="10" height="27" rx="0" class="rest"/>
+  <rect x="82.8" y="184.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="94.1" y="180" width="10" height="36" rx="0" class="rest"/>
+  <rect x="105.4" y="184.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="116.7" y="184.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="128" y="193.5" width="10" height="22.5" rx="0" class="rest"/>
+  <rect x="139.3" y="198" width="10" height="18" rx="0" class="rest"/>
+  <rect x="150.6" y="202.5" width="10" height="13.5" rx="0" class="rest"/>
+  <rect x="161.9" y="207" width="10" height="9" rx="0" class="rest"/>
+  <rect x="173.2" y="211.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="184.5" y="211.5" width="10" height="4.5" rx="0" class="rest"/>
+  <circle cx="426.8" cy="210" r="6" class="out"/>
+  <path d="M20 230H257.3M20 222v16M99.1 222v16M178.2 222v16M257.3 222v16" class="scale"/>
+  <path d="M426.8 230L263.3 230M269.44 233.36L263.3 230L269.44 226.64" class="cut"/>
+  <rect x="12" y="250" width="63.75" height="22" rx="0" class="row"/>
+  <rect x="75.75" y="250" width="59.03" height="22" rx="0" class="out"/>
+  <text x="144.77" y="267" class="u" text-anchor="start">誤差の合計が一番小さい</text>
+  <path d="M12 284H436" class="line"/>
+  <text x="12" y="310" class="b" text-anchor="start">狭めすぎる</text>
+  <text x="436" y="310" class="s" text-anchor="end">ほかの重みもはみ出す</text>
+  <rect x="15" y="353.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="26.3" y="353.5" width="10" height="4.5" rx="0" class="rest"/>
+  <rect x="37.6" y="349" width="10" height="9" rx="0" class="rest"/>
+  <rect x="48.9" y="344.5" width="10" height="13.5" rx="0" class="rest"/>
+  <rect x="60.2" y="335.5" width="10" height="22.5" rx="0" class="rest"/>
+  <rect x="71.5" y="331" width="10" height="27" rx="0" class="rest"/>
+  <rect x="82.8" y="326.5" width="10" height="31.5" rx="0" class="rest"/>
+  <rect x="94.1" y="322" width="10" height="36" rx="0" class="soft"/>
+  <rect x="105.4" y="326.5" width="10" height="31.5" rx="0" class="soft"/>
+  <rect x="116.7" y="326.5" width="10" height="31.5" rx="0" class="soft"/>
+  <rect x="128" y="335.5" width="10" height="22.5" rx="0" class="soft"/>
+  <rect x="139.3" y="340" width="10" height="18" rx="0" class="soft"/>
+  <rect x="150.6" y="344.5" width="10" height="13.5" rx="0" class="soft"/>
+  <rect x="161.9" y="349" width="10" height="9" rx="0" class="soft"/>
+  <rect x="173.2" y="353.5" width="10" height="4.5" rx="0" class="soft"/>
+  <rect x="184.5" y="353.5" width="10" height="4.5" rx="0" class="soft"/>
+  <circle cx="426.8" cy="352" r="6" class="out"/>
+  <path d="M20 372H87.8M20 364v16M42.6 364v16M65.2 364v16M87.8 364v16" class="scale"/>
+  <path d="M426.8 372L93.8 372M99.94 375.36L93.8 372L99.94 368.64" class="cut"/>
+  <rect x="12" y="392" width="2.62" height="22" rx="0" class="row"/>
+  <rect x="14.62" y="392" width="401.38" height="22" rx="0" class="out"/>
+  <text x="215.31" y="409" class="k" text-anchor="middle">はみ出した重みの誤差</text>
+</svg>

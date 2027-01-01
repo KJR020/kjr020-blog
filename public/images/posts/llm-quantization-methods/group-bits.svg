@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="300" viewBox="0 0 448 300" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">グループサイズを変えたときの、外れ値の影響と保存サイズ</title>
+  <desc id="desc">128個の重みを4ビットの番号で保存し、始点と間隔をグループごとに1組32ビットで加えた例。32個ずつなら外れ値と同じ目盛りを使うのは32個で、重み1個あたり5ビット。64個ずつなら64個と4.5ビット、128個ずつなら128個すべてと4.25ビットになる。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="300" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">重み128個を4ビットで保存する例</text>
+  <rect x="12" y="43" width="14" height="14" rx="2" class="row"/>
+  <rect x="28" y="43" width="14" height="14" rx="2" class="soft"/>
+  <text x="50" y="56" class="s" text-anchor="start">番号（赤は外れ値を含むグループ）</text>
+  <rect x="12" y="67" width="14" height="14" rx="2" class="set"/>
+  <text x="50" y="80" class="s" text-anchor="start">始点と間隔（1組32ビット）</text>
+  <text x="12" y="120" class="b" text-anchor="start">32個ずつ</text>
+  <text x="436" y="120" class="s" text-anchor="end">重み1個あたり <tspan class="b" font-size="18" fill="#161619">5ビット</tspan></text>
+  <rect x="12" y="132" width="83.8" height="20" rx="0" class="soft"/>
+  <rect x="96.8" y="132" width="20.2" height="20" rx="0" class="set"/>
+  <rect x="118" y="132" width="83.8" height="20" rx="0" class="row"/>
+  <rect x="202.8" y="132" width="20.2" height="20" rx="0" class="set"/>
+  <rect x="224" y="132" width="83.8" height="20" rx="0" class="row"/>
+  <rect x="308.8" y="132" width="20.2" height="20" rx="0" class="set"/>
+  <rect x="330" y="132" width="83.8" height="20" rx="0" class="row"/>
+  <rect x="414.8" y="132" width="20.2" height="20" rx="0" class="set"/>
+  <text x="12" y="186" class="b" text-anchor="start">64個ずつ</text>
+  <text x="436" y="186" class="s" text-anchor="end">重み1個あたり <tspan class="b" font-size="18" fill="#161619">4.5ビット</tspan></text>
+  <rect x="12" y="198" width="168.6" height="20" rx="0" class="soft"/>
+  <rect x="181.6" y="198" width="20.2" height="20" rx="0" class="set"/>
+  <rect x="202.8" y="198" width="168.6" height="20" rx="0" class="row"/>
+  <rect x="372.4" y="198" width="20.2" height="20" rx="0" class="set"/>
+  <text x="12" y="252" class="b" text-anchor="start">128個ずつ</text>
+  <text x="436" y="252" class="s" text-anchor="end">重み1個あたり <tspan class="b" font-size="18" fill="#161619">4.25ビット</tspan></text>
+  <rect x="12" y="264" width="338.2" height="20" rx="0" class="soft"/>
+  <rect x="351.2" y="264" width="20.2" height="20" rx="0" class="set"/>
+</svg>

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="978" viewBox="0 0 360 978" role="img" aria-labelledby="title description" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="14" fill="#161619" text-anchor="middle">
+  <title id="title">Transformerの1ブロックの計算とQの重み行列</title>
+  <desc id="description">QとKで求めたAttentionの重みでVの加重和を取り、Oへ。MLPではSiLUを通したgateの出力とupの出力の要素積をdownへ渡す。破線は残差接続。全32ブロックでこの7つの線形層の重みを量子化した。各行を64個ずつに区切るとdownは1行に224グループ、ほかは64グループになる。</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#7c7c85"/></marker>
+    <marker id="bold" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2676b8"/></marker>
+    <g id="group">
+      <rect width="130" height="48" rx="5" fill="#edf4fa"/>
+      <path d="M9 35H121" stroke="#2676b8" stroke-width="9" stroke-dasharray="1.225 0.525"/>
+    </g>
+  </defs>
+  <rect width="360" height="978" fill="white"/>
+  <text x="16" y="24" text-anchor="start" font-weight="700" font-size="15">Transformerの1ブロック</text>
+  <text x="344" y="24" text-anchor="end" fill="#47474d" font-size="13">全32ブロック共通</text>
+  <text x="16" y="48" text-anchor="start" fill="#47474d">枠内は1行あたりのグループ数（64個ずつ）</text>
+  <g transform="translate(20 60)">
+    <g stroke="#7c7c85" fill="none" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M144 20V29 M144 49V54H48 M144 54H240"/>
+      <path d="M144 24H307V287H156" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+      <path d="M48 54V68" marker-end="url(#arrow)"/>
+      <path d="M144 54V68" marker-end="url(#arrow)"/>
+      <path d="M240 54V68" marker-end="url(#arrow)"/>
+      <path d="M48 112V129" stroke="#2676b8" stroke-width="2.75" marker-end="url(#bold)"/>
+      <path d="M144 112V129" marker-end="url(#arrow)"/>
+      <path d="M96 155V172" stroke="#2676b8" stroke-width="2.75" marker-end="url(#bold)"/>
+      <path d="M240 112V172" marker-end="url(#arrow)"/>
+      <path d="M144 198V215" stroke="#2676b8" stroke-width="2.75" marker-end="url(#bold)"/>
+      <path d="M144 259V275" marker-end="url(#arrow)"/>
+      <path d="M144 299V316" marker-end="url(#arrow)"/>
+      <path d="M144 336V341H72 M144 341H216"/>
+      <path d="M72 341V355" marker-end="url(#arrow)"/>
+      <path d="M216 341V355" marker-end="url(#arrow)"/>
+      <path d="M144 305H307V549H156" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+      <path d="M72 399V413" marker-end="url(#arrow)"/>
+      <path d="M72 435V449H132" marker-end="url(#arrow)"/>
+      <path d="M216 399V449H156" marker-end="url(#arrow)"/>
+      <path d="M144 461V477" marker-end="url(#arrow)"/>
+      <path d="M144 521V537" marker-end="url(#arrow)"/>
+      <path d="M144 561V578" marker-end="url(#arrow)"/>
+    </g>
+    <g fill="#7c7c85"><circle cx="144" cy="24" r="3"/><circle cx="144" cy="305" r="3"/></g>
+    <g font-weight="700" font-size="15">
+      <text x="144" y="15">入力</text>
+      <text x="144" y="594">出力</text>
+      <text x="0" y="44" text-anchor="start" font-size="13">Self-Attention</text>
+      <text x="0" y="331" text-anchor="start" font-size="13">MLP</text>
+      <rect x="8" y="68" width="80" height="44" rx="6" fill="#2676b8" stroke="#2676b8"/>
+      <text x="48" y="87" fill="white">Q</text>
+      <text x="48" y="104" fill="white" font-size="13" font-weight="400">64</text>
+      <rect x="104" y="68" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="144" y="87">K</text>
+      <text x="144" y="104" font-size="13" font-weight="400">64</text>
+      <rect x="200" y="68" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="240" y="87">V</text>
+      <text x="240" y="104" font-size="13" font-weight="400">64</text>
+      <rect x="104" y="215" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="144" y="234">O</text>
+      <text x="144" y="251" font-size="13" font-weight="400">64</text>
+      <rect x="32" y="355" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="72" y="374">gate</text>
+      <text x="72" y="391" font-size="13" font-weight="400">64</text>
+      <rect x="176" y="355" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="216" y="374">up</text>
+      <text x="216" y="391" font-size="13" font-weight="400">64</text>
+      <rect x="104" y="477" width="80" height="44" rx="6" fill="white" stroke="#a9c6de"/>
+      <text x="144" y="496">down</text>
+      <text x="144" y="513" font-size="13" font-weight="400">224</text>
+    </g>
+    <text x="144" y="44">RMSNorm</text>
+    <text x="144" y="331">RMSNorm</text>
+    <g fill="#e4e4e8" stroke="#2676b8" stroke-width="1.5">
+      <rect x="11" y="129" width="170" height="26" rx="13"/>
+      <rect x="10" y="172" width="268" height="26" rx="13"/>
+    </g>
+    <text x="96" y="147" font-weight="700">Attentionの重み</text>
+    <text x="144" y="190" font-weight="700">Vの加重和</text>
+    <rect x="32" y="413" width="80" height="22" rx="11" fill="#e4e4e8"/>
+    <text x="72" y="429">SiLU</text>
+    <g fill="#e4e4e8" stroke="#7c7c85">
+      <circle cx="144" cy="287" r="12"/>
+      <circle cx="144" cy="449" r="12"/>
+      <circle cx="144" cy="549" r="12"/>
+    </g>
+    <g font-size="17">
+      <text x="144" y="293">＋</text>
+      <text x="144" y="455">×</text>
+      <text x="144" y="555">＋</text>
+    </g>
+    <text x="232" y="279" fill="#47474d">ブロックの入力</text>
+    <text x="232" y="541" fill="#47474d">MLPの入力</text>
+  </g>
+  <path d="M16 672H344 M16 758H344" stroke="#e4e4e8"/>
+  <g font-size="13" fill="#47474d">
+    <text x="16" y="695" text-anchor="start">各層の重み行列（行数 × 列数）</text>
+    <text x="16" y="720" text-anchor="start">Q、O　4,096 × 4,096</text>
+    <text x="344" y="720" text-anchor="end">K、V　1,024 × 4,096</text>
+    <text x="16" y="742" text-anchor="start">gate、up　14,336 × 4,096</text>
+    <text x="344" y="742" text-anchor="end">down　4,096 × 14,336</text>
+  </g>
+  <text x="16" y="785" text-anchor="start" font-weight="700" font-size="15">Qの重み行列の左上</text>
+  <text x="344" y="785" text-anchor="end">64個ずつ（実験）</text>
+  <g fill="#47474d">
+    <text x="121" y="813">1〜64列</text>
+    <text x="258" y="813">65〜128列</text>
+    <text x="28" y="851">1行目</text>
+    <text x="28" y="906">2行目</text>
+    <text x="338" y="851">…</text><text x="338" y="906">…</text>
+    <text x="121" y="938">⋮</text><text x="258" y="938">⋮</text><text x="338" y="938">⋱</text>
+  </g>
+  <g font-weight="700">
+    <use href="#group" x="56" y="822"/><text x="121" y="843">グループA</text>
+    <use href="#group" x="193" y="822"/><text x="258" y="843">グループB</text>
+    <use href="#group" x="56" y="877"/><text x="121" y="898">グループC</text>
+    <use href="#group" x="193" y="877"/><text x="258" y="898">グループD</text>
+  </g>
+  <text x="180" y="964">1行あたり　4,096 ÷ 64 ＝ <tspan font-weight="700">64グループ</tspan></text>
+</svg>
