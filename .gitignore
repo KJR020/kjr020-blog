@@ -37,6 +37,7 @@ personal_docs/
 # Blog writing process logs
 *.process.md
 *.analysis.md
+*.research.md
 
 .wrangler/
 
