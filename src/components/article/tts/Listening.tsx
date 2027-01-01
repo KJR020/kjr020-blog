@@ -152,7 +152,9 @@ function RoundControls({
           混ぜ直す
         </Button>
       </div>
-      {failed && <p role="alert">続きは各音声の再生ボタンで聴いてください。</p>}
+      {failed && (
+        <p role="alert">連続再生できませんでした。各音声には個別の再生ボタンがあります。</p>
+      )}
       {round.questions.map((question, q) => (
         <fieldset key={question}>
           <legend className="mb-phi-2xs">{question}</legend>
@@ -189,8 +191,8 @@ function RoundControls({
         {shown && round.group.id === "casual" && choice && welcome && (
           <p>
             {choice === welcome
-              ? "「おかえり」と同じ声を選びました。"
-              : `「おかえり」では${welcome}を選びました。`}
+              ? "「おかえり」と同じモデルです。"
+              : `「おかえり」での選択は${welcome}です。`}
           </p>
         )}
       </div>

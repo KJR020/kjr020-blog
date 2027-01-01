@@ -1,6 +1,6 @@
 {
-  "title": "音声合成AIはどこまで小さくできる？ 同じ声を聴き比べてみた",
-  "note": "くりこの実験から本文に関連する集計を抜粋。試聴は音量調整後、採点は音量調整前。読みとアクセントは統一。",
+  "title": "QRコードに入る音声合成モデルを作って、160KB版と聴き比べた",
+  "note": "試聴は音量調整後、採点は音量調整前。読みとアクセントは統一。グラフの人名は［名前］と表記し、集計値は元の音声のまま。",
   "date": "2026-12-30",
   "models": {
     "old-qr": {
@@ -37,6 +37,13 @@
       "edits": 13,
       "per_pct": 0.628931,
       "utmos": 2.80438
+    },
+    "160kb": {
+      "label": "160KB版",
+      "bytes": 157888,
+      "edits": 10,
+      "per_pct": 0.483793,
+      "utmos": 2.83406
     }
   },
   "pronunciation": {
@@ -51,7 +58,8 @@
           "qr": 2,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -62,7 +70,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -73,7 +82,8 @@
           "qr": 1,
           "nano": 1,
           "micro": 1,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 1
         }
       },
       {
@@ -84,7 +94,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 3,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -95,7 +106,8 @@
           "qr": 5,
           "nano": 3,
           "micro": 3,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 1
         }
       },
       {
@@ -106,7 +118,8 @@
           "qr": 5,
           "nano": 2,
           "micro": 2,
-          "teacher": 2
+          "teacher": 2,
+          "160kb": 2
         }
       },
       {
@@ -117,7 +130,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -128,7 +142,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -139,7 +154,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -150,7 +166,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -161,7 +178,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -172,7 +190,8 @@
           "qr": 2,
           "nano": 2,
           "micro": 2,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 1
         }
       },
       {
@@ -183,7 +202,8 @@
           "qr": 3,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -194,7 +214,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 0
         }
       },
       {
@@ -205,7 +226,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -216,7 +238,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -227,7 +250,8 @@
           "qr": 5,
           "nano": 2,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -238,7 +262,8 @@
           "qr": 3,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -249,7 +274,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -260,18 +286,20 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
-        "sentence": "くりじろう、焼きたてのパン、半分こする？",
+        "sentence": "［名前］、焼きたてのパン、半分こする？",
         "phones": 34,
         "errors": {
           "old-qr": 11,
           "qr": 4,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -282,7 +310,8 @@
           "qr": 1,
           "nano": 1,
           "micro": 1,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 1
         }
       },
       {
@@ -293,7 +322,8 @@
           "qr": 0,
           "nano": 1,
           "micro": 0,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 0
         }
       },
       {
@@ -304,18 +334,20 @@
           "qr": 0,
           "nano": 0,
           "micro": 2,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
-        "sentence": "くりこです。留守の間に電話があったよ。",
+        "sentence": "［名前］です。留守の間に電話があったよ。",
         "phones": 35,
         "errors": {
           "old-qr": 9,
           "qr": 0,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -326,7 +358,8 @@
           "qr": 2,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -337,7 +370,8 @@
           "qr": 0,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -348,7 +382,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 1,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -359,7 +394,8 @@
           "qr": 0,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -370,7 +406,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 2
+          "teacher": 2,
+          "160kb": 0
         }
       },
       {
@@ -381,7 +418,8 @@
           "qr": 1,
           "nano": 1,
           "micro": 1,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 1
         }
       },
       {
@@ -392,7 +430,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -403,7 +442,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -414,7 +454,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -425,7 +466,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -436,7 +478,8 @@
           "qr": 3,
           "nano": 3,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -447,7 +490,8 @@
           "qr": 2,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -458,7 +502,8 @@
           "qr": 2,
           "nano": 1,
           "micro": 2,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 0
         }
       },
       {
@@ -469,7 +514,8 @@
           "qr": 1,
           "nano": 2,
           "micro": 2,
-          "teacher": 2
+          "teacher": 2,
+          "160kb": 2
         }
       },
       {
@@ -480,18 +526,20 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
-        "sentence": "おやすみ、くりじろう。今日は早く寝るんだよ。",
+        "sentence": "おやすみ、［名前］。今日は早く寝るんだよ。",
         "phones": 36,
         "errors": {
           "old-qr": 8,
           "qr": 0,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -502,7 +550,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -513,7 +562,8 @@
           "qr": 3,
           "nano": 2,
           "micro": 1,
-          "teacher": 1
+          "teacher": 1,
+          "160kb": 1
         }
       },
       {
@@ -524,7 +574,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 1,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -535,7 +586,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -546,7 +598,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -557,7 +610,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -568,7 +622,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -579,7 +634,8 @@
           "qr": 1,
           "nano": 1,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -590,7 +646,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -601,7 +658,8 @@
           "qr": 0,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       },
       {
@@ -612,7 +670,8 @@
           "qr": 1,
           "nano": 0,
           "micro": 0,
-          "teacher": 0
+          "teacher": 0,
+          "160kb": 0
         }
       }
     ]
@@ -743,6 +802,11 @@
       "fewer": 18,
       "tied": 28,
       "more": 6
+    },
+    "160kb vs qr": {
+      "fewer": 21,
+      "tied": 30,
+      "more": 1
     }
   },
   "bootstrap": {
@@ -1200,33 +1264,51 @@
   "samples": [
     {
       "round": 1,
-      "text": "おかえり、くりじろう。今日はどんな一日だった？",
+      "text": "おかえり、今日はどんな一日だった？",
       "model": "nano",
-      "seconds": 3.898,
+      "seconds": 2.7093,
       "lufs": -21.0,
-      "sha256": "b8ade4931f67d41c93c7f156879635858da46f2577488606630343b01482fb4f",
+      "sha256": "c88e481d6c2c72d4b837af5b3dac87f81c401c2f21f242ad237cf8d0be6dd6a6",
       "file": "/audio/posts/tts-size-and-quality/welcome-a.wav"
     },
     {
       "round": 1,
-      "text": "おかえり、くりじろう。今日はどんな一日だった？",
+      "text": "おかえり、今日はどんな一日だった？",
       "model": "teacher",
-      "seconds": 3.846,
+      "seconds": 2.944,
       "lufs": -21.0,
-      "sha256": "8c1e84fccc921140955c4cf173c1e346305fcaece270bcbf38ef2b48d32dc05d",
+      "sha256": "12c11a581acea1c35f4b832cb7f8a1add286064f4cd7fba5fe50489313b24737",
       "file": "/audio/posts/tts-size-and-quality/welcome-b.wav"
     },
     {
       "round": 1,
-      "text": "おかえり、くりじろう。今日はどんな一日だった？",
+      "text": "おかえり、今日はどんな一日だった？",
       "model": "qr",
-      "seconds": 3.962,
+      "seconds": 2.7307,
       "lufs": -21.0,
-      "sha256": "eb0f32c45f2dffd1a6247fddd08ef1c9cc8a19e634260fe45592ea193a5be2ec",
+      "sha256": "320feaa4c445fc7358daeae23cbd53b0cd3d9d2f1f49bcf332fa2ef9665d91fe",
       "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
     },
     {
       "round": 2,
+      "text": "おかえり、今日はどんな一日だった？",
+      "model": "qr",
+      "seconds": 2.7307,
+      "lufs": -21.0,
+      "sha256": "320feaa4c445fc7358daeae23cbd53b0cd3d9d2f1f49bcf332fa2ef9665d91fe",
+      "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
+    },
+    {
+      "round": 2,
+      "text": "おかえり、今日はどんな一日だった？",
+      "model": "old-qr",
+      "seconds": 2.4427,
+      "lufs": -21.0,
+      "sha256": "eb993fc9ca707555a4d9e5388f56906db99202844f7f4c21fdd0542f2504616e",
+      "file": "/audio/posts/tts-size-and-quality/change-b.wav"
+    },
+    {
+      "round": 3,
       "text": "米粒みたいに小さいモデルでも、ちゃんと私の声になってるかな。",
       "model": "micro",
       "seconds": 4.5867,
@@ -1235,31 +1317,13 @@
       "file": "/audio/posts/tts-size-and-quality/kome-a.wav"
     },
     {
-      "round": 2,
+      "round": 3,
       "text": "米粒みたいに小さいモデルでも、ちゃんと私の声になってるかな。",
       "model": "nano",
       "seconds": 4.4907,
       "lufs": -21.0,
       "sha256": "aa313399eaef8af59df28a56263a62fab2959e0879858b577e4570fe335c212a",
       "file": "/audio/posts/tts-size-and-quality/kome-b.wav"
-    },
-    {
-      "round": 3,
-      "text": "おかえり、くりじろう。今日はどんな一日だった？",
-      "model": "qr",
-      "seconds": 3.962,
-      "lufs": -21.0,
-      "sha256": "eb0f32c45f2dffd1a6247fddd08ef1c9cc8a19e634260fe45592ea193a5be2ec",
-      "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
-    },
-    {
-      "round": 3,
-      "text": "おかえり、くりじろう。今日はどんな一日だった？",
-      "model": "old-qr",
-      "seconds": 3.608,
-      "lufs": -21.0,
-      "sha256": "069fede02959bfaecdb78fb791f6fd13eb1342c21bba48f5cfcae7a5724c3f46",
-      "file": "/audio/posts/tts-size-and-quality/change-b.wav"
     },
     {
       "round": 4,
@@ -1306,5 +1370,282 @@
       "sha256": "0d06d4f669af18ede4da2c6962d8c88aaedad121150bad1f6e56c697a3b7f874",
       "file": "/audio/posts/tts-size-and-quality/casual-a.wav"
     }
-  ]
+  ],
+  "qr_layout": {
+    "bytes": 2950,
+    "parameters": 5066,
+    "count_by_width": {
+      "4": 4896,
+      "6": 165,
+      "8": 5
+    },
+    "byte_counts": {
+      "4": 2448,
+      "multiplier": 40,
+      "row": 323,
+      "6": 124,
+      "8": 5,
+      "header": 10
+    },
+    "per_array": [
+      {
+        "name": "tokens.weight",
+        "offset": 10,
+        "shape": [
+          53,
+          12
+        ],
+        "bits": 4,
+        "count": 636,
+        "code_bytes": 318,
+        "scale_bytes": 2,
+        "row_bytes": 53
+      },
+      {
+        "name": "stress.weight",
+        "offset": 383,
+        "shape": [
+          4,
+          20
+        ],
+        "bits": 4,
+        "count": 80,
+        "code_bytes": 40,
+        "scale_bytes": 2,
+        "row_bytes": 4
+      },
+      {
+        "name": "encoder.affine",
+        "offset": 429,
+        "shape": [
+          8,
+          20
+        ],
+        "bits": 4,
+        "count": 160,
+        "code_bytes": 80,
+        "scale_bytes": 2,
+        "row_bytes": 8
+      },
+      {
+        "name": "encoder.depth",
+        "offset": 519,
+        "shape": [
+          20,
+          1,
+          5
+        ],
+        "bits": 4,
+        "count": 100,
+        "code_bytes": 50,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "encoder.expand.weight",
+        "offset": 591,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "encoder.project.weight",
+        "offset": 813,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "duration.weight",
+        "offset": 1035,
+        "shape": [
+          2,
+          20
+        ],
+        "bits": 6,
+        "count": 40,
+        "code_bytes": 30,
+        "scale_bytes": 2,
+        "row_bytes": 2
+      },
+      {
+        "name": "duration.bias",
+        "offset": 1069,
+        "shape": [
+          2
+        ],
+        "bits": 8,
+        "count": 2,
+        "code_bytes": 2,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "frame_position.weight",
+        "offset": 1074,
+        "shape": [
+          20,
+          7
+        ],
+        "bits": 4,
+        "count": 140,
+        "code_bytes": 70,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "decoder.affine",
+        "offset": 1166,
+        "shape": [
+          14,
+          20
+        ],
+        "bits": 4,
+        "count": 280,
+        "code_bytes": 140,
+        "scale_bytes": 2,
+        "row_bytes": 14
+      },
+      {
+        "name": "decoder.depth",
+        "offset": 1322,
+        "shape": [
+          20,
+          1,
+          7
+        ],
+        "bits": 4,
+        "count": 140,
+        "code_bytes": 70,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "decoder.expand.weight",
+        "offset": 1414,
+        "shape": [
+          30,
+          20
+        ],
+        "bits": 4,
+        "count": 600,
+        "code_bytes": 300,
+        "scale_bytes": 2,
+        "row_bytes": 30
+      },
+      {
+        "name": "decoder.project.weight",
+        "offset": 1746,
+        "shape": [
+          20,
+          30
+        ],
+        "bits": 4,
+        "count": 600,
+        "code_bytes": 300,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "prosody_head.weight",
+        "offset": 2068,
+        "shape": [
+          3,
+          20
+        ],
+        "bits": 6,
+        "count": 60,
+        "code_bytes": 45,
+        "scale_bytes": 2,
+        "row_bytes": 3
+      },
+      {
+        "name": "prosody_head.bias",
+        "offset": 2118,
+        "shape": [
+          3
+        ],
+        "bits": 8,
+        "count": 3,
+        "code_bytes": 3,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "prosody_projection.weight",
+        "offset": 2124,
+        "shape": [
+          20,
+          3
+        ],
+        "bits": 4,
+        "count": 60,
+        "code_bytes": 30,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "vocoder.harmonic.weight",
+        "offset": 2176,
+        "shape": [
+          45,
+          20
+        ],
+        "bits": 4,
+        "count": 900,
+        "code_bytes": 450,
+        "scale_bytes": 2,
+        "row_bytes": 45
+      },
+      {
+        "name": "vocoder.harmonic.bias",
+        "offset": 2673,
+        "shape": [
+          45
+        ],
+        "bits": 6,
+        "count": 45,
+        "code_bytes": 34,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "vocoder.noise.weight",
+        "offset": 2710,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "vocoder.noise.bias",
+        "offset": 2932,
+        "shape": [
+          20
+        ],
+        "bits": 6,
+        "count": 20,
+        "code_bytes": 15,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      }
+    ]
+  }
 }

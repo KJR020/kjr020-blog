@@ -8,6 +8,7 @@ const pairs = [
   ["old-qr", "qr"],
   ["nano", "micro"],
   ["qr", "nano"],
+  ["qr", "160kb"],
   ["qr", "teacher"],
 ] as const;
 

@@ -1,20 +1,231 @@
 ---
-title: "音声合成AIはどこまで小さくできる？ 同じ声を聴き比べてみた"
+title: "QRコードに入る音声合成モデルを作って、160KB版と聴き比べた"
 date: "2026-12-30T00:00:00+09:00"
 draft: false
-tags: ["音声合成", "TTS", "モデル圧縮", "機械学習"]
-description: "「おかえり」と言われたいのはどの声？ くりこの声を大きさの違うモデルで合成しました。耳で選んだあと、学習方法と52文のテスト結果を見ていきます。"
+readAloud: true
+tags: [TTS, 音声合成, 知識蒸留, 量子化, PyTorch]
+description: "chibi-ttsに続いて、豆、米、粟と日本語の音声合成モデルが小さくなりました。自分でもQRコードに入る2,950バイトのモデルと160KB版を作り、重みを丸めると読点の間が消えた原因を調べました。"
 ---
 
-KJR020です。
+2026年12月、日本語の音声合成（TTS）モデルの小型化がちょっとしたブームになりました。
 
-家に帰ってきたとき、どの声で「おかえり」と言われたいですか？
+12月19日、逆瀬川さんがブラウザで動く[chibi-tts](https://nyosegawa.com/posts/chibi-tts-and-chibi-yomi/)を紹介しました。4ビット版は3.1MB。教師はAratakoさんの[Irodori-TTS v4.1-Small](https://huggingface.co/Aratako/Irodori-TTS-v4.1-Small)です。文章を読ませ、その声をお手本にchibi-ttsを学習させています。
 
-文章を声にするAI（TTS）を使って、くりこというキャラクターに同じセリフを3通り読んでもらいました。全部で約12秒です。まずはモデルの大きさを伏せて聴いてみてください。
+1週間後、**今度はchibi-ttsが教師になりました**。別々の開発者から3日続けて小さなモデルが登場します。[^trend]
 
-5組の聴き比べを用意しました。声を選ばずに答えを見ることもできます。選んだ内容は保存も送信もしません。
+- 26日、[mame-tts](https://github.com/shunmoridev/mame-tts)（約202KB）。chibi-ttsを教師に、同じ重みを繰り返し使って小型化。
+- 27日、[kome-tts](https://github.com/satoru-net/kome-tts)（最小15.8KB）。設計はmame-ttsがベースで、教師は同じくchibi-tts。
+- 28日、[awa-tts](https://github.com/sizumita/awa-tts)（推奨版は約2KB）。chibi-ttsとkome-ttsから着想を得たそうです。
 
-> おかえり、くりじろう。今日はどんな一日だった？
+豆、米、粟と、名前までだんだん小粒になっています。私もkome-ttsを見て、QRコード1枚に入るモデルを作ってみました。
+
+## QR版と160KB版を聴き比べる
+
+最初の試作は2,939バイト。QRコードには入りましたが、何を言っているのかよく聞き取れませんでした。
+
+そこで、Irodori-TTS v5の合成音声と元の話者の音声で[chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts)を追加学習し、3.1MBの教師を作りました。
+
+教師に16,134文、約19時間分を読ませ、小さなモデル（生徒）に話し方をまねさせました。これが知識蒸留です。
+
+QR版を作り直し、同じ教師から100〜500KBのモデルも4つ作りました。やっぱり教師の声が一番好きで、生徒の中では**160KB版**が好みでした。
+
+「おかえり、今日はどんな一日だった？」[^listen]
+
+<figure class="article-audio">
+<figcaption>QR版（2,950バイト）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-c.wav" aria-label="おかえり、QR版"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>160KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-160.flac" aria-label="おかえり、160KB版"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>教師（3.1MB）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-teacher.flac" aria-label="おかえり、3.1MB版"></audio>
+</figure>
+
+<details>
+<summary>100KBから500KBまでの4つを聴き比べる</summary>
+
+<figure class="article-audio">
+<figcaption>100KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-100.flac" aria-label="4つの声の聴き比べ、おかえり、100KB版"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>160KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-160.flac" aria-label="4つの声の聴き比べ、おかえり、160KB版"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>250KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-250.flac" aria-label="4つの声の聴き比べ、おかえり、250KB版"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>500KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-500.flac" aria-label="4つの声の聴き比べ、おかえり、500KB版"></audio>
+</figure>
+
+![「おかえり」の「り」の母音から「きょ」が始まるまでの長さ](/images/posts/tts-size-and-quality/welcome.svg)
+*「り」の母音の始まりをそろえると、160KB版の「きょ」は教師より約53ミリ秒早く始まります。*
+
+</details>
+
+QR版の「おかえり」はWAVで131,116バイト。モデルは2,950バイトで、音声1本の約44分の1です。
+
+![音声合成モデル2,950バイトを格納したQRコード](/images/posts/tts-size-and-quality/kuriko-qr.png)
+*バージョン40、誤り訂正レベルL。[容量は2,953バイト](https://www.qrcode.com/en/about/versionPage/versionPage31_40.html)です。*
+
+QRコードにモデルを入れると、残りは3バイト。読み上げる文章はあとから変えられます。[^size]
+
+試作から増えたのは11バイトですが、教師も構造も学習方法も変えました。QR版では同じ重みを、音の並びを調べる処理で4回、声の変化を調べる処理で7回使い回します。
+
+52文を音声認識にかけると、母音や子音の誤りは試作で298件、QR版で53件、160KB版で10件でした。認識側の聞き間違いも含みます。
+
+<details>
+<summary>52文の誤りを1文ずつ見る</summary>
+
+<div data-tts-errors="/data/posts/tts-size-and-quality/results.json" data-example="お米を研ぐときは">
+
+![テスト52文で音素の誤りが減った文、同数の文、増えた文の内訳](/images/posts/tts-size-and-quality/errors.svg)
+*矢印の右側のモデルに替えて、音素の誤りが減った文、同じ文、増えた文を数えました。*
+
+</div>
+
+</details>
+
+## 160KB版の作り方
+
+教師の主な重みはすでに4ビットです。そこで生徒の層を減らし、入力の幅を192から64に狭めました。パラメータ数は約453万個から約18万個に減りました。
+
+蒸留は3段階です。
+
+1. 教師と生徒で音の長さをそろえて、声の高さと響きを比べます。長さの予測誤差は別に計算します。
+2. 句をつなぎ替えた18万通りの読みで、間の取り方を学習させます。教師が休むかどうかを決める判定値が、境目の0に近いほど誤差を重く扱います。
+3. 教師と生徒に同じ雑音とパルス列を与え、約1.19秒ずつ波形を比べます。息の音を作る乱数が違うだけで波形がずれるためです。
+
+保存時には主な重みを4ビットに丸めます。これが量子化です。2段階目の途中からは学習中も重みを丸め、勾配は丸める前の重みに返しました。
+
+保存形式は[`Q4_1`](https://huggingface.co/docs/hub/gguf)です。重みを32個ずつまとめ、最小値から最大値までを15等分します。各重みは、最も近い目盛りの番号（0〜15）で表せます。
+
+番号は4ビットずつで計16バイト。最小値と目盛りの間隔が各2バイトなので、**32個で20バイト、1個あたり5ビット**です。
+
+![1個目の番号10と17個目の番号12を合わせて、5バイト目のCAを作る](/images/posts/tts-size-and-quality/q4-block.svg)
+*1個目の番号を下位4ビット、17個目を上位4ビットに入れます。*
+
+一部の層は16ビットか32ビットで保存し、全体で716,768バイトから157,888バイトに縮めました。教師の約20分の1です。
+
+## 読点で消えた0.23秒
+
+同じ生徒を32ビットのまま保存したものと、量子化した160KB版を比べました。別に用意した検証用52文では、文中の休止記号47か所のうち1か所だけ間が消えました。
+
+「犬も歩けば棒に当たるって、」のあと、32ビット版は約0.23秒休みます。160KB版はすぐに「散歩」と続けます。
+
+<figure class="article-audio">
+<figcaption>32ビットのまま保存</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-32.flac" aria-label="犬も歩けば、32ビットのまま保存"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>160KB版</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-160.flac" aria-label="犬も歩けば、160KB版"></audio>
+</figure>
+
+モデルは「何フレーム休むか」と「休むかどうか」を別々に予測します。1フレームは約10.67ミリ秒です。[^gate]
+
+| 保存形式 | 候補 | 判定値 | 休止フレーム数 |
+| --- | ---: | ---: | ---: |
+| 32ビット | 22.38 | ＋0.958 | 22 |
+| 160KB版 | 22.60 | −0.115 | 0 |
+
+長さの候補は四捨五入すると22フレームから23フレームに伸びました。ところが判定値が0を下回り、間そのものが消えました。
+
+判定値を出す最後の層は32ビットのままです。手前の行列を、音の並びを処理する9個と長さを予測する2個に分けて調べました。どちらか一方だけを丸めると間は残り、両方を丸めると消えました。
+
+<details>
+<summary>丸める行列を変えた4通りの音声と教師の声</summary>
+
+<figure class="article-audio">
+<figcaption>丸めない</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-32.flac" aria-label="丸めない"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>音の並びだけ</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-text.flac" aria-label="音の並びだけ"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>音の長さだけ</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-duration.flac" aria-label="音の長さだけ"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>両方（11個の行列）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-both.flac" aria-label="両方（11個の行列）"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>3.1MB版（教師）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/walk-teacher.flac" aria-label="犬も歩けば、3.1MB版の教師"></audio>
+</figure>
+
+</details>
+
+## 112文で教師と比べる
+
+最初のテスト52文に60文を加えました。声の高さと音の長さが教師に最も近かったのは500KB版。160KB版のずれは平均で0.89半音と3.63ミリ秒でした。音の長さに休止は含めていません。[^metrics]
+
+文中の休止記号108か所のうち、間の有無が教師と違ったのは、量子化の前もあとも15か所でした。
+
+ところが3か所で教師と同じになり、別の3か所で教師と違うようになりました。**合計は同じでも、6か所で読み方が変わっています。**
+
+<figure class="article-audio">
+<figcaption>うん、平気だよ。（教師、32ビット版、160KB版の順）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/fine.flac" aria-label="うん、平気だよ。教師、32ビット版、160KB版の順"></audio>
+</figure>
+
+印象に残ったのは「うん、」のあとの間です。教師は約0.29秒、32ビット版は約0.20秒待ちます。160KB版だけが「うん平気だよ」と一息で答えます。
+
+<details>
+<summary>間の有無が変わったほかの5か所</summary>
+
+<figure><figcaption>かっこ内は教師、32ビット版、160KB版の順に、読点で休んだフレーム数です。</figcaption></figure>
+
+<figure class="article-audio">
+<figcaption>つま先だけ、…（26、0、22）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/toes.flac" aria-label="つま先だけ、まだ冷たいね。教師、32ビット版、160KB版の順"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>駅の掲示板には、…（0、16、0）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/station.flac" aria-label="駅の掲示板には、の後。0、16、0フレーム"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>時計、止まってない？（16、20、0）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/clock.flac" aria-label="時計、止まってない？（16、20、0）"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>しょうゆを少し垂らすと、…（11、16、0）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/soy.flac" aria-label="しょうゆを少し垂らすと、の後。11、16、0フレーム"></audio>
+</figure>
+
+<figure class="article-audio">
+<figcaption>半分眠ってたから、…（0、16、0）</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/reply.flac" aria-label="半分眠ってたから、の後。0、16、0フレーム"></audio>
+</figure>
+
+</details>
+
+<details>
+<summary>モデル名を伏せて聴き比べる（5組）</summary>
+
+<figure><figcaption>声の選択は任意で、結果の保存や送信はしません。</figcaption></figure>
 
 <div id="welcome" data-tts-listen="welcome" data-pagefind-ignore>
 <figure class="article-audio">
@@ -29,77 +240,16 @@ KJR020です。
 <figcaption>おかえり C</figcaption>
 <audio controls preload="none" src="/audio/posts/tts-size-and-quality/welcome-c.wav" aria-label="おかえり C"></audio>
 </figure>
-<div data-questions>
-<p>どの声で迎えてほしいですか？</p>
+<figure data-questions>
+<p>好みの声</p>
 <details>
 <summary>声のモデルとサイズを見る</summary>
 <p>A　<span>Nano版（8,913バイト）</span></p>
 <p>B　<span>3.1MB版（3,098,528バイト）</span></p>
 <p>C　<span>QR版（2,950バイト）</span></p>
 </details>
-</div>
-</div>
-
-## 「おかえり」1回分よりも小さなモデル
-
-いちばん小さなモデルは**2,950バイト**、いちばん大きなモデルは**3,098,528バイト**。約1,050倍の差があります。選んだ声はどれでしたか？
-
-いま聴いた「おかえり」の音声ファイルは何バイトでしょうか。
-
-いちばん小さなモデルで作った約4秒の音声をWAV形式で保存すると、190,220バイト。セリフひとつで、声を作ったモデルの約64倍もあります。
-
-しかも、声のモデルはこのQRコード1枚に収まりました。
-
-![くりこの音声モデル2,950バイトを格納したQRコード](/images/posts/tts-size-and-quality/kuriko-qr.png)
-*拡大すると、声のモデルをそのまま収めたQRコードを原寸で確認できます。*
-
-中に入っているのは、くりこの声を合成するために学習した数値などです。読み上げる文章はあとから変えられます。試しにQRコードからデータを取り出してみると、元のモデルと1バイトも違いませんでした。両方に同じ文を読ませると、できたWAVファイルも一致しました。[^qr]
-
-使ったQRコードの容量は最大2,953バイト。**残りは3バイトです。**
-
-ただし、スマホのカメラを向けても「おかえり」とは言ってくれません。小型版で文章を読み上げるには、Windowsの日本語読み取り機能と932,352バイトの実行ファイルが別に必要です。3.1MB版も読みを推定するモデルなどを合わせると約11MBになります。[^size]
-
-以降は声のモデル単体で比べます。1KBを1,000バイト、1MBを100万バイトとして、2.95KBのモデルを「QR版」、8.91KBを「Nano版」と呼びます。
-
-## 「ちゃんと」が聞き取れる声と、「かな」が好きな声
-
-次はNano版と、少し大きな14.81KBの「Micro版」です。1回目は「ちゃんと」の「ちゃ」に、2回目は最後の「かな」に耳を傾けてみてください。
-
-> 米粒みたいに小さいモデルでも、ちゃんと私の声になってるかな。
-
-<div id="kome" data-tts-listen="kome" data-pagefind-ignore>
-<figure class="article-audio">
-<figcaption>米粒 A</figcaption>
-<audio controls preload="none" src="/audio/posts/tts-size-and-quality/kome-a.wav" aria-label="米粒 A"></audio>
 </figure>
-<figure class="article-audio">
-<figcaption>米粒 B</figcaption>
-<audio controls preload="none" src="/audio/posts/tts-size-and-quality/kome-b.wav" aria-label="米粒 B"></audio>
-</figure>
-<div data-questions>
-<p>「ちゃんと」が聞き取りやすいのは？</p>
-<p>「かな」の響きが好きなのは？</p>
-<details>
-<summary>声のモデルとサイズを見る</summary>
-<p>A　<span>Micro版（14,812バイト）</span></p>
-<p>B　<span>Nano版（8,913バイト）</span></p>
-</details>
 </div>
-</div>
-
-聞き取りやすい方と、好きな方は同じでしたか？
-
-この2つは自動評価でも順位が入れ替わりました。発音の誤りが少なかったのはMicro版で、自然さの推定値が高かったのはNano版です。どれくらいの差だったかは、あとで数字を見ながら紹介します。
-
-## もう一度、「おかえり」を聴いてみる
-
-もともとは[kome-tts](https://github.com/satoru-net/kome-tts)という日本語の音声合成エンジンを知ったのがきっかけです。15.8KBの音響モデルで動きます。くりこの声でも試してみて、そこから「もっと小さくはならない？」とサイズを削っていきました。
-
-ところが、初期の試作を聴いたときの感想は「あんまりまともな音声に聞こえないな」でした。
-
-そこで、QRコードに入る大きさのまま、作り方を変えてみました。前回と今回のQR版です。「くりじろう」のあとに続く「今日は」を聴き比べてみてください。
-
-> おかえり、くりじろう。今日はどんな一日だった？
 
 <div id="change" data-tts-listen="change" data-pagefind-ignore>
 <figure class="article-audio">
@@ -110,139 +260,35 @@ KJR020です。
 <figcaption>今日は B</figcaption>
 <audio controls preload="none" src="/audio/posts/tts-size-and-quality/change-b.wav" aria-label="今日は B"></audio>
 </figure>
-<div data-questions>
-<p>「今日は」がはっきり聞こえるのは？</p>
+<figure data-questions>
+<p>「今日は」がはっきり聞こえる声</p>
 <details>
 <summary>声のモデルとサイズを見る</summary>
 <p>A　<span>QR版（2,950バイト）</span></p>
 <p>B　<span>旧QR版（2,939バイト）</span></p>
 </details>
+</figure>
 </div>
-</div>
 
-前回は2,939バイト。今回は2,950バイト。ファイルの大きさは**11バイト**しか違いません。
-
-変えたのは、お手本にする声と、小さなモデルの設計、それに学習の仕方です。順に紹介します。
-
-## くりこに約19時間、しゃべってもらう
-
-### まず、3.1MBのお手本を作る
-
-参考にしたのは、uezoさんが公開している[AI Maid K2-3481の日本語版](https://huggingface.co/uezo/maid-k2-3481-chibi-tts)です。学習記録を読むと、Irodori-TTSで合成したメイドさんの声1,210件と、もともとの話者2人の声975件を混ぜて、[chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts)を追加学習していました。配布するときはメイドさん1人分の話者情報を残しています。[^maid]
-
-この手順をくりこでも試しました。声の見本として毎回同じくりこの音声をIrodori-TTS v5に渡します。普段の会話のように淡々と、語尾は短く下げて話すように指定し、日常会話などを合成しました。
-
-くりこの音声1,827件について、読みと声の高さを自動で点検しました。残ったのは既存の690件、日常会話783件、書き下ろし268件。合わせて**1,741件、約101分**です。これに元の話者2人の音声975件を混ぜて、chibi-ttsにくりこの話し方を覚えさせました。[^train]
-
-学習中にモデルの数値を更新する回数を「ステップ」で数えます。今回は7,000ステップまで追加学習を試し、途中の6,500ステップのモデルを選びました。
-
-候補の選定には52文を用意し、子音と語尾に同じ補正をかけて比べました。音声認識で数えた発音の誤りは、6,000ステップでも6,500ステップでも7件。そこで、質問する文と言い切る文に分けて語尾の高さの変化を比べました。どちらも6,500ステップの方が、Irodori-TTSのお手本に近かったのが決め手です。
-
-補正では「ち」「つ」などの音の出だしを学習用の295件で500ステップ練習させ、言い切る文の語尾も調整しました。
-
+<div id="kome" data-tts-listen="kome" data-pagefind-ignore>
+<figure class="article-audio">
+<figcaption>米粒 A</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/kome-a.wav" aria-label="米粒 A"></audio>
+</figure>
+<figure class="article-audio">
+<figcaption>米粒 B</figcaption>
+<audio controls preload="none" src="/audio/posts/tts-size-and-quality/kome-b.wav" aria-label="米粒 B"></audio>
+</figure>
+<figure data-questions>
+<p>「ちゃんと」が聞き取りやすい声</p>
+<p>「かな」の響きが好みの声</p>
 <details>
-<summary>6,500ステップを選んだ理由を数字で見る</summary>
-
-表の右2列は、文末で声がどれくらい上がったかの中央値です。単位は半音です。
-
-| 追加学習 | 誤り数 | 疑問符あり | 疑問符なし |
-| --- | ---: | ---: | ---: |
-| お手本 | — | 3.02 | 0.35 |
-| 6,000回 | 7 | 3.51 | 0.84 |
-| 6,500回 | 7 | 3.19 | 0.63 |
-| 7,000回 | 10 | 3.36 | 0.71 |
-
-疑問符で終わる文では、6,000回の時点でお手本より0.49半音余分に上がっていました。6,500回ではその差が0.17半音に縮まりました。
-
-声帯の振動がある最後の8区間と、その直前の12区間で声の高さを比べました。測れたのは疑問符のある10文と、疑問符のない41〜42文です。
-
+<summary>声のモデルとサイズを見る</summary>
+<p>A　<span>Micro版（14,812バイト）</span></p>
+<p>B　<span>Nano版（8,913バイト）</span></p>
 </details>
-
-
-最後に、モデルが覚えた数値の多くを1個あたり32ビットから4ビットに丸めます。これを**量子化**と呼びます。細かい値を残した部分もあるので、モデル全体では18.15MBから3.10MBになりました。冒頭の3つの声のうち、いちばん大きいモデルがこれです。
-
-### その声を、もっと小さなモデルにまねさせる
-
-ここまで小さくしても、QRコード1枚に収めるには容量をさらに約1,050分の1にする必要があります。
-
-そこで、できたばかりの3.1MB版に**16,134文、約19時間分**を読ませました。その話し方を、ずっと小さな別のモデルにまねさせます。こうしてお手本のモデルから小さなモデルに学ばせる方法を**蒸留**と呼びます。[^distill]
-
-たとえば「ちゃんと」なら、「ちゃ」をどれくらい伸ばすか。途中で声の高さをどう変えるか。声帯が振動する音と、息がこすれるような音を、どこで切り替えるか。まずはお手本が予測した音の長さや高さ、強さ、音色などを学ばせました。
-
-次は、3.1MB版が実際に出した音の波形を使います。予測した位置と、波形の上で音が始まる位置をそろえ、子音が立ち上がる短い区間も学び直しました。[^tiny]
-
-### 2,950バイトの使い道
-
-QR版で学習した数値は5,066個です。1バイトは8ビットなので、4ビットの数値なら1バイトに2個入ります。仮に全部を4ビットで保存すると、5,066 ÷ 2 ＝ 2,533バイト。QRコードの残りは420バイトです。
-
-この容量に収めながら、少しでもくりこの声に近づけるために工夫したのが次の3点です。
-
-- **学習した数値を使い回す**。モデルが学んだ数値のうち、入力に掛ける値を「重み」と呼びます。前後の音の並びを調べる処理では4回、時間に沿った声の変化を調べる処理では7回、それぞれ同じ重みを繰り返し使います。同じ重みでも、隣の音を参照したり、少し離れた音を参照したりできます。
-- **音の長さや高さに多くのビットを使う**。主な重みは4ビット。音の長さや声の高さを予測する部分は6ビットにしました。学習の後半から、保存するときと同じ丸め方で音を作り、丸めたあとに生じるずれも学習中に調整しました。[^qat]
-- **母音の響きを合わせる**。最後に、母音の違いが表れやすい低い周波数の音に注目しました。4ビットの値の並びはそのままに、ひとまとまりの数値に掛ける倍率を調整して、お手本の響きに近づけました。
-
-この倍率やデータの破損を検出する値まで含めて、2,950バイトになりました。
-
-お手本を替えるだけでもうまくいくのか、前回のQR版と同じ構造でも試しました。検証用の52文を1,972個の音に分けて比べると、試した4候補のうちいちばん良いものでも誤りは421件。今回選んだ構造と学習方法では47件でした。[^trials]
-
-新旧で変わった条件は複数あります。11バイトというのは、そうやって作った2つのモデルの容量の差です。どの工夫が何件の改善につながったかまでは、今回の実験からはわかりません。
-
-## 初めて読む52文で、発音と自然さを測る
-
-ここまでの聴き比べでは、セリフごとに読みとアクセントを指定して各モデルに渡し、音量も−21 LUFSにそろえました。声の高さや、ひとつひとつの音をどれくらい伸ばすかは、モデルごとに違います。[^listen]
-
-最終テスト用に、学習にも候補選びにも使っていない別の52文を用意しました。この記事で聴いたセリフも入っていません。読みとアクセントは試聴のときと同様にそろえ、音量を調整する前の音声を採点しました。
-
-発音の伝わりやすさと自然さを、それぞれ別の方法で調べます。
-
-**発音**を調べるため、まずは合成した声を日本語の音声認識モデル（HuBERT）で音の単位に戻しました。たとえば「な」なら、子音の /n/ と母音の /a/ に分かれます。こうした単位を「音素」と呼びます。/n/ が /m/ に聞こえて「ま」になれば、誤りが1件です。
-
-音が別の音に置き換わった、抜けた、余分に入った。それぞれを数え、その合計を正解の読みの2,067音素で割ったのが「音素誤り率」です。QR版では53件なので、53 ÷ 2,067 ≒ 2.56%です。認識モデル自身の聞き間違いもここに含まれます。
-
-**自然さ**の目安にしたのが、音声から人の評価を予測する「UTMOS」です。値が高いほど自然に聞こえると推定されたことを表します。今回は人を集めて採点する実験はしていません。[^utmos]
-
-声のモデルが小さい順に結果を並べました。[^results]
-
-| モデル | バイト数 | 誤り数 | 音素誤り率 | UTMOS |
-| --- | ---: | ---: | ---: | ---: |
-| 旧QR版 | 2,939 | 298 | 14.42% | 1.37 |
-| QR版 | 2,950 | 53 | 2.56% | 2.03 |
-| Nano版 | 8,913 | 28 | 1.35% | 2.52 |
-| Micro版 | 14,812 | 22 | 1.06% | 2.31 |
-| 3.1MB版 | 3,098,528 | 13 | 0.63% | 2.80 |
-
-### ほぼ同じ容量で、52文中50文の誤りが減った
-
-旧QR版からQR版に替えると、誤りは**298件から53件**に減りました。52文のうち、誤りが減ったのは50文、同じだったのは2文。増えた文はありませんでした。さきほどの /n/ が /m/ と認識されたケースだけでも、37件から1件に減っています。
-
-文ごとの結果も見てみましょう。たとえば「お米を研ぐときは、最初の水をすぐに捨てると、ぬかのにおいが残りにくくなります。」という文では、旧QR版で12件あった誤りが、QR版では0件になりました。
-
-<div data-tts-errors="/data/posts/tts-size-and-quality/results.json" data-example="お米を研ぐときは">
-
-![テスト52文で音素の誤りが減った文、同数の文、増えた文の内訳](/images/posts/tts-size-and-quality/errors.svg)
-*矢印の右側のモデルに替えて、音素の誤りが減った文、同じ文、増えた文を数えました。*
-
+</figure>
 </div>
-
-[学習条件、52文の誤り数、試聴音声の測定記録をまとめたデータ（JSON）](/data/posts/tts-size-and-quality/results.json)も用意しました。
-
-一方で、苦手な音は残りました。文の最初に「ち」や「つ」が出てくる別の24文で、最初の子音が正しく認識されたのは、新旧どちらも19文でした。
-
-### 6件の差を、どう読むか
-
-「ちゃんと」と「かな」で比べた2つに戻ります。誤りはNano版が28件、Micro版が22件。文ごとに見ると、Micro版で誤りが減ったのは11文、増えたのは5文。残りの36文は同数でした。自然さの推定値はNano版が2.52で、Micro版の2.31を上回りました。
-
-ただ、別の52文を選んでも、Micro版の方が聞き取りやすいでしょうか。
-
-そこで、同じ文を読んだ2つの音声をペアにして、くじを引くように52組を選び直しました。引いたくじはその都度戻すので、何度も選ばれる文も、一度も選ばれない文も出てきます。これを1万回繰り返して、音素誤り率の差がどれくらい動くかを見ました。
-
-Micro版からNano版を引いた差は、今回の52文では−0.29ポイント。引き直した結果から求めた95%信頼区間は−0.88〜＋0.30ポイントで、差がゼロの場合も含みます。今回の6件差だけで、どちらの発音が明瞭かを決めるのは難しそうです。[^bootstrap]
-
-## 毎日話すなら、どの声がいい？
-
-最後にもう一度、最初の3つの声に戻ります。今度はちょっとそっけない返事です。「それ本気で言ってる？」の語尾から「まあ、いいけど」まで、続けて聴いてみてください。
-
-> 見たよ。それ本気で言ってる？まあ、いいけど。
 
 <div id="casual" data-tts-listen="casual" data-pagefind-ignore>
 <figure class="article-audio">
@@ -257,24 +303,16 @@ Micro版からNano版を引いた差は、今回の52文では−0.29ポイン�
 <figcaption>まあ、いいけど C</figcaption>
 <audio controls preload="none" src="/audio/posts/tts-size-and-quality/casual-c.wav" aria-label="まあ、いいけど C"></audio>
 </figure>
-<div data-questions>
-<p>毎日話すなら、どの声がいいですか？</p>
+<figure data-questions>
+<p>普段の会話で好みの声</p>
 <details>
 <summary>声のモデルとサイズを見る</summary>
 <p>A　<span>3.1MB版（3,098,528バイト）</span></p>
 <p>B　<span>QR版（2,950バイト）</span></p>
 <p>C　<span>Nano版（8,913バイト）</span></p>
 </details>
+</figure>
 </div>
-</div>
-
-「おかえり」のときと、同じモデルを選びましたか？
-
-ところで、「まあ、いいけど」と言い出すまでの間は気になりましたか？
-
-次の2本はどちらも3.1MB版です。片方だけ、文と文の間に無音を足しました。
-
-> 見たよ。それ本気で言ってる？まあ、いいけど。
 
 <div id="pause" data-tts-listen="pause" data-pagefind-ignore>
 <figure class="article-audio">
@@ -285,44 +323,29 @@ Micro版からNano版を引いた差は、今回の52文では−0.29ポイン�
 <figcaption>文の間 B</figcaption>
 <audio controls preload="none" src="/audio/posts/tts-size-and-quality/casual-a.wav" aria-label="文の間 B"></audio>
 </figure>
-<div data-questions>
-<p>「まあ、いいけど」の前の間がしっくりくるのは？</p>
+<figure data-questions>
+<p>「まあ、いいけど」の前の間が自然な声</p>
 <details>
 <summary>間の違いを見る</summary>
 <p>A　<span>合成したまま</span></p>
 <p>B　<span>文の間に無音を追加</span></p>
 </details>
+</figure>
 </div>
-</div>
 
-「それ本気で言ってる？」のあと、元の音声では約0.27秒で「まあ、いいけど」が始まります。読み上げプログラムで間を補うと、約0.51秒になります。差は約4分の1秒です。
+</details>
 
-テストでも、文と文の間を測れた17発話、計18か所を調べました。お手本のIrodori-TTSの音声と比べて、間の長さが平均でどれだけずれているかを測ると、調整前は約268ミリ秒、調整後は約64ミリ秒でした。[^pause]
+調査、実装、学習、音声の生成、測定、執筆にAIを使いました。
 
-ところが、52文の音素の誤りは**調整の前も後も13件**です。
+## 参考
 
-「まあ、いいけど」の前に、ちょっと考えたような一拍がある。それを心地よいと思うか、返事が遅いと感じるかは、発音の誤りをいくら数えてもわかりません。
+- [QR版と52文の測定記録（JSON）](/data/posts/tts-size-and-quality/results.json)
+- [160KB版と112文の測定記録（JSON）](/data/posts/tts-size-and-quality/distillation.json)
+- [PyTorchで試す6つの例](/data/posts/tts-size-and-quality/examples.py)
+- [chibi-ttsの実装](https://github.com/simulacra-inc/chibi-tts/blob/47ea0989af8c150f4d9bbac10f695aba43556ead/src/chibi_tts/model.py)
 
-## 私が選んだのは
-
-毎日使うなら、私は**3.1MB版**を選びます。QRコード1枚に収まるところまで試してみて、くりこと普段話すときには、やっぱり話し方の自然さを優先したいと思いました。
-
-冒頭の「おかえり」をもう一度聴いてみてください。モデルの大きさを知ったいまも、迎えてほしいのは同じ声ですか？
-
-[最初の「おかえり」をもう一度聴く](#welcome)
-
-この記事はAIを使って調査、実装、測定、執筆を行い、くりこの音声と実験記録をもとにまとめました。
-
-[^qr]: デンソーウェーブの[QRコードの容量表](https://www.qrcode.com/en/about/versionPage/versionPage31_40.html)で、バージョン40、誤り訂正レベルLのバイナリ欄を参照しました。画像ファイルの大きさと格納したデータ量は異なります。[QRコードの原寸画像](/images/posts/tts-size-and-quality/kuriko-qr.png)と、復元した声のモデルを照合するためのSHA-256を[測定記録](/data/posts/tts-size-and-quality/results.json)に載せています。
-[^size]: 3.1MB版は音声モデル、読み推定、辞書、実行用ライブラリ、スクリプトで11,046,106バイト。別途Node.jsを使います。[ファイルごとの容量](/data/posts/tts-size-and-quality/results.json)
-[^maid]: uezoさんの[学習データの内訳と作成手順](https://huggingface.co/uezo/maid-k2-3481-chibi-tts/blob/2292b1cd5ee37b0d00de0b29c5b33f7c34a52d25/training/README.md)。くりこでは作り方を参考にし、K2-3481の声や学習済みの重みは使っていません。
-[^train]: くりこの[学習データの点検結果と候補の比較](/data/posts/tts-size-and-quality/results.json)。点検を通った音声でも、高低の動きが指定と逆だった箇所が8,607か所中548か所ありました。
-[^distill]: 蒸留の考え方はHintonほかの[Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531)を参照。今回の小型版が学んだものは音の長さや波形の特徴などです。
-[^tiny]: くりこ用の2,051文と、chibi-ttsの学習文14,083文を使いました。文章の表記と読みの両方を照合して、評価文を学習候補から除きました。[学習文の件数と重複の点検結果](/data/posts/tts-size-and-quality/results.json)
-[^qat]: 学習中にも丸める方法は量子化を考慮した学習（QAT）と呼ばれます。仕組みは[Jacobほかの論文](https://arxiv.org/abs/1712.05877)を参照してください。今回のQR版のビット数は音ごとの長さや高さを保つために選びました。
-[^trials]: [前回の構造で学び直した4候補と、今回選んだモデルの評価](/data/posts/tts-size-and-quality/results.json)。検証用の52文は1,972音素、テスト用の52文は2,067音素です。
-[^listen]: 音量をそろえる目安に、聞こえる音の大きさを表すLUFSを使いました。試聴用の音声はすべて24kHz、16ビット、モノラルのWAVです。[試聴音声の秒数と音量](/data/posts/tts-size-and-quality/results.json)
-[^utmos]: Saekiほかの[UTMOSの論文](https://arxiv.org/abs/2204.02152)。表の値は52文の推定値の平均です。
-[^results]: [52文の集計と文別の誤り数](/data/posts/tts-size-and-quality/results.json)。表は読みをそろえた条件です。Windowsに文章を直接渡した条件は、読みの推定も含むため別に集計しています。
-[^bootstrap]: [文ごとにペアを保ったブートストラップ法の結果](/data/posts/tts-size-and-quality/results.json)。同じ方法でQR版から旧QR版を引いた差は−11.85ポイント、95%信頼区間は−13.72〜−10.10ポイントでした。
-[^pause]: 調整前後で同じモデルを使い、読み上げ処理で無音を追加しました。間の長さはIrodori-TTSとの差の絶対値を平均しました。[文の間を調整する前後の集計](/data/posts/tts-size-and-quality/results.json)
+[^trend]: 3件の日付はGitHubのリポジトリ作成日（日本時間）、容量は辞書や実行ファイルを除いた音声モデルの値です。
+[^listen]: 「おかえり」は選定後に合成し、試聴音声は−21 LUFSにそろえました。
+[^size]: QR版には別途、約932KBの実行ファイルとWindowsの読み取り機能が必要です。
+[^gate]: 候補と判定値はPyTorchで再計算し、長さはWebAssemblyの合成記録から取りました。
+[^metrics]: 高さはFCPEで推定し、絶対誤差は文ごとに平均してから112文で平均しました。

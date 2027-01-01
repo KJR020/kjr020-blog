@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 872 444" width="872" height="444" role="img" aria-labelledby="title desc" font-family="Noto Sans JP, Yu Gothic UI, Meiryo, sans-serif">
+  <title id="title">32個の重みを保存した20バイト</title>
+  <desc id="desc">最初の4バイトが目盛りの間隔と最小値。5バイト目のCAを2進数で書くと1100と1010。上位4ビットが17個目の12で、下位4ビットが1個目の10。</desc>
+  <rect width="872" height="444" fill="#fff"/>
+  <text x="58" y="38" text-anchor="middle" font-size="28" font-weight="600" fill="#555d6e" font-family="Consolas, monospace">d</text>
+  <text x="142" y="38" text-anchor="middle" font-size="28" font-weight="600" fill="#555d6e" font-family="Consolas, monospace">m</text>
+  <text x="520" y="38" text-anchor="middle" font-size="27" font-weight="600" fill="#171b23">32個の番号（16バイト）</text>
+  <path d="M19 60v-8H97v8" stroke="#555d6e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M103 60v-8H181v8" stroke="#555d6e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M187 60v-8H853v8" stroke="#555d6e" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="17" y="68" width="40" height="46" rx="3" fill="#e7ebf1"/>
+  <text x="37" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">8A</text>
+  <rect x="59" y="68" width="40" height="46" rx="3" fill="#e7ebf1"/>
+  <text x="79" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">2A</text>
+  <rect x="101" y="68" width="40" height="46" rx="3" fill="#e7ebf1"/>
+  <text x="121" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">E4</text>
+  <rect x="143" y="68" width="40" height="46" rx="3" fill="#e7ebf1"/>
+  <text x="163" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">B6</text>
+  <rect x="185" y="68" width="40" height="46" rx="3" fill="#171b23"/>
+  <text x="205" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="white" font-family="Consolas, monospace">CA</text>
+  <rect x="227" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="247" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">6E</text>
+  <rect x="269" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="289" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">75</text>
+  <rect x="311" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="331" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">66</text>
+  <rect x="353" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="373" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">7B</text>
+  <rect x="395" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="415" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">8D</text>
+  <rect x="437" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="457" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">CE</text>
+  <rect x="479" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="499" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">48</text>
+  <rect x="521" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="541" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">46</text>
+  <rect x="563" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="583" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">4B</text>
+  <rect x="605" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="625" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">6A</text>
+  <rect x="647" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="667" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">85</text>
+  <rect x="689" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="709" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">38</text>
+  <rect x="731" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="751" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">AF</text>
+  <rect x="773" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="793" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">50</text>
+  <rect x="815" y="68" width="40" height="46" rx="3" fill="#f2f4f7"/>
+  <text x="835" y="100" text-anchor="middle" font-size="26" font-weight="700" fill="#171b23" font-family="Consolas, monospace">33</text>
+  <path d="M205 114V140H436V154" stroke="#171b23" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="768" y="145" text-anchor="middle" font-size="22" font-weight="500" fill="#555d6e">1マスが1バイト</text>
+  <text x="436" y="184" text-anchor="middle" font-size="27" font-weight="600" fill="#171b23">5バイト目を2進数で見る</text>
+  <rect x="31" y="205" width="396" height="211" rx="10" fill="#ffdfb3"/>
+  <text x="229" y="244" text-anchor="middle" font-size="25" font-weight="600" fill="#934215">上位4ビット</text>
+  <text x="229" y="306" text-anchor="middle" font-size="42" font-weight="700" fill="#934215" font-family="Consolas, monospace">1100 ＝ 12</text>
+  <path d="M55 327h348" stroke="#934215" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="229" y="363" text-anchor="middle" font-size="26" font-weight="600" fill="#171b23">17個目の重み</text>
+  <text x="229" y="399" text-anchor="middle" font-size="28" font-weight="600" fill="#171b23" font-family="Consolas, monospace">0.160393</text>
+  <rect x="445" y="205" width="396" height="211" rx="10" fill="#dbeafe"/>
+  <text x="643" y="244" text-anchor="middle" font-size="25" font-weight="600" fill="#244e9a">下位4ビット</text>
+  <text x="643" y="306" text-anchor="middle" font-size="42" font-weight="700" fill="#244e9a" font-family="Consolas, monospace">1010 ＝ 10</text>
+  <path d="M469 327h348" stroke="#244e9a" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="643" y="363" text-anchor="middle" font-size="26" font-weight="600" fill="#171b23">1個目の重み</text>
+  <text x="643" y="399" text-anchor="middle" font-size="28" font-weight="600" fill="#171b23" font-family="Consolas, monospace">0.081503</text>
+</svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" font-family="'Noto Sans JP',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" width="960" height="650" role="img" font-family="'Noto Sans JP',sans-serif">
   <title>52文のうち、音素の誤りが減った文と同じ文、増えた文の件数</title>
   <style>
     svg { color: hsl(240 10% 3.9%); background: white }
@@ -25,10 +25,15 @@
     <rect x="38" y="393" width="306" height="31" class="lower"/>
     <rect x="344" y="393" width="476" height="31" class="same"/>
     <rect x="820" y="393" width="102" height="31" class="higher"/>
-    <text x="30" y="476" font-weight="700">QR版 → 3.1MB版</text>
-    <text x="924" y="476" text-anchor="end">減 21文　同 27文　増 4文</text>
+    <text x="30" y="476" font-weight="700">QR版 → 160KB版</text>
+    <text x="924" y="476" text-anchor="end">減 21文　同 30文　増 1文</text>
     <rect x="38" y="493" width="357" height="31" class="lower"/>
-    <rect x="395" y="493" width="459" height="31" class="same"/>
-    <rect x="854" y="493" width="68" height="31" class="higher"/>
+    <rect x="395" y="493" width="510" height="31" class="same"/>
+    <rect x="905" y="493" width="17" height="31" class="higher"/>
+    <text x="30" y="576" font-weight="700">QR版 → 3.1MB版</text>
+    <text x="924" y="576" text-anchor="end">減 21文　同 27文　増 4文</text>
+    <rect x="38" y="593" width="357" height="31" class="lower"/>
+    <rect x="395" y="593" width="459" height="31" class="same"/>
+    <rect x="854" y="593" width="68" height="31" class="higher"/>
   </g>
 </svg>
