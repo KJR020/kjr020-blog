@@ -24,6 +24,7 @@ import { rehypeArticleFigures } from "./src/integrations/rehypeArticleFigures.ts
 import { rehypeFootnoteLabel } from "./src/integrations/rehypeFootnoteLabel.ts";
 import { rehypeImageSizes } from "./src/integrations/rehypeImageSizes.ts";
 import { rehypeKeepFootnoteReference } from "./src/integrations/rehypeKeepFootnoteReference.ts";
+import { rehypeLazyImages } from "./src/integrations/rehypeLazyImages.ts";
 import { rehypeLeadingCode } from "./src/integrations/rehypeLeadingCode.ts";
 import { rehypeArticleTables } from "./src/integrations/rehypeArticleTables.ts";
 import { rehypeLinkCardsWithoutImage } from "./src/integrations/rehypeLinkCardsWithoutImage.ts";
@@ -122,6 +123,8 @@ export default defineConfig({
       remarkPlugins: createRemarkPlugins({ linkCardFetchMode }),
       rehypePlugins: [
         [rehypeImageSizes, { publicDir: new URL("./public/", import.meta.url) }],
+        // rehypeImageSizesがカードの画像を属性の並びで探すため、その後に実行する
+        rehypeLazyImages,
         rehypeLinkCardsWithoutImage,
         rehypeArticleFigures,
         rehypeArticleTables,
