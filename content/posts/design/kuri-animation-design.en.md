@@ -13,6 +13,8 @@ It started out as a static SVG, but now it follows the pointer with its eyes, bl
 
 I didn't want it to just move. I wanted its movements to be appealing enough for people to grow fond of it. I'll go through how I designed the character's personality and the timing (easing) of its movements, what I learned while bouncing ideas off ChatGPT, and the details I cared about in the implementation.
 
+I used AI for the research, experiments, and writing in this post.
+
 ## TL;DR
 
 - **Putting the character of the movement into words (the concept)**

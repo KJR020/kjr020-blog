@@ -11,6 +11,8 @@ Deadlocks came up along the way, and that left me with a question: how do you ev
 
 This post is a log of what I learned. It follows how, while I was looking into deadlocks, things I had been thinking about separately came together through the idea of seeing dependencies as a graph.
 
+I used AI for the research, experiments, and writing in this post.
+
 ## How are deadlocks resolved?
 
 A deadlock in a database is a state in which multiple transactions keep waiting for each other to release the locks they hold, so none of them can proceed.

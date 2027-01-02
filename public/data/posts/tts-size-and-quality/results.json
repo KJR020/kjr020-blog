@@ -1,0 +1,1610 @@
+{
+  "title": "日本語の音声合成モデルを、3.1MBから2,950バイトまで軽量化してみた",
+  "note": "試聴は音量調整後、採点は音量調整前。読みとアクセントは統一。文中の人名は［名前］と表記し、集計値は元の音声のまま。",
+  "date": "2026-12-30",
+  "models": {
+    "old-qr": {
+      "label": "旧QR版",
+      "bytes": 2939,
+      "edits": 298,
+      "per_pct": 14.41703,
+      "utmos": 1.36525
+    },
+    "qr": {
+      "label": "QR版",
+      "bytes": 2950,
+      "edits": 53,
+      "per_pct": 2.564103,
+      "utmos": 2.02838
+    },
+    "nano": {
+      "label": "Nano版",
+      "bytes": 8913,
+      "edits": 28,
+      "per_pct": 1.35462,
+      "utmos": 2.51604
+    },
+    "micro": {
+      "label": "Micro版",
+      "bytes": 14812,
+      "edits": 22,
+      "per_pct": 1.064344,
+      "utmos": 2.30986
+    },
+    "teacher": {
+      "label": "3.1MB版",
+      "bytes": 3098528,
+      "edits": 13,
+      "per_pct": 0.628931,
+      "utmos": 2.80438
+    },
+    "160kb": {
+      "label": "160KB版",
+      "bytes": 157888,
+      "edits": 10,
+      "per_pct": 0.483793,
+      "utmos": 2.83406
+    }
+  },
+  "pronunciation": {
+    "unit": "音素",
+    "reference_phones": 2067,
+    "utterances": [
+      {
+        "sentence": "お会計の際に、こちらの番号札をお渡しください。",
+        "phones": 47,
+        "errors": {
+          "old-qr": 7,
+          "qr": 2,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "手紙の宛名は、相手の住所より少し大きめの字で書くと、読みやすくなります。",
+        "phones": 72,
+        "errors": {
+          "old-qr": 9,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "前略、先日送っていただいたりんご、家族みんなでおいしくいただきました。",
+        "phones": 65,
+        "errors": {
+          "old-qr": 5,
+          "qr": 1,
+          "nano": 1,
+          "micro": 1,
+          "teacher": 1,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "父の背中が、小さく見えた。",
+        "phones": 26,
+        "errors": {
+          "old-qr": 4,
+          "qr": 0,
+          "nano": 0,
+          "micro": 3,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "大雪の夜、峠の茶屋には、行き場をなくした旅人たちが、身を寄せ合っていた。",
+        "phones": 69,
+        "errors": {
+          "old-qr": 14,
+          "qr": 5,
+          "nano": 3,
+          "micro": 3,
+          "teacher": 0,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "傘、逆さまになっちゃった！",
+        "phones": 22,
+        "errors": {
+          "old-qr": 8,
+          "qr": 5,
+          "nano": 2,
+          "micro": 2,
+          "teacher": 2,
+          "160kb": 2
+        }
+      },
+      {
+        "sentence": "お弁当箱、出しといてね。",
+        "phones": 22,
+        "errors": {
+          "old-qr": 4,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "兄は休みの日に、ミュージアムのボランティアガイドをしています。",
+        "phones": 50,
+        "errors": {
+          "old-qr": 12,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "予防接種の当日は、お風呂に入っても大丈夫です。",
+        "phones": 48,
+        "errors": {
+          "old-qr": 7,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "この問題、合ってる？",
+        "phones": 16,
+        "errors": {
+          "old-qr": 1,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "お米を研ぐときは、最初の水をすぐに捨てると、ぬかのにおいが残りにくくなります。",
+        "phones": 74,
+        "errors": {
+          "old-qr": 12,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "行事の準備を通して、近所の人の新しい一面を知ることができた。",
+        "phones": 64,
+        "errors": {
+          "old-qr": 6,
+          "qr": 2,
+          "nano": 2,
+          "micro": 2,
+          "teacher": 0,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "駅の掲示板には、手書きのイラスト入りの案内が貼ってあります。",
+        "phones": 56,
+        "errors": {
+          "old-qr": 11,
+          "qr": 3,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "ドラム、交代しよう。",
+        "phones": 17,
+        "errors": {
+          "old-qr": 3,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 1,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "この冬は、平年より雪が多くなる見込みです。",
+        "phones": 44,
+        "errors": {
+          "old-qr": 2,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "駐輪場に止めるときは、必ず鍵を二つかけましょう。",
+        "phones": 51,
+        "errors": {
+          "old-qr": 5,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "今月の家計は、もう赤字だ。",
+        "phones": 26,
+        "errors": {
+          "old-qr": 5,
+          "qr": 5,
+          "nano": 2,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "プリズムを通った光は、赤や青や紫の光に分かれる。",
+        "phones": 58,
+        "errors": {
+          "old-qr": 8,
+          "qr": 3,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "ばあちゃんの家に行くと、いつも食べきれないほどご飯が出てくるんだよね。",
+        "phones": 59,
+        "errors": {
+          "old-qr": 5,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "見習いの若い女の人は、その言葉を、小さなノートに書き留めた。",
+        "phones": 61,
+        "errors": {
+          "old-qr": 5,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "［名前］、焼きたてのパン、半分こする？",
+        "phones": 34,
+        "errors": {
+          "old-qr": 11,
+          "qr": 4,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "あ、足元。そこだけ段差があるよ。",
+        "phones": 28,
+        "errors": {
+          "old-qr": 4,
+          "qr": 1,
+          "nano": 1,
+          "micro": 1,
+          "teacher": 1,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "先に行ってて。切符を買ったら追いかけるね。",
+        "phones": 35,
+        "errors": {
+          "old-qr": 9,
+          "qr": 0,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 1,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "ほんとにいいの？あとで返してって言わないでよ。",
+        "phones": 36,
+        "errors": {
+          "old-qr": 2,
+          "qr": 0,
+          "nano": 0,
+          "micro": 2,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "［名前］です。留守の間に電話があったよ。",
+        "phones": 35,
+        "errors": {
+          "old-qr": 9,
+          "qr": 0,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "シチュー、少し冷ましてから器に移そうか。",
+        "phones": 38,
+        "errors": {
+          "old-qr": 3,
+          "qr": 2,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "いつの間にか、庭の隅に花が咲いてた。",
+        "phones": 36,
+        "errors": {
+          "old-qr": 7,
+          "qr": 0,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "もう閉まってるかな。ちょっとだけ見てくるね。",
+        "phones": 35,
+        "errors": {
+          "old-qr": 1,
+          "qr": 0,
+          "nano": 0,
+          "micro": 1,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "机の下に、小さな鈴が落ちてるよ。",
+        "phones": 35,
+        "errors": {
+          "old-qr": 6,
+          "qr": 0,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "うん、わかった。それなら話は早いね。",
+        "phones": 32,
+        "errors": {
+          "old-qr": 9,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 2,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "写真、ちゃんと届いたよ。空がきれいだね。",
+        "phones": 34,
+        "errors": {
+          "old-qr": 5,
+          "qr": 1,
+          "nano": 1,
+          "micro": 1,
+          "teacher": 1,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "こっちに来て。窓から海が見えるの。",
+        "phones": 31,
+        "errors": {
+          "old-qr": 5,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "急がなくていいから、着いたら知らせてね。",
+        "phones": 34,
+        "errors": {
+          "old-qr": 4,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "その話、誰から聞いたの？私も初耳だよ。",
+        "phones": 45,
+        "errors": {
+          "old-qr": 5,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "冷蔵庫の奥に、桃がひとつ残ってる。",
+        "phones": 36,
+        "errors": {
+          "old-qr": 12,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "じゃあ、帰りに寄るよ。何か欲しいもの、ある？",
+        "phones": 34,
+        "errors": {
+          "old-qr": 8,
+          "qr": 3,
+          "nano": 3,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "ふたを押さえて、少しずつ右に回してね。",
+        "phones": 37,
+        "errors": {
+          "old-qr": 5,
+          "qr": 2,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "時計、止まってない？さっきも同じ時間だったよ。",
+        "phones": 39,
+        "errors": {
+          "old-qr": 5,
+          "qr": 2,
+          "nano": 1,
+          "micro": 2,
+          "teacher": 1,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "しょうがないなあ。今回だけ、手伝ってあげる。",
+        "phones": 35,
+        "errors": {
+          "old-qr": 3,
+          "qr": 1,
+          "nano": 2,
+          "micro": 2,
+          "teacher": 2,
+          "160kb": 2
+        }
+      },
+      {
+        "sentence": "次の信号を左に曲がったら、すぐそこです。",
+        "phones": 42,
+        "errors": {
+          "old-qr": 3,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "おやすみ、［名前］。今日は早く寝るんだよ。",
+        "phones": 36,
+        "errors": {
+          "old-qr": 8,
+          "qr": 0,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "しばらくは、このまま置いておいても平気かな。",
+        "phones": 37,
+        "errors": {
+          "old-qr": 4,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "え、もう食べたの？私の分まで？そっか。",
+        "phones": 32,
+        "errors": {
+          "old-qr": 4,
+          "qr": 3,
+          "nano": 2,
+          "micro": 1,
+          "teacher": 1,
+          "160kb": 1
+        }
+      },
+      {
+        "sentence": "引き出しの一番上に、予備の電池があるはず。",
+        "phones": 40,
+        "errors": {
+          "old-qr": 7,
+          "qr": 0,
+          "nano": 0,
+          "micro": 1,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "ちょうど今、宅配便が来たところだよ。",
+        "phones": 34,
+        "errors": {
+          "old-qr": 6,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "小さな足跡が、庭の隅まで続いてるね。",
+        "phones": 40,
+        "errors": {
+          "old-qr": 2,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "つられて笑っちゃった。何の話だったっけ。",
+        "phones": 37,
+        "errors": {
+          "old-qr": 1,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "次の休み、海までドライブしようよ。",
+        "phones": 33,
+        "errors": {
+          "old-qr": 3,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "白いシャツ、外に干してくれる？",
+        "phones": 27,
+        "errors": {
+          "old-qr": 4,
+          "qr": 1,
+          "nano": 1,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "しょうゆを少し垂らすと、おいしくなるよ。",
+        "phones": 32,
+        "errors": {
+          "old-qr": 3,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "すっきりしたね。床が見えるようになった。",
+        "phones": 34,
+        "errors": {
+          "old-qr": 4,
+          "qr": 0,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      },
+      {
+        "sentence": "すみません。この席、空いてますか？",
+        "phones": 27,
+        "errors": {
+          "old-qr": 3,
+          "qr": 1,
+          "nano": 0,
+          "micro": 0,
+          "teacher": 0,
+          "160kb": 0
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "qr vs old-qr": {
+      "utmos": {
+        "difference": 0.66313,
+        "interval": [
+          0.6089,
+          0.71541
+        ]
+      },
+      "speaker_cos": {
+        "difference": 0.08402,
+        "interval": [
+          0.06386,
+          0.10473
+        ]
+      },
+      "duration_error_pct": {
+        "difference": -2.95799,
+        "interval": [
+          -4.6294,
+          -1.28556
+        ]
+      },
+      "per_pct": {
+        "difference": -11.85293,
+        "interval": [
+          -13.72176,
+          -10.10436
+        ]
+      },
+      "gap_mae_ms": {
+        "utterances": 17,
+        "boundaries": 18,
+        "difference": -3.61,
+        "interval": [
+          -9.44,
+          1.76
+        ]
+      },
+      "fewer": 50,
+      "tied": 2,
+      "more": 0
+    },
+    "micro vs nano": {
+      "utmos": {
+        "difference": -0.20618,
+        "interval": [
+          -0.25318,
+          -0.15684
+        ]
+      },
+      "speaker_cos": {
+        "difference": 0.00498,
+        "interval": [
+          -0.00086,
+          0.01107
+        ]
+      },
+      "duration_error_pct": {
+        "difference": 0.47386,
+        "interval": [
+          -0.05993,
+          1.00547
+        ]
+      },
+      "per_pct": {
+        "difference": -0.29028,
+        "interval": [
+          -0.87806,
+          0.29528
+        ]
+      },
+      "gap_mae_ms": {
+        "utterances": 17,
+        "boundaries": 18,
+        "difference": 6.11,
+        "interval": [
+          0.25,
+          13.53
+        ]
+      },
+      "fewer": 11,
+      "tied": 36,
+      "more": 5
+    },
+    "nano vs qr": {
+      "utmos": {
+        "difference": 0.48766,
+        "interval": [
+          0.44067,
+          0.53557
+        ]
+      },
+      "speaker_cos": {
+        "difference": 0.02141,
+        "interval": [
+          0.01534,
+          0.02761
+        ]
+      },
+      "duration_error_pct": {
+        "difference": -1.07776,
+        "interval": [
+          -1.75912,
+          -0.38144
+        ]
+      },
+      "per_pct": {
+        "difference": -1.20948,
+        "interval": [
+          -1.97312,
+          -0.52082
+        ]
+      },
+      "gap_mae_ms": {
+        "utterances": 17,
+        "boundaries": 18,
+        "difference": -3.33,
+        "interval": [
+          -10.59,
+          2.22
+        ]
+      },
+      "fewer": 18,
+      "tied": 28,
+      "more": 6
+    },
+    "160kb vs qr": {
+      "fewer": 21,
+      "tied": 30,
+      "more": 1
+    }
+  },
+  "bootstrap": {
+    "seed": 3481,
+    "unit": "utterance",
+    "confidence": 0.95,
+    "draws": 10000
+  },
+  "onsets": {
+    "old-qr": {
+      "count": 24,
+      "correct": 19,
+      "ch": 8,
+      "ts": 11
+    },
+    "qr": {
+      "count": 24,
+      "correct": 19,
+      "ch": 9,
+      "ts": 10
+    },
+    "nano": {
+      "count": 24,
+      "correct": 19,
+      "ch": 11,
+      "ts": 8
+    },
+    "micro": {
+      "count": 24,
+      "correct": 22,
+      "ch": 10,
+      "ts": 12
+    },
+    "teacher": {
+      "count": 24,
+      "correct": 22,
+      "ch": 11,
+      "ts": 11
+    }
+  },
+  "confusions": {
+    "old-qr": [
+      [
+        "n",
+        "m",
+        37
+      ],
+      [
+        "i",
+        "e",
+        16
+      ],
+      [
+        "o",
+        "u",
+        13
+      ],
+      [
+        "r",
+        "n",
+        10
+      ],
+      [
+        "h",
+        "s",
+        9
+      ],
+      [
+        "a",
+        "o",
+        8
+      ],
+      [
+        "",
+        "N",
+        8
+      ],
+      [
+        "sh",
+        "s",
+        7
+      ],
+      [
+        "m",
+        "n",
+        6
+      ],
+      [
+        "d",
+        "g",
+        6
+      ]
+    ],
+    "qr": [
+      [
+        "a",
+        "o",
+        6
+      ],
+      [
+        "t",
+        "d",
+        5
+      ],
+      [
+        "",
+        "w",
+        5
+      ],
+      [
+        "o",
+        "",
+        3
+      ],
+      [
+        "h",
+        "f",
+        3
+      ],
+      [
+        "",
+        "y",
+        2
+      ],
+      [
+        "k",
+        "g",
+        2
+      ],
+      [
+        "",
+        "u",
+        2
+      ],
+      [
+        "ch",
+        "z",
+        1
+      ],
+      [
+        "n",
+        "m",
+        1
+      ]
+    ],
+    "nano": [
+      [
+        "a",
+        "o",
+        7
+      ],
+      [
+        "t",
+        "d",
+        2
+      ],
+      [
+        "",
+        "cl",
+        2
+      ],
+      [
+        "",
+        "o",
+        1
+      ],
+      [
+        "ch",
+        "j",
+        1
+      ],
+      [
+        "",
+        "y",
+        1
+      ],
+      [
+        "i",
+        "u",
+        1
+      ],
+      [
+        "gy",
+        "ry",
+        1
+      ],
+      [
+        "",
+        "w",
+        1
+      ],
+      [
+        "j",
+        "sh",
+        1
+      ]
+    ],
+    "micro": [
+      [
+        "a",
+        "o",
+        6
+      ],
+      [
+        "t",
+        "d",
+        3
+      ],
+      [
+        "ch",
+        "j",
+        2
+      ],
+      [
+        "",
+        "cl",
+        2
+      ],
+      [
+        "",
+        "r",
+        1
+      ],
+      [
+        "e",
+        "u",
+        1
+      ],
+      [
+        "",
+        "y",
+        1
+      ],
+      [
+        "gy",
+        "ry",
+        1
+      ],
+      [
+        "h",
+        "",
+        1
+      ],
+      [
+        "o",
+        "a",
+        1
+      ]
+    ],
+    "teacher": [
+      [
+        "a",
+        "o",
+        4
+      ],
+      [
+        "",
+        "cl",
+        2
+      ],
+      [
+        "k",
+        "g",
+        1
+      ],
+      [
+        "k",
+        "h",
+        1
+      ],
+      [
+        "u",
+        "e",
+        1
+      ],
+      [
+        "N",
+        "cl",
+        1
+      ],
+      [
+        "i",
+        "e",
+        1
+      ],
+      [
+        "t",
+        "d",
+        1
+      ],
+      [
+        "a",
+        "",
+        1
+      ]
+    ]
+  },
+  "training": {
+    "teacher": {
+      "added_voice_inspected": 1827,
+      "accepted": {
+        "speakers": {
+          "added_voice": 1741,
+          "yamato": 495,
+          "mio": 480
+        },
+        "groups": {
+          "original": 690,
+          "everyday": 783,
+          "dialogue": 268,
+          "replay": 975
+        },
+        "added_voice_multi": 321,
+        "added_voice_minutes": 101.302
+      },
+      "transitions": 8607,
+      "opposite_transitions": 548,
+      "extra_steps": 6500,
+      "validation_checkpoints": [
+        {
+          "label": "Irodori-TTSの音声",
+          "edits": null,
+          "questions": 10,
+          "statements": 41,
+          "question_end_st": 3.02,
+          "statement_end_st": 0.35
+        },
+        {
+          "label": "6,000回",
+          "edits": 7,
+          "questions": 10,
+          "statements": 41,
+          "question_end_st": 3.51,
+          "statement_end_st": 0.84
+        },
+        {
+          "label": "6,500回",
+          "edits": 7,
+          "questions": 10,
+          "statements": 42,
+          "question_end_st": 3.19,
+          "statement_end_st": 0.63
+        },
+        {
+          "label": "7,000回",
+          "edits": 10,
+          "questions": 10,
+          "statements": 42,
+          "question_end_st": 3.36,
+          "statement_end_st": 0.71
+        }
+      ],
+      "attack_steps": 500,
+      "attack_utterances": 295,
+      "f32_bytes": 18145728,
+      "q4_elements": {
+        "f32": 74251,
+        "q4": 4458432
+      }
+    },
+    "students": {
+      "count": 16134,
+      "hours": 19.0836,
+      "overlap": 0,
+      "qr_parameters": 5066,
+      "qr_validation": {
+        "count": 52,
+        "phones": 1972,
+        "edits": 47,
+        "targets": 134,
+        "target_errors": 2,
+        "tail_errors": 2,
+        "onset_errors": 7,
+        "per_pct": 2.383,
+        "utmos": 1.97123,
+        "speaker_cos": 0.94172,
+        "duration_error_pct": 3.41455,
+        "seconds": 3.47929,
+        "gap_count": 18,
+        "gap_teacher_ms": 600.0,
+        "gap_median_ms": 605.0,
+        "gap_mae_ms": 13.1
+      },
+      "validation_with_old_design": [
+        {
+          "step": 14000,
+          "edits": 524
+        },
+        {
+          "step": 16000,
+          "edits": 438
+        },
+        {
+          "step": 18000,
+          "edits": 452
+        },
+        {
+          "step": 20000,
+          "edits": 421
+        }
+      ],
+      "qr_progress": {
+        "note": "開発中に版を選ぶために使った52文の誤り数。modelsとpronunciationのテスト用の52文とは別の文。途中でほかの調整もしている。",
+        "phones": 1972,
+        "steps": [
+          {
+            "change": "旧QR版",
+            "bytes": 2939,
+            "edits": 342,
+            "per_pct": 17.34
+          },
+          {
+            "change": "教師モデルを新しくし、幅を8から16に広げる",
+            "bytes": 2946,
+            "edits": 263,
+            "per_pct": 13.34
+          },
+          {
+            "change": "波形もまねさせる",
+            "bytes": 2946,
+            "edits": 82,
+            "per_pct": 4.16
+          },
+          {
+            "change": "文頭と語尾を多く学ばせる",
+            "bytes": 2946,
+            "edits": 65,
+            "per_pct": 3.3
+          },
+          {
+            "change": "幅を20に広げる",
+            "bytes": 2950,
+            "edits": 54,
+            "per_pct": 2.74
+          },
+          {
+            "change": "母音の響きを微調整する（QR版）",
+            "bytes": 2950,
+            "edits": 47,
+            "per_pct": 2.38
+          }
+        ],
+        "n_recognized_as_m": {
+          "old-qr": 41,
+          "with_waveform": 0
+        },
+        "three_bit_trial": {
+          "width_20_partly_3bit_edits": 130,
+          "width_16_mostly_4bit_edits": 79
+        }
+      }
+    }
+  },
+  "files": {
+    "teacher": {
+      "voice": 3098528,
+      "reader": 6764960,
+      "dictionary": 193974,
+      "runtime": 981428,
+      "cli": 7216,
+      "licenses_and_instructions": 25163
+    },
+    "synthesis_bytes": 11046106,
+    "exe_bytes": 932352,
+    "qr_sha256": "dc19e3d3f93e6f6fe20200d9f268bfe79183b55456f1a4a5d1ba0dbf8d01c696"
+  },
+  "timing": {
+    "raw": {
+      "count": 52,
+      "phones": 2067,
+      "edits": 13,
+      "targets": 150,
+      "target_errors": 0,
+      "tail_errors": 0,
+      "onset_errors": 2,
+      "per_pct": 0.629,
+      "utmos": 2.79026,
+      "speaker_cos": 0.96941,
+      "duration_error_pct": 4.54492,
+      "seconds": 3.48779,
+      "gap_count": 18,
+      "gap_teacher_ms": 592.5,
+      "gap_median_ms": 305.0,
+      "gap_mae_ms": 267.8
+    },
+    "q4": {
+      "count": 52,
+      "phones": 2067,
+      "edits": 13,
+      "targets": 150,
+      "target_errors": 0,
+      "tail_errors": 0,
+      "onset_errors": 2,
+      "per_pct": 0.629,
+      "utmos": 2.80438,
+      "speaker_cos": 0.9689,
+      "duration_error_pct": 5.35318,
+      "seconds": 3.5856,
+      "gap_count": 18,
+      "gap_teacher_ms": 592.5,
+      "gap_median_ms": 607.5,
+      "gap_mae_ms": 63.9
+    }
+  },
+  "samples": [
+    {
+      "text": "おかえり、今日はどんな一日だった？",
+      "model": "qr",
+      "seconds": 2.7307,
+      "lufs": -21.0,
+      "sha256": "320feaa4c445fc7358daeae23cbd53b0cd3d9d2f1f49bcf332fa2ef9665d91fe",
+      "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
+    },
+    {
+      "text": "おかえり、今日はどんな一日だった？",
+      "model": "old-qr",
+      "seconds": 2.4427,
+      "lufs": -21.0,
+      "sha256": "eb993fc9ca707555a4d9e5388f56906db99202844f7f4c21fdd0542f2504616e",
+      "file": "/audio/posts/tts-size-and-quality/change-b.wav"
+    }
+  ],
+  "qr_layout": {
+    "bytes": 2950,
+    "parameters": 5066,
+    "parameters_without_sharing": 15806,
+    "count_by_width": {
+      "4": 4896,
+      "6": 165,
+      "8": 5
+    },
+    "byte_counts": {
+      "4": 2448,
+      "multiplier": 40,
+      "row": 323,
+      "6": 124,
+      "8": 5,
+      "header": 10
+    },
+    "per_array": [
+      {
+        "name": "tokens.weight",
+        "offset": 10,
+        "shape": [
+          53,
+          12
+        ],
+        "bits": 4,
+        "count": 636,
+        "code_bytes": 318,
+        "scale_bytes": 2,
+        "row_bytes": 53
+      },
+      {
+        "name": "stress.weight",
+        "offset": 383,
+        "shape": [
+          4,
+          20
+        ],
+        "bits": 4,
+        "count": 80,
+        "code_bytes": 40,
+        "scale_bytes": 2,
+        "row_bytes": 4
+      },
+      {
+        "name": "encoder.affine",
+        "offset": 429,
+        "shape": [
+          8,
+          20
+        ],
+        "bits": 4,
+        "count": 160,
+        "code_bytes": 80,
+        "scale_bytes": 2,
+        "row_bytes": 8
+      },
+      {
+        "name": "encoder.depth",
+        "offset": 519,
+        "shape": [
+          20,
+          1,
+          5
+        ],
+        "bits": 4,
+        "count": 100,
+        "code_bytes": 50,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "encoder.expand.weight",
+        "offset": 591,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "encoder.project.weight",
+        "offset": 813,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "duration.weight",
+        "offset": 1035,
+        "shape": [
+          2,
+          20
+        ],
+        "bits": 6,
+        "count": 40,
+        "code_bytes": 30,
+        "scale_bytes": 2,
+        "row_bytes": 2
+      },
+      {
+        "name": "duration.bias",
+        "offset": 1069,
+        "shape": [
+          2
+        ],
+        "bits": 8,
+        "count": 2,
+        "code_bytes": 2,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "frame_position.weight",
+        "offset": 1074,
+        "shape": [
+          20,
+          7
+        ],
+        "bits": 4,
+        "count": 140,
+        "code_bytes": 70,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "decoder.affine",
+        "offset": 1166,
+        "shape": [
+          14,
+          20
+        ],
+        "bits": 4,
+        "count": 280,
+        "code_bytes": 140,
+        "scale_bytes": 2,
+        "row_bytes": 14
+      },
+      {
+        "name": "decoder.depth",
+        "offset": 1322,
+        "shape": [
+          20,
+          1,
+          7
+        ],
+        "bits": 4,
+        "count": 140,
+        "code_bytes": 70,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "decoder.expand.weight",
+        "offset": 1414,
+        "shape": [
+          30,
+          20
+        ],
+        "bits": 4,
+        "count": 600,
+        "code_bytes": 300,
+        "scale_bytes": 2,
+        "row_bytes": 30
+      },
+      {
+        "name": "decoder.project.weight",
+        "offset": 1746,
+        "shape": [
+          20,
+          30
+        ],
+        "bits": 4,
+        "count": 600,
+        "code_bytes": 300,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "prosody_head.weight",
+        "offset": 2068,
+        "shape": [
+          3,
+          20
+        ],
+        "bits": 6,
+        "count": 60,
+        "code_bytes": 45,
+        "scale_bytes": 2,
+        "row_bytes": 3
+      },
+      {
+        "name": "prosody_head.bias",
+        "offset": 2118,
+        "shape": [
+          3
+        ],
+        "bits": 8,
+        "count": 3,
+        "code_bytes": 3,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "prosody_projection.weight",
+        "offset": 2124,
+        "shape": [
+          20,
+          3
+        ],
+        "bits": 4,
+        "count": 60,
+        "code_bytes": 30,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "vocoder.harmonic.weight",
+        "offset": 2176,
+        "shape": [
+          45,
+          20
+        ],
+        "bits": 4,
+        "count": 900,
+        "code_bytes": 450,
+        "scale_bytes": 2,
+        "row_bytes": 45
+      },
+      {
+        "name": "vocoder.harmonic.bias",
+        "offset": 2673,
+        "shape": [
+          45
+        ],
+        "bits": 6,
+        "count": 45,
+        "code_bytes": 34,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      },
+      {
+        "name": "vocoder.noise.weight",
+        "offset": 2710,
+        "shape": [
+          20,
+          20
+        ],
+        "bits": 4,
+        "count": 400,
+        "code_bytes": 200,
+        "scale_bytes": 2,
+        "row_bytes": 20
+      },
+      {
+        "name": "vocoder.noise.bias",
+        "offset": 2932,
+        "shape": [
+          20
+        ],
+        "bits": 6,
+        "count": 20,
+        "code_bytes": 15,
+        "scale_bytes": 2,
+        "row_bytes": 1
+      }
+    ]
+  }
+}

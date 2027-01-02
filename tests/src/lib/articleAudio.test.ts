@@ -500,6 +500,22 @@ describe(enhanceArticleAudio, () => {
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
     });
 
+    it("再生前にブラウザがBlobの形式に対応していないと分かれば、元のURLから鳴らす", async () => {
+      const [audio] = renderAudio("voice");
+      const { fail, playedUrls } = simulatePlayback(audio);
+      const original = audio.src;
+      enhanceArticleAudio(document);
+      approach(audio);
+      await vi.waitFor(() => expect(audio.src).toBe("blob:loaded"));
+
+      fail();
+      expect(audio.src).toBe(original);
+      press("再生: voice");
+
+      expect(playedUrls).toEqual([original]);
+      expect(loadAudioUrl).toHaveBeenCalledTimes(1);
+    });
+
     it("読み込んだ音声を再生できないときは、もう一度押すと、元のURLから読み込み直す", async () => {
       const [audio] = renderAudio("voice");
       const { fail } = simulatePlayback(audio);
