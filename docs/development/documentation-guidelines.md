@@ -237,6 +237,5 @@ Cosenseの記事情報を、秘密情報をブラウザへ公開せずブログ�
 ## 関連ファイル
 
 - [静的チェック](lint.md) - リンク検査を含む、マージ前に通すチェックの一覧
-- [Pull Request作成ガイド](pull-request-guidelines.md) - 文書を含む変更の提出手順
 - [リポジトリ構成](../architecture/repository-structure.md) - 親子構造の箇条書きの典型例
 - [デザイン仕様](../design/design-system.md) - 原則を3層で書く典型例

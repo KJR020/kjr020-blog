@@ -58,7 +58,7 @@ CIとdeployのUbuntuを24.04に固定するPR（[#168](https://github.com/KJR020
 
 ## 関連ファイル
 
-- [Pull Request作成ガイド](../../development/pull-request-guidelines.md) - 原則、標準構成、パターン
+- [Pull Request作成ガイド](https://github.com/KJR020/kjr020-blog/blob/fb464b2d307f821f6d84ed72f4193ec1d36ba99f/docs/development/pull-request-guidelines.md) - 原則、標準構成、パターン
 
 ## 参考資料
 
