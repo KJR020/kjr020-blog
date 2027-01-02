@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="404" viewBox="0 0 448 404" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">入力が大きい列に目盛りを合わせると、出力のずれが小さくなる</title>
+  <desc id="desc">8列の重みを点、目盛りを横線で表し、MSEとimatrixで選んだ目盛りを比べた図。点から目盛りまでの縦線が重みの誤差で、入力は4列目だけが大きい。MSEで選ぶと4列目の重みが目盛りから離れ、入力を掛けた出力のずれが飛び抜けて大きくなる。imatrixで選ぶと目盛りの間隔が少し狭くなり、4列目の重みに目盛りが重なる。ほかの列には誤差が増えるところもあるが、出力のずれはどの列も小さい。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="404" fill="#fff"/>
+  <text x="114" y="128" class="s" text-anchor="end">重みの誤差</text>
+  <text x="114" y="150" class="s" text-anchor="end">点と線の差</text>
+  <text x="114" y="266" class="s" text-anchor="end">× 入力</text>
+  <text x="114" y="354" class="s" text-anchor="end">＝ 出力のずれ</text>
+  <text x="196" y="26" class="b" text-anchor="middle">MSEで選ぶ</text>
+  <text x="196" y="48" class="s" text-anchor="middle">間隔 0.25</text>
+  <rect x="177" y="58" width="20" height="312" rx="3" class="band"/>
+  <path d="M124 208.5h144" class="scale"/>
+  <path d="M124 161h144" class="scale"/>
+  <path d="M124 113.5h144" class="scale"/>
+  <path d="M124 66h144" class="scale"/>
+  <path d="M133 111.6V113.5" class="near"/>
+  <circle cx="133" cy="111.6" r="5" class="rest"/>
+  <path d="M151 180V161" class="near"/>
+  <circle cx="151" cy="180" r="5" class="rest"/>
+  <path d="M169 66V66" class="near"/>
+  <circle cx="169" cy="66" r="5" class="rest"/>
+  <path d="M187 128.7V113.5" class="gap"/>
+  <circle cx="187" cy="128.7" r="5" class="row"/>
+  <path d="M205 208.5V208.5" class="near"/>
+  <circle cx="205" cy="208.5" r="5" class="rest"/>
+  <path d="M223 100.2V113.5" class="near"/>
+  <circle cx="223" cy="100.2" r="5" class="rest"/>
+  <path d="M241 153.4V161" class="near"/>
+  <circle cx="241" cy="153.4" r="5" class="rest"/>
+  <path d="M259 164.8V161" class="near"/>
+  <circle cx="259" cy="164.8" r="5" class="rest"/>
+  <rect x="127" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="145" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="163" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="181" y="238" width="12" height="40" rx="0" class="row"/>
+  <rect x="199" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="217" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="235" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="253" y="274" width="12" height="4" rx="0" class="rest"/>
+  <path d="M124 278h144" class="axis"/>
+  <rect x="127" y="365.36" width="12" height="0.64" rx="0" class="rest"/>
+  <rect x="145" y="359.6" width="12" height="6.4" rx="0" class="rest"/>
+  <rect x="163" y="366" width="12" height="0" rx="0" class="rest"/>
+  <rect x="181" y="314.8" width="12" height="51.2" rx="0" class="row"/>
+  <rect x="199" y="366" width="12" height="0" rx="0" class="rest"/>
+  <rect x="217" y="361.52" width="12" height="4.48" rx="0" class="rest"/>
+  <rect x="235" y="363.44" width="12" height="2.56" rx="0" class="rest"/>
+  <rect x="253" y="364.72" width="12" height="1.28" rx="0" class="rest"/>
+  <path d="M124 366h144" class="axis"/>
+  <text x="187" y="390" class="s" text-anchor="middle">入力が大きい列</text>
+  <text x="364" y="26" class="p" text-anchor="middle">imatrixで選ぶ</text>
+  <text x="364" y="48" class="s" text-anchor="middle">間隔 0.21</text>
+  <rect x="345" y="58" width="20" height="312" rx="3" class="band"/>
+  <path d="M292 208.5h144" class="scale"/>
+  <path d="M292 168.6h144" class="scale"/>
+  <path d="M292 128.7h144" class="scale"/>
+  <path d="M292 88.8h144" class="scale"/>
+  <path d="M301 111.6V128.7" class="near"/>
+  <circle cx="301" cy="111.6" r="5" class="rest"/>
+  <path d="M319 180V168.6" class="near"/>
+  <circle cx="319" cy="180" r="5" class="rest"/>
+  <path d="M337 66V88.8" class="near"/>
+  <circle cx="337" cy="66" r="5" class="rest"/>
+  <path d="M355 128.7V128.7" class="gap"/>
+  <circle cx="355" cy="128.7" r="5" class="row"/>
+  <path d="M373 208.5V208.5" class="near"/>
+  <circle cx="373" cy="208.5" r="5" class="rest"/>
+  <path d="M391 100.2V88.8" class="near"/>
+  <circle cx="391" cy="100.2" r="5" class="rest"/>
+  <path d="M409 153.4V168.6" class="near"/>
+  <circle cx="409" cy="153.4" r="5" class="rest"/>
+  <path d="M427 164.8V168.6" class="near"/>
+  <circle cx="427" cy="164.8" r="5" class="rest"/>
+  <rect x="295" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="313" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="331" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="349" y="238" width="12" height="40" rx="0" class="row"/>
+  <rect x="367" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="385" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="403" y="274" width="12" height="4" rx="0" class="rest"/>
+  <rect x="421" y="274" width="12" height="4" rx="0" class="rest"/>
+  <path d="M292 278h144" class="axis"/>
+  <rect x="295" y="360.24" width="12" height="5.76" rx="0" class="rest"/>
+  <rect x="313" y="362.16" width="12" height="3.84" rx="0" class="rest"/>
+  <rect x="331" y="358.32" width="12" height="7.68" rx="0" class="rest"/>
+  <rect x="349" y="366" width="12" height="0" rx="0" class="row"/>
+  <rect x="367" y="366" width="12" height="0" rx="0" class="rest"/>
+  <rect x="385" y="362.16" width="12" height="3.84" rx="0" class="rest"/>
+  <rect x="403" y="360.88" width="12" height="5.12" rx="0" class="rest"/>
+  <rect x="421" y="364.72" width="12" height="1.28" rx="0" class="rest"/>
+  <path d="M292 366h144" class="axis"/>
+  <text x="355" y="390" class="s" text-anchor="middle">入力が大きい列</text>
+</svg>

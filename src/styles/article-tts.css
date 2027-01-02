@@ -1,36 +1,5 @@
 /* TTSの記事で使う、操作できる図 */
 
-/* ---------- つまみ ---------- */
-.tts-slider {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--phi-neg3) var(--phi-0);
-}
-
-.tts-slider label {
-  font-weight: var(--font-weight-label);
-}
-
-.tts-slider span {
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.tts-slider input {
-  grid-column: 1 / -1;
-  inline-size: 100%;
-  block-size: 2.75rem;
-  margin: 0;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.tts-slider input:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 0;
-}
-
 /* ---------- 雑音から声へ ---------- */
 .tts-spectrogram {
   aspect-ratio: 16 / 5;

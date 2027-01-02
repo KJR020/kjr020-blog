@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="408" viewBox="0 0 448 408" role="img" aria-labelledby="title desc" font-family="'Noto Sans JP','Yu Gothic','Hiragino Sans',sans-serif" font-size="18" fill="#161619">
+  <title id="title">丸めて出た誤差を残りの列で補うと、出力のずれが小さくなる</title>
+  <desc id="desc">6列の重みを丸めたときの誤差を上下の棒で表し、右端に、その合計にあたる出力のずれを並べた図。RTNは列ごとに別々に丸めるので、下向きの誤差が多く、合計した出力も大きくずれる。GPTQは1列目を丸めて出た誤差を、残りの5列に足す。2列目からも同じことをくり返す。その結果、5列目が上向きに丸まってほかの列の誤差を打ち消し、出力のずれが小さくなる。</desc>
+  <style>
+    .b,.p,.q{font-weight:700} .p{fill:#1f6298} .q,.o{fill:#b5452c} .s,.o,.u,.k,.v{font-size:16px} .s{fill:#47474d} .o,.u{font-weight:700} .u{fill:#1f6298} .k{fill:#fff;font-weight:700}
+    .row{fill:#2676b8} .rest{fill:#a9c6de} .pale{fill:#dbe8f3} .out{fill:#b5452c} .soft{fill:#e3a595} .cell{fill:#e4e4e8} .band{fill:#edf4fa} .set{fill:#47474d}
+    .scale,.pick,.move,.near,.gap,.line,.axis,.flow,.fix,.cut{fill:none}
+    .scale{stroke:#7c7c85;stroke-width:1.5} .pick{stroke:#2676b8;stroke-width:5} .axis{stroke:#a3a3ab} .line{stroke:#e4e4e8} .flow{stroke:#47474d;stroke-width:2}
+    .move,.fix{stroke:#2676b8;stroke-width:2} .near{stroke:#a9c6de;stroke-width:1.5} .gap{stroke:#2676b8;stroke-width:3} .cut{stroke:#b5452c;stroke-width:2}
+  </style>
+  <rect width="448" height="408" fill="#fff"/>
+  <text x="12" y="26" class="b" text-anchor="start">RTN</text>
+  <text x="62" y="26" class="s" text-anchor="start">列ごとに別々に丸める</text>
+  <text x="394" y="60" class="s" text-anchor="middle">出力のずれ</text>
+  <text x="96" y="60" class="s" text-anchor="end">列</text>
+  <rect x="107" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="125" y="61" class="v" text-anchor="middle">1</text>
+  <rect x="145" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="163" y="61" class="v" text-anchor="middle">2</text>
+  <rect x="183" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="201" y="61" class="v" text-anchor="middle">3</text>
+  <rect x="221" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="239" y="61" class="v" text-anchor="middle">4</text>
+  <rect x="259" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="277" y="61" class="v" text-anchor="middle">5</text>
+  <rect x="297" y="44" width="36" height="22" rx="3" class="rest"/>
+  <text x="315" y="61" class="v" text-anchor="middle">6</text>
+  <text x="96" y="106" class="s" text-anchor="end">重みの誤差</text>
+  <path d="M106 100H334" class="axis"/>
+  <path d="M362 100H426" class="axis"/>
+  <rect x="113" y="100" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="151" y="100" width="24" height="13.2" rx="0" class="rest"/>
+  <rect x="189" y="82.4" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="227" y="100" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="265" y="100" width="24" height="8.8" rx="0" class="rest"/>
+  <rect x="303" y="100" width="24" height="8.8" rx="0" class="rest"/>
+  <text x="348" y="106" class="s" text-anchor="middle">＝</text>
+  <rect x="382" y="100" width="24" height="48.4" rx="0" class="set"/>
+  <text x="106" y="142" class="s" text-anchor="start">上は大きく、下は小さく丸めた分</text>
+  <path d="M12 168H436" class="line"/>
+  <text x="12" y="194" class="p" text-anchor="start">GPTQ</text>
+  <text x="72" y="194" class="s" text-anchor="start">丸めるたびに、残りの列で補う</text>
+  <text x="96" y="238" class="u" text-anchor="end">誤差を足す</text>
+  <path d="M119 248C119 232 163 232 163 248M158 241L163 248L168 241" class="fix"/>
+  <path d="M122 248C122 226 201 226 201 248M196 241L201 248L206 241" class="fix"/>
+  <path d="M125 248C125 220 239 220 239 248M234 241L239 248L244 241" class="fix"/>
+  <path d="M128 248C128 214 277 214 277 248M272 241L277 248L282 241" class="fix"/>
+  <path d="M131 248C131 208 315 208 315 248M310 241L315 248L320 241" class="fix"/>
+  <text x="96" y="268" class="s" text-anchor="end">列</text>
+  <rect x="107" y="252" width="36" height="22" rx="3" class="row"/>
+  <text x="125" y="269" class="k" text-anchor="middle">1</text>
+  <rect x="145" y="252" width="36" height="22" rx="3" class="rest"/>
+  <text x="163" y="269" class="v" text-anchor="middle">2</text>
+  <rect x="183" y="252" width="36" height="22" rx="3" class="rest"/>
+  <text x="201" y="269" class="v" text-anchor="middle">3</text>
+  <rect x="221" y="252" width="36" height="22" rx="3" class="rest"/>
+  <text x="239" y="269" class="v" text-anchor="middle">4</text>
+  <rect x="259" y="252" width="36" height="22" rx="3" class="rest"/>
+  <text x="277" y="269" class="v" text-anchor="middle">5</text>
+  <rect x="297" y="252" width="36" height="22" rx="3" class="rest"/>
+  <text x="315" y="269" class="v" text-anchor="middle">6</text>
+  <path d="M125 284L125 312M128.36 305.86L125 312L121.64 305.86" class="flow"/>
+  <text x="143" y="304" class="s" text-anchor="start">2列目からも同じことをくり返す</text>
+  <text x="96" y="378" class="s" text-anchor="end">重みの誤差</text>
+  <path d="M106 372H334" class="axis"/>
+  <path d="M362 372H426" class="axis"/>
+  <rect x="113" y="372" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="151" y="372" width="24" height="13.2" rx="0" class="rest"/>
+  <rect x="189" y="354.4" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="227" y="372" width="24" height="17.6" rx="0" class="rest"/>
+  <rect x="265" y="336.8" width="24" height="35.2" rx="0" class="row"/>
+  <rect x="303" y="372" width="24" height="8.8" rx="0" class="rest"/>
+  <text x="348" y="378" class="s" text-anchor="middle">＝</text>
+  <rect x="382" y="372" width="24" height="4.4" rx="0" class="set"/>
+  <text x="294" y="356" class="p" text-anchor="start">打ち消す</text>
+  <text x="394" y="332" class="s" text-anchor="middle">出力のずれ</text>
+</svg>
