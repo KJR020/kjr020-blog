@@ -1,12 +1,11 @@
 {
-  "title": "QRコードに入る音声合成モデルを作って、160KB版と聴き比べた",
-  "note": "日本語音声合成モデルの蒸留と量子化。教師は3.1MB版、fp32とdeployedは同じ生徒の32ビット保存と160KB版。音声は試聴用の音量に調整する前に評価した。",
+  "title": "日本語の音声合成モデルを、3.1MBから2,950バイトまで軽量化してみた",
+  "note": "日本語音声合成モデルの蒸留と量子化。教師は3.1MB版、fp32とdeployedは同じモデルの32ビット保存と160KB版。音声は試聴用の音量に調整する前に評価した。",
   "unit": {
     "KB": 1000,
     "MB": 1000000,
     "sample_rate_hz": 24000,
-    "samples_per_frame": 256,
-    "silence_between_examples_samples": 12000
+    "samples_per_frame": 256
   },
   "shape": {
     "teacher": {
@@ -2140,141 +2139,51 @@
     },
     "changed_examples": [
       {
-        "file": "station.flac",
         "text": "駅の掲示板には、手書きのイラスト入りの案内が貼ってあります。",
         "frames": [
           0,
           16,
           0
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            96512
-          ],
-          [
-            108512,
-            209120
-          ],
-          [
-            221120,
-            317120
-          ]
         ]
       },
       {
-        "file": "clock.flac",
         "text": "時計、止まってない？",
         "frames": [
           16,
           20,
           0
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            40448
-          ],
-          [
-            52448,
-            94176
-          ],
-          [
-            106176,
-            143296
-          ]
         ]
       },
       {
-        "file": "soy.flac",
         "text": "しょうゆを少し垂らすと、おいしくなるよ。",
         "frames": [
           11,
           16,
           0
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            67840
-          ],
-          [
-            79840,
-            148704
-          ],
-          [
-            160704,
-            225728
-          ]
         ]
       },
       {
-        "file": "toes.flac",
         "text": "つま先だけ、まだ冷たいね。",
         "frames": [
           26,
           0,
           22
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            61440
-          ],
-          [
-            73440,
-            126432
-          ],
-          [
-            138432,
-            197568
-          ]
         ]
       },
       {
-        "file": "reply.flac",
         "text": "半分眠ってたから、返事をしたか覚えてないの。",
         "frames": [
           0,
           16,
           0
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            76800
-          ],
-          [
-            88800,
-            167648
-          ],
-          [
-            179648,
-            254656
-          ]
         ]
       },
       {
-        "file": "fine.flac",
         "text": "うん、平気だよ。",
         "frames": [
           27,
           19,
           0
-        ],
-        "clips_in_samples": [
-          [
-            0,
-            37376
-          ],
-          [
-            49376,
-            86240
-          ],
-          [
-            98240,
-            130496
-          ]
         ]
       }
     ]
@@ -2329,138 +2238,6 @@
         -21.0
       ],
       "bytes": 68485
-    },
-    {
-      "file": "walk-32.flac",
-      "sha256": "d3526e84e9a04a08a9af68a4a5b34ddec93b2d9b451d8b0512cd1f4c3fff1b99",
-      "sample_count": 112128,
-      "seconds": 4.672,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 114076
-    },
-    {
-      "file": "walk-160.flac",
-      "sha256": "2cc660e616ab9263174c2aacf47f7236baeb5c93c143f76dd6176f98b653d122",
-      "sample_count": 106752,
-      "seconds": 4.448,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 112172
-    },
-    {
-      "file": "walk-teacher.flac",
-      "sha256": "9f4e800ea0e104a051b1bc7d7c6568ae718fbcb1407f1e6f4ebe9b8e421f5afe",
-      "sample_count": 108288,
-      "seconds": 4.512,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 111894
-    },
-    {
-      "file": "walk-text.flac",
-      "sha256": "c50bc9d51e7356ce849d647b92f2cfe4891fda6845c99892366fa0b779c13554",
-      "sample_count": 112896,
-      "seconds": 4.704,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 114488
-    },
-    {
-      "file": "walk-duration.flac",
-      "sha256": "62c45056bb9cca12af972a344bd45ac93ebef1e7241f3d998221bdc1c8af408b",
-      "sample_count": 111872,
-      "seconds": 4.66133,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 113395
-    },
-    {
-      "file": "walk-both.flac",
-      "sha256": "611e2b11e72b6b0504c7abdb403fb81a0d60f0a0421c602aa28214c1fc72284d",
-      "sample_count": 106752,
-      "seconds": 4.448,
-      "lufs": [
-        -21.0
-      ],
-      "bytes": 111415
-    },
-    {
-      "file": "station.flac",
-      "sha256": "38ab191692bf2b8101f2ccffe4df082e3d9f7e0be5ead95d25d40dd123864255",
-      "sample_count": 317120,
-      "seconds": 13.21333,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 335490
-    },
-    {
-      "file": "clock.flac",
-      "sha256": "b0d0c0b5ce0de1e239884d6d58b6a8498b3098f206254b85f880eee9d7998adc",
-      "sample_count": 143296,
-      "seconds": 5.97067,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 119239
-    },
-    {
-      "file": "soy.flac",
-      "sha256": "f5011cc869ef5e0b4cf5740c88031e6fff79afd032ec500465ae38fcd92f6033",
-      "sample_count": 225728,
-      "seconds": 9.40533,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 221421
-    },
-    {
-      "file": "toes.flac",
-      "sha256": "c54d9f64edb94ecd8a2effedcf5f10d342f5793671a26b3cff4abc24251597cb",
-      "sample_count": 197568,
-      "seconds": 8.232,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 187164
-    },
-    {
-      "file": "reply.flac",
-      "sha256": "bead9937bf6a9064b429739a8290ee8bfee1c7796de929d5c02c30e161fd4cee",
-      "sample_count": 254656,
-      "seconds": 10.61067,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 254429
-    },
-    {
-      "file": "fine.flac",
-      "sha256": "d61c6830cd21497ac3ff4a4d64f893395ff1ae3bcd3575b9538f453e54c184eb",
-      "sample_count": 130496,
-      "seconds": 5.43733,
-      "lufs": [
-        -21.0,
-        -21.0,
-        -21.0
-      ],
-      "bytes": 101664
     }
   ]
 }

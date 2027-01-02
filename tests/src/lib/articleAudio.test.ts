@@ -144,17 +144,6 @@ describe(enhanceArticleAudio, () => {
     vi.restoreAllMocks();
   });
 
-  it("聴き比べの順序を変えた後は、再生中も新しい名前で操作できる", () => {
-    const [audio] = renderAudio("おかえり A");
-    const { receive, pressPlay } = simulatePlayback(audio);
-    enhanceArticleAudio(document);
-    audio.setAttribute("aria-label", "おかえり B");
-    receive(4);
-    pressPlay();
-    expect(screen.getByRole("button")).toHaveAccessibleName("一時停止: おかえり B");
-    expect(screen.getByRole("slider")).toHaveAccessibleName("再生位置: おかえり B");
-  });
-
   it("画面に近づいたときに読み込み、鳴らさずに、読み込んだ音声へ差し替える", async () => {
     const [audio] = renderAudio("voice");
     const { playedUrls } = simulatePlayback(audio);

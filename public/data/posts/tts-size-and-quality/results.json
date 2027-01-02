@@ -1,6 +1,6 @@
 {
-  "title": "QRコードに入る音声合成モデルを作って、160KB版と聴き比べた",
-  "note": "試聴は音量調整後、採点は音量調整前。読みとアクセントは統一。グラフの人名は［名前］と表記し、集計値は元の音声のまま。",
+  "title": "日本語の音声合成モデルを、3.1MBから2,950バイトまで軽量化してみた",
+  "note": "試聴は音量調整後、採点は音量調整前。読みとアクセントは統一。文中の人名は［名前］と表記し、集計値は元の音声のまま。",
   "date": "2026-12-30",
   "models": {
     "old-qr": {
@@ -1106,10 +1106,10 @@
   },
   "training": {
     "teacher": {
-      "kriko_inspected": 1827,
+      "added_voice_inspected": 1827,
       "accepted": {
         "speakers": {
-          "kriko": 1741,
+          "added_voice": 1741,
           "yamato": 495,
           "mio": 480
         },
@@ -1119,15 +1119,15 @@
           "dialogue": 268,
           "replay": 975
         },
-        "kriko_multi": 321,
-        "kriko_minutes": 101.302
+        "added_voice_multi": 321,
+        "added_voice_minutes": 101.302
       },
       "transitions": 8607,
       "opposite_transitions": 548,
       "extra_steps": 6500,
       "validation_checkpoints": [
         {
-          "label": "お手本",
+          "label": "Irodori-TTSの音声",
           "edits": null,
           "questions": 10,
           "statements": 41,
@@ -1207,7 +1207,57 @@
           "step": 20000,
           "edits": 421
         }
-      ]
+      ],
+      "qr_progress": {
+        "note": "開発中に版を選ぶために使った52文の誤り数。modelsとpronunciationのテスト用の52文とは別の文。途中でほかの調整もしている。",
+        "phones": 1972,
+        "steps": [
+          {
+            "change": "旧QR版",
+            "bytes": 2939,
+            "edits": 342,
+            "per_pct": 17.34
+          },
+          {
+            "change": "教師モデルを新しくし、幅を8から16に広げる",
+            "bytes": 2946,
+            "edits": 263,
+            "per_pct": 13.34
+          },
+          {
+            "change": "波形もまねさせる",
+            "bytes": 2946,
+            "edits": 82,
+            "per_pct": 4.16
+          },
+          {
+            "change": "文頭と語尾を多く学ばせる",
+            "bytes": 2946,
+            "edits": 65,
+            "per_pct": 3.3
+          },
+          {
+            "change": "幅を20に広げる",
+            "bytes": 2950,
+            "edits": 54,
+            "per_pct": 2.74
+          },
+          {
+            "change": "母音の響きを微調整する（QR版）",
+            "bytes": 2950,
+            "edits": 47,
+            "per_pct": 2.38
+          }
+        ],
+        "n_recognized_as_m": {
+          "old-qr": 41,
+          "with_waveform": 0
+        },
+        "three_bit_trial": {
+          "width_20_partly_3bit_edits": 130,
+          "width_16_mostly_4bit_edits": 79
+        }
+      }
     }
   },
   "files": {
@@ -1263,25 +1313,6 @@
   },
   "samples": [
     {
-      "round": 1,
-      "text": "おかえり、今日はどんな一日だった？",
-      "model": "nano",
-      "seconds": 2.7093,
-      "lufs": -21.0,
-      "sha256": "c88e481d6c2c72d4b837af5b3dac87f81c401c2f21f242ad237cf8d0be6dd6a6",
-      "file": "/audio/posts/tts-size-and-quality/welcome-a.wav"
-    },
-    {
-      "round": 1,
-      "text": "おかえり、今日はどんな一日だった？",
-      "model": "teacher",
-      "seconds": 2.944,
-      "lufs": -21.0,
-      "sha256": "12c11a581acea1c35f4b832cb7f8a1add286064f4cd7fba5fe50489313b24737",
-      "file": "/audio/posts/tts-size-and-quality/welcome-b.wav"
-    },
-    {
-      "round": 1,
       "text": "おかえり、今日はどんな一日だった？",
       "model": "qr",
       "seconds": 2.7307,
@@ -1290,90 +1321,18 @@
       "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
     },
     {
-      "round": 2,
-      "text": "おかえり、今日はどんな一日だった？",
-      "model": "qr",
-      "seconds": 2.7307,
-      "lufs": -21.0,
-      "sha256": "320feaa4c445fc7358daeae23cbd53b0cd3d9d2f1f49bcf332fa2ef9665d91fe",
-      "file": "/audio/posts/tts-size-and-quality/welcome-c.wav"
-    },
-    {
-      "round": 2,
       "text": "おかえり、今日はどんな一日だった？",
       "model": "old-qr",
       "seconds": 2.4427,
       "lufs": -21.0,
       "sha256": "eb993fc9ca707555a4d9e5388f56906db99202844f7f4c21fdd0542f2504616e",
       "file": "/audio/posts/tts-size-and-quality/change-b.wav"
-    },
-    {
-      "round": 3,
-      "text": "米粒みたいに小さいモデルでも、ちゃんと私の声になってるかな。",
-      "model": "micro",
-      "seconds": 4.5867,
-      "lufs": -21.0,
-      "sha256": "0dcb082a2f7a8e1721db8922c4bd44278ed4a53c5048e0a4e3dc79cb49d976d6",
-      "file": "/audio/posts/tts-size-and-quality/kome-a.wav"
-    },
-    {
-      "round": 3,
-      "text": "米粒みたいに小さいモデルでも、ちゃんと私の声になってるかな。",
-      "model": "nano",
-      "seconds": 4.4907,
-      "lufs": -21.0,
-      "sha256": "aa313399eaef8af59df28a56263a62fab2959e0879858b577e4570fe335c212a",
-      "file": "/audio/posts/tts-size-and-quality/kome-b.wav"
-    },
-    {
-      "round": 4,
-      "text": "見たよ。それ本気で言ってる？まあ、いいけど。",
-      "model": "teacher",
-      "seconds": 4.2603,
-      "lufs": -21.0,
-      "sha256": "0d06d4f669af18ede4da2c6962d8c88aaedad121150bad1f6e56c697a3b7f874",
-      "file": "/audio/posts/tts-size-and-quality/casual-a.wav"
-    },
-    {
-      "round": 4,
-      "text": "見たよ。それ本気で言ってる？まあ、いいけど。",
-      "model": "qr",
-      "seconds": 4.2203,
-      "lufs": -21.0,
-      "sha256": "e1b54124a91ff392d13aee7b94258187c19dcbc54f6b24797d56e6db42df06ff",
-      "file": "/audio/posts/tts-size-and-quality/casual-b.wav"
-    },
-    {
-      "round": 4,
-      "text": "見たよ。それ本気で言ってる？まあ、いいけど。",
-      "model": "nano",
-      "seconds": 4.255,
-      "lufs": -21.0,
-      "sha256": "a88a8a3743a8d10898a920b1d0bab97408e305f5f81405f4892ef34b9ecc81dd",
-      "file": "/audio/posts/tts-size-and-quality/casual-c.wav"
-    },
-    {
-      "round": 5,
-      "text": "見たよ。それ本気で言ってる？まあ、いいけど。",
-      "model": "raw",
-      "seconds": 3.7653,
-      "lufs": -21.0,
-      "sha256": "62a52dc5a96957df3de5717ecf3821b5798d0c3375197297b8245ab1f34d387d",
-      "file": "/audio/posts/tts-size-and-quality/pause-a.wav"
-    },
-    {
-      "round": 5,
-      "text": "見たよ。それ本気で言ってる？まあ、いいけど。",
-      "model": "q4",
-      "seconds": 4.2603,
-      "lufs": -21.0,
-      "sha256": "0d06d4f669af18ede4da2c6962d8c88aaedad121150bad1f6e56c697a3b7f874",
-      "file": "/audio/posts/tts-size-and-quality/casual-a.wav"
     }
   ],
   "qr_layout": {
     "bytes": 2950,
     "parameters": 5066,
+    "parameters_without_sharing": 15806,
     "count_by_width": {
       "4": 4896,
       "6": 165,
