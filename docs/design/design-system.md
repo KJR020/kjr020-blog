@@ -503,6 +503,9 @@ Wideの43icは1icを17pxとした場合に約731pxとなり、Reading laneの上
 - 表の中の脚注の番号は、行を押し広げない。隣の列と文字の高さを揃えるため
 - 画像を取得できないリンクカードは、画像の場所を空けず、文章だけのカードにする
   - 代わりのアイコンを大きく置くと、画像の読み込みに失敗したように見えるため
+- 記事の画像とリンクカードの画像のうち、記事の最初の1枚より後ろにあるものには`loading="lazy"`を付け、画面に近づくまで読み込まない
+  - 最初の1枚は、記事を開いた直後の画面に入ることがあり、遅らせると表示が遅くなるため、すぐに読み込む
+  - リンクカードのfaviconは、最初の1枚より後ろにあるカードのものだけを遅らせる。最初の1枚を含むカードでは、画像と同じくすぐに読み込む
 - リンクカードの画像は高さを116pxに揃え、幅を画像の縦横比に合わせる。カードがそれより高いときは、カードの高さまで広げる。文章との境は`--border`の罫線で区切る
   - 書籍の表紙のような縦長の画像でも、題字を切らず、左右に空きを作らないため
   - 幅の上限は、カードを置く場所の幅が28.5rem以上のとき272px(置く場所の幅の48%まで)、未満のとき116pxとする。上限を超える横長の画像は、左右を切り取る
@@ -706,7 +709,7 @@ Privacy Policyの章の見出しにも、h2の大きさを使う。補助的な�
 
 ### 関連実装
 
-[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeArticleTables.ts](../../src/integrations/rehypeArticleTables.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleAudioPlayer.ts](../../src/lib/articleAudioPlayer.ts)、[waveform.ts](../../src/lib/waveform.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-audio.css](../../src/styles/article-audio.css)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
+[PostPage.astro](../../src/components/pages/PostPage.astro)、[TableOfContents.tsx](../../src/components/toc/TableOfContents.tsx)、[rehypeArticleFigures.ts](../../src/integrations/rehypeArticleFigures.ts)、[rehypeArticleTables.ts](../../src/integrations/rehypeArticleTables.ts)、[rehypeImageSizes.ts](../../src/integrations/rehypeImageSizes.ts)、[rehypeLazyImages.ts](../../src/integrations/rehypeLazyImages.ts)、[rehypeArticleCode.ts](../../src/integrations/rehypeArticleCode.ts)、[remarkArticleMath.ts](../../src/integrations/remarkArticleMath.ts)、[ImageLightbox.astro](../../src/components/article/ImageLightbox.astro)、[articleAudio.ts](../../src/lib/articleAudio.ts)、[articleAudioPlayer.ts](../../src/lib/articleAudioPlayer.ts)、[waveform.ts](../../src/lib/waveform.ts)、[articleCode.ts](../../src/lib/articleCode.ts)、[article-audio.css](../../src/styles/article-audio.css)、[article-content.css](../../src/styles/article-content.css)、[article-prose.css](../../src/styles/article-prose.css)、[article-code.css](../../src/styles/article-code.css)、[article-math.css](../../src/styles/article-math.css)
 
 ## Tag interaction
 
