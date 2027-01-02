@@ -125,6 +125,37 @@ describe("GET /api/pages/:project", () => {
       expect(args.exec.waitUntil).toHaveBeenCalledTimes(1);
     });
 
+    it("一覧がないときに2つのリクエストが重なった場合、どちらにも上流から取得した一覧を返し、次からは上流へ接続せずに返す", async () => {
+      vi.stubGlobal("caches", { default: createMemoryCache() });
+      let respond: () => void = () => {};
+      const upstreamReady = new Promise<void>((resolve) => {
+        respond = resolve;
+      });
+      const fetchMock = vi.fn(async () => {
+        await upstreamReady;
+        return upstreamPages("最初の一覧");
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      const overlapping = [createArgs("KJR020"), createArgs("KJR020")];
+      const pending = overlapping.map((args) => callHandler(args));
+      // 上流が応答するまで一覧は保存されない。両方の読み取りを先に終わらせ、どちらもMISSにする。
+      await vi.advanceTimersByTimeAsync(0);
+      respond();
+      const responses = await Promise.all(pending);
+      await Promise.all(overlapping.map((args) => waitForBackground(args)));
+
+      expect(responses.map((response) => response.status)).toEqual([200, 200]);
+      expect(await Promise.all(responses.map(readTitles))).toEqual([
+        ["最初の一覧"],
+        ["最初の一覧"],
+      ]);
+
+      fetchMock.mockClear();
+      expect(await readTitles(await visit())).toEqual(["最初の一覧"]);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it("取得から600秒たっていない一覧がある場合、上流へ接続せずに返す", async () => {
       vi.stubGlobal("caches", { default: createMemoryCache() });
       const fetchMock = vi.fn().mockResolvedValue(upstreamPages("最初の一覧"));
