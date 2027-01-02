@@ -15,3 +15,4 @@
 - [Headerと確認用カタログを共通の列に乗せる](0009-align-header-and-catalog-to-shared-grid.md) - Headerの列の割り当て、目次の位置、ブランドの印の比較
 - [共有キャッシュの古い一覧を先に返す](0010-serve-stale-notes-while-refreshing.md) - Notesを待たせずに出すための、返す期間と実装方法の比較
 - [数式をKaTeXでビルド時に描く](0011-render-math-with-katex.md) - KaTeX、MathML、MathJaxの比較と、文の途中の`$`を数式として読む理由
+- [PR作成の決まりの正本を個人スキルに置く](0012-move-pr-rules-to-personal-skill.md) - PR作成ガイドを削除した理由と、受け入れた制約
